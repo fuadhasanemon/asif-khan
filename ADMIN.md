@@ -19,9 +19,12 @@ Set `ADMIN_PASSWORD` (at least 8 characters). Without it, /admin shows
 | Where the site runs | What a save does | Setup |
 |---|---|---|
 | Your computer, `pnpm dev` | Writes `content/*.json` (and `public/files/…` for the CV); the page reloads with the change | `ADMIN_PASSWORD` in `.env.local` |
+| Your VPS (production, see DEPLOY.md) | Commits the file to GitHub; the deploy workflow rebuilds on the server and the change is live in a few minutes | Same variables, in `/var/www/asifkhan/shared/.env.production` |
 | Vercel (production) | Commits the file to GitHub; Vercel rebuilds and the change is live in about a minute | `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO`, optional `GITHUB_BRANCH` |
 
 ### Production setup (once)
+
+On the VPS, follow DEPLOY.md (step 7 creates the environment file). On Vercel:
 
 1. Push this project to a GitHub repository and import it in Vercel.
 2. On GitHub, create a **fine-grained personal access token**: only this
@@ -36,7 +39,7 @@ Set `ADMIN_PASSWORD` (at least 8 characters). Without it, /admin shows
 - **Lists** (publications, roles, paragraphs, authors…): *Add item*,
   *Up* / *Down* to reorder, *Remove* then *Confirm remove*.
 - **Empty fields** marked “(empty)” are saved as “none” (for example, an empty
-  abstract shows the placeholder box).
+  abstract hides the Abstract section).
 - **Publication slug**: *From title* fills it from the title.
 - **Section order**: *Sections and order* → *Home order*; the nav follows it.
 - **CV**: on the admin home, upload a PDF (up to 8 MB).
@@ -49,4 +52,6 @@ Set `ADMIN_PASSWORD` (at least 8 characters). Without it, /admin shows
   Changing the password signs everyone out.
 - Every save action re-checks the session on the server.
 - /admin is excluded from search engines (robots.txt and `noindex`).
-- There is no rate limiting on sign-in; use a long, unique password.
+- On the VPS, Nginx limits /admin to about 30 requests a minute per IP address
+  (deploy/nginx), which slows password guessing. On Vercel there is no such
+  limit. Either way, use a long, unique password.

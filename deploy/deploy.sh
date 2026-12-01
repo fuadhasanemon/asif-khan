@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+#
+# Release-based deploy of a Next.js app on a VPS (pnpm + PM2 behind Nginx).
+# Reusable for any Next.js project: only the variables below change.
+#
+# Each deploy clones the branch into a fresh releases/<timestamp> folder,
+# installs and builds there while the current version keeps serving, then
+# switches the `current` symlink and restarts the app in PM2. If the build fails, or the new
+# version does not answer, the site stays on (or rolls back to) the previous
+# release. The last $KEEP releases are kept.
+#
+# Usage (run as the deploy user on the server, or piped over SSH by CI):
+#   APP=asifkhan PORT=3001 REPO=github-asifkhan:owner/repo.git bash deploy/deploy.sh
+#
+# Layout:  /var/www/$APP/releases/<timestamp>   one folder per deploy
+#          /var/www/$APP/current               symlink to the live release
+#          /var/www/$APP/shared/.env.production secrets, linked into each release
+set -euo pipefail
+
+APP="${APP:?set APP, e.g. asifkhan}"
+PORT="${PORT:?set PORT, e.g. 3001}"
+REPO="${REPO:?set REPO, e.g. github-asifkhan:owner/repo.git}"
+BRANCH="${BRANCH:-main}"
+KEEP="${KEEP:-3}"
+# Build memory cap; with swap enabled this fits a 1-2 GB VPS.
+BUILD_MEMORY_MB="${BUILD_MEMORY_MB:-1536}"
+
+# pnpm comes from Corepack (the version in package.json); never prompt in CI.
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+
+BASE="/var/www/$APP"
+REL="$BASE/releases/$(date +%Y%m%d%H%M%S)"
+PREV="$(readlink -f "$BASE/current" 2>/dev/null || true)"
+
+log() { printf '\n==> %s\n' "$*"; }
+fail() {
+  log "Deploy failed: $*"
+  rm -rf "$REL"
+  exit 1
+}
+
+mkdir -p "$BASE/releases" "$BASE/shared"
+
+log "Cloning $BRANCH into $REL"
+git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$REL" || fail "git clone"
+cd "$REL"
+log "Commit: $(git log -1 --format='%h %s')"
+
+if [ -f "$BASE/shared/.env.production" ]; then
+  ln -sfn "$BASE/shared/.env.production" .env.production
+else
+  log "Warning: $BASE/shared/.env.production not found (admin panel will be off)"
+fi
+
+log "Installing dependencies"
+pnpm install --frozen-lockfile || fail "pnpm install"
+
+log "Building"
+NODE_OPTIONS="--max-old-space-size=$BUILD_MEMORY_MB" pnpm build || fail "build"
+
+log "Switching to the new release"
+ln -sfn "$REL" "$BASE/current"
+
+# (Re)start from the new release. A fresh start (not `pm2 reload`) guarantees
+# PM2 runs the folder `current` now points to; the gap is a second or two.
+start_app() {
+  pm2 delete "$APP" >/dev/null 2>&1 || true
+  pm2 start "$BASE/current/node_modules/next/dist/bin/next" \
+    --name "$APP" \
+    --cwd "$BASE/current" \
+    --max-memory-restart 512M \
+    -- start -p "$PORT" -H 127.0.0.1
+}
+start_app
+pm2 save >/dev/null
+
+log "Checking the site answers on port $PORT"
+ok=""
+for _ in $(seq 1 20); do
+  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/"; then ok=1; break; fi
+  sleep 2
+done
+if [ -z "$ok" ]; then
+  if [ -n "$PREV" ] && [ -d "$PREV" ]; then
+    log "New release did not answer; rolling back to $PREV"
+    ln -sfn "$PREV" "$BASE/current"
+    start_app
+    pm2 save >/dev/null
+  fi
+  rm -rf "$REL"
+  exit 1
+fi
+
+log "Removing old releases (keeping $KEEP)"
+ls -1dt "$BASE"/releases/*/ | tail -n +"$((KEEP + 1))" | xargs -r rm -rf
+
+log "Deployed $APP: $(basename "$REL")"

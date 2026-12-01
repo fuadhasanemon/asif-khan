@@ -1,0 +1,41 @@
+# Deploys to the VPS on every push to main (including saves from the admin
+# panel, which commit to main). The build runs on the server via deploy/deploy.sh.
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST         server IP address
+#   VPS_USER         deploy user (e.g. deploy)
+#   VPS_SSH_KEY      private key that may log in as VPS_USER
+#   VPS_KNOWN_HOSTS  output of `ssh-keyscan -t ed25519 <VPS_HOST>`
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the running one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" \
+            "APP=asifkhan PORT=3001 BRANCH=main REPO=github-asifkhan:fuadhasanemon/asif-khan.git bash -s" \
+            < deploy/deploy.sh
