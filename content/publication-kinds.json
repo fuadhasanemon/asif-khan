@@ -1,6 +1,7 @@
 {
   "journal": "Journal article",
   "conference": "Conference paper",
+  "dataset": "Dataset",
   "talk": "Conference presentation",
   "review": "Manuscript under review",
   "prep": "Manuscript in preparation"

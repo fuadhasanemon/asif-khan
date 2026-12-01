@@ -23,7 +23,7 @@ test.describe("command palette", () => {
     await page.locator("body").press("Control+k")
     const dialog = page.getByRole("dialog", { name: "Command menu" })
     const input = dialog.getByRole("combobox")
-    await input.fill("Climate and Development")
+    await input.fill("Water International")
     await expect(dialog.getByRole("option").first()).toContainText("Water insecurity after resettlement")
     await input.fill("experience")
     await expect(dialog.getByRole("option").first()).toHaveText("Experience")

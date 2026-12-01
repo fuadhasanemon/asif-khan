@@ -37,6 +37,8 @@ export function venueLine(p: Publication): string {
       return `${p.venue}, ${p.volume}${p.issue ? `(${p.issue})` : ""}, ${p.pages ?? p.article}`
     case "conference":
       return `${p.venue}, ${p.pages}`
+    case "dataset":
+      return `${p.venue}${p.volume ? `, ${p.volume}` : ""}`
     case "talk":
       return `${p.venue}, ${p.place}, ${p.dates}`
     case "review":
@@ -71,6 +73,7 @@ export function facts(p: Publication): Fact[] {
       { k: p.pages ? "Pages" : "Article", v: p.pages ?? p.article ?? "" },
     )
   if (p.type === "conference") out.push({ k: "Proceedings", v: p.venue ?? "" }, { k: "Pages", v: p.pages ?? "" })
+  if (p.type === "dataset") out.push({ k: "Repository", v: p.venue ?? "" }, ...(p.volume ? [{ k: "Version", v: p.volume }] : []))
   if (p.type === "talk")
     out.push({ k: "Conference", v: p.venue ?? "" }, { k: "Place", v: p.place ?? "" }, { k: "Dates", v: p.dates ?? "" })
   if (p.type === "review") out.push({ k: "Submitted to", v: p.venue ?? "" })
@@ -95,7 +98,9 @@ export function relatedFor(p: Publication, all: Publication[]): Related[] {
           ? "Manuscript version"
           : r.type === "conference"
             ? "Published in proceedings"
-            : "Related manuscript"
+            : r.type === "dataset"
+              ? "Dataset"
+              : "Related manuscript"
     rel.push({ pub: r, why })
   }
   for (const x of all) {

@@ -81,9 +81,40 @@
     "status": null,
     "area": "comp",
     "methods": [
-      "Text classification"
+      "Machine learning and text classification"
     ],
     "related": [],
+    "abstract": null
+  },
+  {
+    "id": "p5",
+    "slug": "flood-prediction-in-bangladesh-a-comparative-study",
+    "type": "conference",
+    "year": "2025",
+    "authors": [
+      "Chowdhury, S. T.",
+      "Rahman, M.",
+      "Khan, M. A.",
+      "Sarwar, H."
+    ],
+    "title": "Flood prediction in Bangladesh: A comparative study of machine learning models",
+    "venue": "2025 International Conference on Quantum Photonics, Artificial Intelligence, and Networking (QPAIN)",
+    "volume": null,
+    "issue": null,
+    "pages": "1–6",
+    "article": null,
+    "publisher": "IEEE",
+    "place": null,
+    "dates": null,
+    "doi": "10.1109/QPAIN66474.2025.11172165",
+    "status": null,
+    "area": "comp",
+    "methods": [
+      "Machine learning and text classification"
+    ],
+    "related": [
+      "p9"
+    ],
     "abstract": null
   },
   {
@@ -145,86 +176,27 @@
     "abstract": null
   },
   {
-    "id": "p5",
-    "slug": "flood-prediction-in-bangladesh-a-comparative-study",
-    "type": "conference",
-    "year": "2025",
-    "authors": [
-      "Chowdhury, S. T.",
-      "Rahman, M.",
-      "Khan, M. A.",
-      "Sarwar, H."
-    ],
-    "title": "Flood prediction in Bangladesh: A comparative study of machine learning models",
-    "venue": "2025 IEEE International Conference on Quantum Photonics, Artificial Intelligence, and Networking (QPAIN)",
-    "volume": null,
-    "issue": null,
-    "pages": "1–6",
-    "article": null,
-    "publisher": "IEEE",
-    "place": null,
-    "dates": null,
-    "doi": "10.1109/QPAIN66474.2025.11172165",
-    "status": null,
-    "area": "comp",
-    "methods": [],
-    "related": [
-      "p9"
-    ],
-    "abstract": null
-  },
-  {
-    "id": "p6",
-    "slug": "genocide-numbers-and-memory-the-death-toll-talk",
-    "type": "talk",
-    "year": "2027",
+    "id": "p18",
+    "slug": "numbering-the-dead-of-1971-state-records",
+    "type": "dataset",
+    "year": "2026",
     "authors": [
       "Khan, M. A."
     ],
-    "title": "Genocide, numbers, and memory: The death toll and the apology demand in Bangladesh–Pakistan relations since 1971",
-    "venue": "Midwest Political Science Association (MPSA) 84th Annual Conference",
-    "volume": null,
+    "title": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan",
+    "venue": "Harvard Dataverse",
+    "volume": "V1",
     "issue": null,
     "pages": null,
     "article": null,
     "publisher": null,
-    "place": "Chicago, IL",
-    "dates": "April 1–4, 2027",
-    "doi": null,
-    "status": "Accepted",
+    "place": null,
+    "dates": null,
+    "doi": "10.7910/DVN/CCUICV",
+    "status": null,
     "area": "count",
     "methods": [],
-    "related": [
-      "p15"
-    ],
-    "abstract": null
-  },
-  {
-    "id": "p7",
-    "slug": "beyond-eps-bangladesh-south-korea-labor-cooperation-talk",
-    "type": "talk",
-    "year": "2027",
-    "authors": [
-      "Habib, M. T.",
-      "Khan, M. A.",
-      "Islam, M. D."
-    ],
-    "title": "Beyond EPS: Bangladesh–South Korea labor cooperation under demographic pressure through migration diplomacy, corridor reliability, and institutional upgrading",
-    "venue": "Midwest Political Science Association (MPSA) 84th Annual Conference",
-    "volume": null,
-    "issue": null,
-    "pages": null,
-    "article": null,
-    "publisher": null,
-    "place": "Chicago, IL",
-    "dates": "April 1–4, 2027",
-    "doi": null,
-    "status": "Accepted",
-    "area": "mig",
-    "methods": [],
-    "related": [
-      "p16"
-    ],
+    "related": [],
     "abstract": null
   },
   {
@@ -286,6 +258,83 @@
     "abstract": null
   },
   {
+    "id": "p19",
+    "slug": "settled-for-whom-bangladesh-s-war-crimes-tribunals",
+    "type": "review",
+    "year": null,
+    "authors": [
+      "Khan, M. A."
+    ],
+    "title": "Settled for whom? Bangladesh’s war crimes tribunals and the death toll of 1971",
+    "venue": "Journal of the Royal Asiatic Society",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "article": null,
+    "publisher": "Cambridge University Press",
+    "place": null,
+    "dates": null,
+    "doi": null,
+    "status": "Under review",
+    "area": "count",
+    "methods": [],
+    "related": [],
+    "abstract": null
+  },
+  {
+    "id": "p20",
+    "slug": "who-pays-when-atrocity-crosses-a-border",
+    "type": "review",
+    "year": null,
+    "authors": [
+      "Khan, M. A."
+    ],
+    "title": "Who pays when atrocity crosses a border? Host-state costs and reparation after the Rohingya judgment",
+    "venue": "Asian Politics & Policy",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "article": null,
+    "publisher": "Wiley",
+    "place": null,
+    "dates": null,
+    "doi": null,
+    "status": "Under review",
+    "area": "ir",
+    "methods": [],
+    "related": [],
+    "abstract": null
+  },
+  {
+    "id": "p11",
+    "slug": "water-insecurity-after-resettlement-climate-displacement-and",
+    "type": "review",
+    "year": null,
+    "authors": [
+      "Abedin, R.",
+      "Khan, M. A.",
+      "Tonima, N. T.",
+      "Akter, H."
+    ],
+    "title": "Water insecurity after resettlement: Climate displacement and everyday vulnerability in coastal Bangladesh",
+    "venue": "Water International",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "article": null,
+    "publisher": "Taylor & Francis",
+    "place": null,
+    "dates": null,
+    "doi": null,
+    "status": "Under review",
+    "area": "applied",
+    "methods": [],
+    "related": [
+      "p17"
+    ],
+    "abstract": null
+  },
+  {
     "id": "p10",
     "slug": "strategic-intelligence-and-smaller-states-an-agenda",
     "type": "review",
@@ -311,61 +360,6 @@
     "abstract": null
   },
   {
-    "id": "p11",
-    "slug": "water-insecurity-after-resettlement-climate-displacement-and",
-    "type": "review",
-    "year": null,
-    "authors": [
-      "Abedin, R.",
-      "Khan, M. A.",
-      "Akter, H."
-    ],
-    "title": "Water insecurity after resettlement: Climate displacement and everyday vulnerability in coastal Bangladesh",
-    "venue": "Climate and Development",
-    "volume": null,
-    "issue": null,
-    "pages": null,
-    "article": null,
-    "publisher": "Taylor & Francis",
-    "place": null,
-    "dates": null,
-    "doi": null,
-    "status": "Under review",
-    "area": "applied",
-    "methods": [],
-    "related": [
-      "p17"
-    ],
-    "abstract": null
-  },
-  {
-    "id": "p12",
-    "slug": "the-impact-of-regulatory-institutional-and-stakeholder",
-    "type": "review",
-    "year": null,
-    "authors": [
-      "Tanchangya, T.",
-      "Islam, M. S.",
-      "Kabir, S.",
-      "Khan, M. A."
-    ],
-    "title": "The impact of regulatory, institutional, and stakeholder pressures on sustainable banking performance: The mediating role of green FinTech adoption",
-    "venue": "WSEAS Transactions on Business and Economics",
-    "volume": null,
-    "issue": null,
-    "pages": null,
-    "article": null,
-    "publisher": null,
-    "place": null,
-    "dates": null,
-    "doi": null,
-    "status": "Under review",
-    "area": "applied",
-    "methods": [],
-    "related": [],
-    "abstract": null
-  },
-  {
     "id": "p13",
     "slug": "cloud-computing-service-models-and-governance-in",
     "type": "review",
@@ -381,41 +375,17 @@
       "Siddiqi, K. O."
     ],
     "title": "Cloud computing, service models and governance in management information systems: A systematic review",
-    "venue": "Enterprise Information Systems",
+    "venue": "SN Business & Economics",
     "volume": null,
     "issue": null,
     "pages": null,
     "article": null,
-    "publisher": "Taylor & Francis",
+    "publisher": "Springer Nature",
     "place": null,
     "dates": null,
     "doi": null,
     "status": "Under review",
     "area": "applied",
-    "methods": [],
-    "related": [],
-    "abstract": null
-  },
-  {
-    "id": "p14",
-    "slug": "speed-verification-and-accountability-human-oversight-beyond",
-    "type": "prep",
-    "year": null,
-    "authors": [
-      "Khan, M. A."
-    ],
-    "title": "Speed, verification, and accountability: Human oversight beyond formal authority in federal AI workflows",
-    "venue": null,
-    "volume": null,
-    "issue": null,
-    "pages": null,
-    "article": null,
-    "publisher": null,
-    "place": null,
-    "dates": null,
-    "doi": null,
-    "status": "In preparation",
-    "area": "ai",
     "methods": [],
     "related": [],
     "abstract": null
@@ -441,9 +411,7 @@
     "status": "In preparation",
     "area": "count",
     "methods": [],
-    "related": [
-      "p6"
-    ],
+    "related": [],
     "abstract": null
   },
   {
@@ -469,9 +437,7 @@
     "status": "In preparation",
     "area": "mig",
     "methods": [],
-    "related": [
-      "p7"
-    ],
+    "related": [],
     "abstract": null
   },
   {
@@ -500,6 +466,30 @@
     "related": [
       "p11"
     ],
+    "abstract": null
+  },
+  {
+    "id": "p14",
+    "slug": "two-accounts-of-the-same-machine-agency",
+    "type": "prep",
+    "year": null,
+    "authors": [
+      "Khan, M. A."
+    ],
+    "title": "Two accounts of the same machine: Agency self-reporting and legal disclosure of government AI",
+    "venue": null,
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "article": null,
+    "publisher": null,
+    "place": null,
+    "dates": null,
+    "doi": null,
+    "status": "In preparation",
+    "area": "ai",
+    "methods": [],
+    "related": [],
     "abstract": null
   }
 ]

@@ -34,10 +34,10 @@ test.describe("career chart year guide", () => {
     // 2025.5 on a 2017–2027 axis is 85% across.
     await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2)
     await expect(page.locator(".chart-flag")).toContainText("Jul 2025")
-    // Jul 2025: BSA, TA, RPED and department service; the Neurodiversity (Sep) and
-    // Autismazing (ended May) internships are outside, as is Dhaka (2017–2023).
-    await expect(page.locator(".chart-flag")).toContainText("4 roles")
-    await expect(page.locator(".chart-row.is-off")).toHaveCount(3)
+    // Jul 2025: BSA, TA, RPED, department service and the Autismazing internship
+    // (summer 2025); the Neurodiversity internship (fall) and Dhaka (2017–2023) are outside.
+    await expect(page.locator(".chart-flag")).toContainText("5 roles")
+    await expect(page.locator(".chart-row.is-off")).toHaveCount(2)
     await page.mouse.move(box.x + box.width * 0.85, box.y - 200)
     await expect(page.locator(".chart-flag")).toHaveCount(0)
   })

@@ -21,10 +21,12 @@ describe("the real content", () => {
     expect(r.ok).toBe(true)
   })
   it("warns about each TODO profile link", () => {
-    const r = validateContent(fresh())
+    const raw = fresh() as any
+    raw.site.contact.profiles[1].href = "TODO: profile URL"
+    const r = validateContent(raw)
     const todos = r.warnings.filter((w) => w.includes("TODO"))
-    expect(todos).toHaveLength(3)
-    expect(todos.join(" ")).toMatch(/Google Scholar.*ResearchGate.*LinkedIn/)
+    expect(todos).toHaveLength(1)
+    expect(todos[0]).toContain(raw.site.contact.profiles[1].label)
   })
 })
 
@@ -46,10 +48,10 @@ describe("publications.json rules", () => {
     ).toMatch(/pages or an article number/)
   })
   it("requires talk place and dates", () => {
-    expect(errorsAfter((c) => (c.publications[6].place = null)).join()).toMatch(/talk needs “place”/)
+    expect(errorsAfter((c) => (c.publications.find((p: any) => p.type === "talk").place = null)).join()).toMatch(/talk needs “place”/)
   })
   it("forbids a year on manuscripts", () => {
-    expect(errorsAfter((c) => (c.publications[14].year = "2026")).join()).toMatch(/no year/)
+    expect(errorsAfter((c) => (c.publications.find((p: any) => p.type === "prep").year = "2026")).join()).toMatch(/no year/)
   })
   it("rejects unknown related ids, areas, and methods", () => {
     expect(errorsAfter((c) => (c.publications[0].related = ["p99"])).join()).toMatch(/unknown “p99”/)
@@ -70,11 +72,11 @@ describe("publications.json rules", () => {
 describe("cross-file rules", () => {
   it("methods: needsProject must agree with projects/uses", () => {
     const raw = fresh() as any
-    raw.methods.methods[5].needsProject = false
+    raw.methods.methods.find((m: any) => m.needsProject).needsProject = false
     expect(MethodsSchema.safeParse(raw.methods).success).toBe(false)
   })
   it("methods: projects must exist", () => {
-    expect(errorsAfter((c) => c.methods.methods[0].projects.push("ghost")).join()).toMatch(/unknown project “ghost”/)
+    expect(errorsAfter((c) => c.methods.methods.find((m: any) => !m.needsProject).projects.push("ghost")).join()).toMatch(/unknown project “ghost”/)
   })
   it("sections: research works must link real publications", () => {
     expect(errorsAfter((c) => (c.sections.research.stages.count.works[0].publication = "p77")).join()).toMatch(

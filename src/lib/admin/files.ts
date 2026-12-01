@@ -45,7 +45,7 @@ export const NULLABLE_FIELDS = new Set([
   "publication",
 ])
 
-export const PUB_TYPES = ["journal", "conference", "talk", "review", "prep"]
+export const PUB_TYPES = ["journal", "conference", "dataset", "talk", "review", "prep"]
 export const PUB_STATUSES = ["Accepted", "Under review", "In preparation"]
 export const ROLE_KINDS = ["Leadership", "Teaching", "Service", "Research"]
 export const THREADS = ["count", "mig", "ai"]

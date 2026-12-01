@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import publicationsJson from "@content/publications.json"
+import livePublicationsJson from "@content/publications.json"
+// Frozen copy of the content as ported from the prototype; the live content has since been edited.
+import publicationsJson from "./fixtures/prototype-publications.json"
 import { apa, baseBibtexKey, bibFile, bibtex, bibtexKeys, chicago, cite } from "@/lib/citations"
 import { PublicationsSchema, type Publication } from "@/lib/schemas"
 
@@ -163,5 +165,25 @@ describe("cite() dispatch", () => {
     expect(cite(p, "apa")).toBe(apa(p))
     expect(cite(p, "chicago")).toBe(chicago(p))
     expect(cite(p, "bibtex", "custom")).toMatch(/^@article\{custom,/)
+  })
+})
+
+describe("datasets (live content)", () => {
+  const live = PublicationsSchema.parse(livePublicationsJson)
+  const ds = live.find((p) => p.type === "dataset")!
+  it("APA 7 marks the item as a data set", () => {
+    expect(apa(ds)).toBe(
+      "Khan, M. A. (2026). Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan [Data set]. Harvard Dataverse, V1. https://doi.org/10.7910/DVN/CCUICV",
+    )
+  })
+  it("Chicago and BibTeX", () => {
+    expect(chicago(ds)).toBe(
+      "Khan, M. A. 2026. “Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan.” Dataset. Harvard Dataverse, V1. https://doi.org/10.7910/DVN/CCUICV.",
+    )
+    const b = bibtex(ds)
+    expect(b).toMatch(/^@misc\{khan2026numbering,/)
+    expect(b).toContain("  howpublished = {Harvard Dataverse},")
+    expect(b).toContain("  note = {Dataset, V1},")
+    expect(b).toContain("  doi = {10.7910/DVN/CCUICV}")
   })
 })

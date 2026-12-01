@@ -43,13 +43,23 @@
     "stages": {
       "count": {
         "heading": "Counting and institutional authority",
-        "body": "How official numbers are produced, contested, and carried into politics. My sole-authored paper examines the death toll of 1971 and the apology demand in Bangladesh–Pakistan relations since then.",
+        "body": "How official numbers are produced, contested, and carried into politics. My sole-authored work follows the death toll of 1971: how Bangladesh’s war crimes tribunals settled it, how it shapes the apology demand in Bangladesh–Pakistan relations, and a public dataset of the state records and bilateral statements behind it.",
         "diagramLabel": "Illustration: bars of different lengths, like competing counts of the same event",
         "works": [
           {
+            "title": "Settled for whom? Bangladesh’s war crimes tribunals and the death toll of 1971",
+            "meta": "Under review, Journal of the Royal Asiatic Society",
+            "publication": "p19"
+          },
+          {
             "title": "Genocide, numbers, and memory: The death toll and the apology demand in Bangladesh–Pakistan relations since 1971",
-            "meta": "Accepted, MPSA 2027",
+            "meta": "Working paper; proposal under review, MPSA 2027",
             "publication": "p15"
+          },
+          {
+            "title": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan",
+            "meta": "Dataset, Harvard Dataverse, 2026",
+            "publication": "p18"
           }
         ]
       },
@@ -60,7 +70,7 @@
         "works": [
           {
             "title": "Beyond EPS: Bangladesh–South Korea labor cooperation under demographic pressure through migration diplomacy, corridor reliability, and institutional upgrading",
-            "meta": "Accepted, MPSA 2027",
+            "meta": "Working paper; proposal under review, MPSA 2027",
             "publication": "p16"
           },
           {
@@ -72,12 +82,12 @@
       },
       "ai": {
         "heading": "AI, GovTech, and public administration",
-        "body": "How human oversight works when government adopts automated and digital tools. I study accountability in federal AI workflows and how universities adopt new digital systems under shared decision-making.",
+        "body": "How human oversight works when government adopts automated and digital tools. I compare what agencies report about their own AI use with what the law requires them to disclose, and study how universities adopt new digital systems under shared decision-making.",
         "diagramLabel": "Illustration: cases moving along a workflow through a human checkpoint",
         "works": [
           {
-            "title": "Speed, verification, and accountability: Human oversight beyond formal authority in federal AI workflows",
-            "meta": "Sole author, in preparation",
+            "title": "Two accounts of the same machine: Agency self-reporting and legal disclosure of government AI",
+            "meta": "Sole author; manuscript and dataset in preparation",
             "publication": "p14"
           },
           {
@@ -86,7 +96,7 @@
             "publication": null
           },
           {
-            "title": "A governance-ready project business case for a neurodiversity partnership with Western Illinois University",
+            "title": "Designing a pilot partnership between the Neurodiversity Foundation and Western Illinois University",
             "meta": "Capstone, 2025",
             "publication": null
           }
@@ -114,7 +124,7 @@
   },
   "publications": {
     "title": "Publications",
-    "intro": "Journal articles, conference proceedings, presentations, and work under review or in preparation. Select a part of the bar to filter, or search.",
+    "intro": "Journal articles, conference proceedings, datasets, presentations, and work under review or in preparation. Select a part of the bar to filter, or search.",
     "searchLabel": "Search",
     "searchPlaceholder": "Title, coauthor, or venue",
     "filterLabels": [
@@ -125,6 +135,10 @@
       {
         "type": "conference",
         "label": "Conference proceedings"
+      },
+      {
+        "type": "dataset",
+        "label": "Datasets"
       },
       {
         "type": "talk",

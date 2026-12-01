@@ -24,7 +24,7 @@ test.describe("publication explorer", () => {
     await expect(count(page)).toHaveText("Showing 2 of 18")
     await expect(page).toHaveURL(/#publications\?q=peerj$/)
     await q.fill("Tanchangya")
-    await expect(count(page)).toHaveText("Showing 2 of 18")
+    await expect(count(page)).toHaveText("Showing 1 of 18")
   })
 
   test("empty state, then clearing moves focus back to the search box", async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe("publication explorer", () => {
 
   test("/publications uses the query string", async ({ page }) => {
     await gotoReady(page, "/publications?type=review")
-    await expect(count(page)).toHaveText("Showing 4 of 18")
+    await expect(count(page)).toHaveText("Showing 5 of 18")
     await page.getByRole("button", { name: /In preparation/ }).click()
     await expect(page).toHaveURL(/\/publications\?type=prep$/)
   })
@@ -79,11 +79,11 @@ test.describe("copy actions", () => {
 
 test.describe("publication details page", () => {
   test("renders, switches citation styles, and links back into the research explorer", async ({ page }) => {
-    await gotoReady(page, "/publications/speed-verification-and-accountability-human-oversight-beyond")
-    await expect(page.locator("h1")).toHaveText(/Speed, verification, and accountability/)
+    await gotoReady(page, "/publications/two-accounts-of-the-same-machine-agency")
+    await expect(page.locator("h1")).toHaveText(/Two accounts of the same machine/)
     await expect(page.locator(".dt-authors .me")).toHaveText("Khan, M. A.")
     await page.getByRole("button", { name: "BibTeX", exact: true }).click()
-    await expect(page.locator("#cite-text")).toHaveText(/^@unpublished\{khanndspeed,/)
+    await expect(page.locator("#cite-text")).toHaveText(/^@unpublished\{khanndaccounts,/)
     await page.getByRole("link", { name: "Explore this research line" }).click()
     await expect(page).toHaveURL(/\/#research\?thread=ai$/)
     await expect(page.locator("#research-stage h3")).toHaveText("AI, GovTech, and public administration")

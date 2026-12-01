@@ -255,6 +255,7 @@
   .seg-label{font-size:13px;line-height:1.3;color:var(--color-muted-2)}
   .seg-journal .seg-bar{background:var(--color-ledger)}
   .seg-conference .seg-bar{background:var(--color-docket)}
+  .seg-dataset .seg-bar{background:#6F9A8D}
   .seg-talk .seg-bar{background:var(--color-brass)}
   .seg-review .seg-bar{background:#9DB2EA}
   .seg-prep .seg-bar{background:#B5BFB8}

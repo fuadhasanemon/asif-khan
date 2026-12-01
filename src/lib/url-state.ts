@@ -14,7 +14,7 @@ import type { PubTypeT, ThreadIdT } from "./schemas"
 // Plain lists (not the Zod enums) so client bundles do not pull in Zod.
 // tests/unit/url-state.test.ts checks they match the schema enums.
 export const THREAD_IDS: readonly ThreadIdT[] = ["count", "mig", "ai"]
-export const PUB_TYPES: readonly PubTypeT[] = ["journal", "conference", "talk", "review", "prep"]
+export const PUB_TYPES: readonly PubTypeT[] = ["journal", "conference", "dataset", "talk", "review", "prep"]
 
 export type HashState = { id: string; params: URLSearchParams }
 

@@ -48,7 +48,7 @@ export function scholarlyArticleLd(p: PublicationView) {
 
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "ScholarlyArticle",
+    "@type": p.type === "dataset" ? "Dataset" : "ScholarlyArticle",
     "@id": url,
     url,
     headline: p.title,
@@ -73,6 +73,9 @@ export function scholarlyArticleLd(p: PublicationView) {
     ld.isPartOf = p.issue ? { "@type": "PublicationIssue", issueNumber: p.issue, isPartOf: volume } : volume
   } else if (p.type === "conference") {
     ld.isPartOf = { "@type": "Book", name: p.venue }
+  } else if (p.type === "dataset") {
+    ld.includedInDataCatalog = { "@type": "DataCatalog", name: p.venue }
+    if (p.volume) ld.version = p.volume
   } else if (p.type === "talk") {
     ld.publication = { "@type": "PublicationEvent", name: p.venue, location: { "@type": "Place", name: p.place } }
   }

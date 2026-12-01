@@ -7,7 +7,7 @@
     },
     {
       "id": "nf",
-      "short": "Neurodiversity business case",
+      "short": "Neurodiversity pilot partnership",
       "where": "Neurodiversity Foundation, 2025"
     },
     {
@@ -24,9 +24,47 @@
       "id": "senti",
       "short": "Sentiment datasets review",
       "where": "PeerJ Computer Science, 2026"
+    },
+    {
+      "id": "flood",
+      "short": "Flood prediction study",
+      "where": "QPAIN 2025"
     }
   ],
   "methods": [
+    {
+      "id": "regression",
+      "name": "Regression analysis",
+      "projects": [],
+      "uses": [],
+      "needsProject": true
+    },
+    {
+      "id": "text",
+      "name": "Machine learning and text classification",
+      "projects": [
+        "distil",
+        "flood"
+      ],
+      "uses": [
+        {
+          "title": "DistilRoBiLSTMFuse: An efficient hybrid deep learning approach for sentiment analysis",
+          "ctx": "PeerJ Computer Science, 2024."
+        },
+        {
+          "title": "Flood prediction in Bangladesh: A comparative study of machine learning models",
+          "ctx": "QPAIN 2025, IEEE."
+        }
+      ],
+      "needsProject": false
+    },
+    {
+      "id": "experiment",
+      "name": "Experimental research design",
+      "projects": [],
+      "uses": [],
+      "needsProject": true
+    },
     {
       "id": "survey",
       "name": "Survey design and analysis",
@@ -70,6 +108,13 @@
       "needsProject": false
     },
     {
+      "id": "pt",
+      "name": "Process tracing",
+      "projects": [],
+      "uses": [],
+      "needsProject": true
+    },
+    {
       "id": "case",
       "name": "Comparative case study",
       "projects": [
@@ -91,39 +136,18 @@
       ],
       "uses": [
         {
-          "title": "Neurodiversity partnership business case",
+          "title": "Neurodiversity Foundation pilot partnership",
           "ctx": "Neurodiversity Foundation, 2025."
         }
       ],
       "needsProject": false
     },
     {
-      "id": "pt",
-      "name": "Process tracing",
+      "id": "archival",
+      "name": "Archival and document analysis",
       "projects": [],
       "uses": [],
       "needsProject": true
-    },
-    {
-      "id": "logit",
-      "name": "Logistic regression",
-      "projects": [],
-      "uses": [],
-      "needsProject": true
-    },
-    {
-      "id": "text",
-      "name": "Text classification",
-      "projects": [
-        "distil"
-      ],
-      "uses": [
-        {
-          "title": "DistilRoBiLSTMFuse: An efficient hybrid deep learning approach for sentiment analysis",
-          "ctx": "PeerJ Computer Science, 2024."
-        }
-      ],
-      "needsProject": false
     },
     {
       "id": "slr",

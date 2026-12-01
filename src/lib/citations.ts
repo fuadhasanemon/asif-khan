@@ -43,6 +43,8 @@ export function apa(p: Publication): string {
       return `${head}. ${p.venue}, ${p.volume}${p.issue ? `(${p.issue})` : ""}, ${p.pages ?? p.article}. ${doi}`
     case "conference":
       return `${head}. In ${p.venue} (pp. ${p.pages}). ${p.publisher}. ${doi}`
+    case "dataset":
+      return `${head} [Data set]. ${p.venue}${p.volume ? `, ${p.volume}` : ""}. ${doi}`
     case "talk":
       return `${head} [Paper presentation]. ${p.venue}, ${p.place}.${doi ? ` ${doi}` : ""}`
     case "review":
@@ -65,6 +67,8 @@ export function chicago(p: Publication): string {
       return `${head} ${p.venue} ${p.volume}${p.issue ? ` (${p.issue})` : ""}: ${p.pages ?? p.article}. ${doi}.`
     case "conference":
       return `${head} In ${p.venue}, ${p.pages}. ${p.publisher}. ${doi}.`
+    case "dataset":
+      return `${head} Dataset. ${p.venue}${p.volume ? `, ${p.volume}` : ""}. ${doi}.`
     case "talk":
       return `${head} Paper presented at the ${p.venue}, ${p.place}, ${p.dates}.`
     case "review":
@@ -99,7 +103,14 @@ export function bibtexKeys(all: Publication[]): Map<string, string> {
 }
 
 export function bibtex(p: Publication, key: string = baseBibtexKey(p)): string {
-  const type = p.type === "journal" ? "article" : p.type === "conference" || p.type === "talk" ? "inproceedings" : "unpublished"
+  const type =
+    p.type === "journal"
+      ? "article"
+      : p.type === "conference" || p.type === "talk"
+        ? "inproceedings"
+        : p.type === "dataset"
+          ? "misc"
+          : "unpublished"
   const f: [string, string][] = [
     ["author", p.authors.join(" and ")],
     ["title", p.title.replace(/’/g, "'")],
@@ -109,6 +120,7 @@ export function bibtex(p: Publication, key: string = baseBibtexKey(p)): string {
   const pages = p.pages ?? p.article
   if (pages) f.push(["pages", pages.replace("–", "--")])
   if (p.type === "conference" || p.type === "talk") f.push(["booktitle", p.venue ?? ""])
+  if (p.type === "dataset") f.push(["howpublished", p.venue ?? ""], ["note", `Dataset${p.volume ? `, ${p.volume}` : ""}`])
   if (p.publisher && p.type !== "review") f.push(["publisher", p.publisher])
   if (p.type === "review" || p.type === "prep")
     f.push(["note", p.type === "review" ? "Manuscript under review" : "Manuscript in preparation"])

@@ -86,7 +86,7 @@ export const MethodsSchema = z.object({
 })
 
 /* ---------- publication-kinds.json ---------- */
-export const PubType = z.enum(["journal", "conference", "talk", "review", "prep"])
+export const PubType = z.enum(["journal", "conference", "dataset", "talk", "review", "prep"])
 export const KindsSchema = z.record(PubType, text)
 
 /* ---------- publications.json ---------- */
@@ -117,6 +117,7 @@ const PublicationBase = z.object({
 const REQUIRED: Record<z.infer<typeof PubType>, (keyof z.infer<typeof PublicationBase>)[]> = {
   journal: ["year", "venue", "volume", "publisher", "doi"],
   conference: ["year", "venue", "pages", "publisher", "doi"],
+  dataset: ["year", "venue", "doi"],
   talk: ["year", "venue", "place", "dates"],
   review: ["venue", "status"],
   prep: ["status"],
@@ -179,7 +180,7 @@ export const SectionsSchema = z.object({
     intro: text,
     searchLabel: text,
     searchPlaceholder: text,
-    filterLabels: z.array(z.object({ type: PubType, label: text })).length(5),
+    filterLabels: z.array(z.object({ type: PubType, label: text })).length(PubType.options.length),
   }),
   recognition: z.object({ ...Head, awardsHeading: text, certificationsHeading: text }),
   contact: z.object({ emailHeading: text, profilesHeading: text, locationHeading: text }),
