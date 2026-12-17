@@ -1,0 +1,21 @@
+[
+  {
+    "id": "bangladesh-elections",
+    "type": "Dataset",
+    "title": "Bangladesh Election Commission Dataset, 1972–2026",
+    "description": "Explore the Commission’s appointments and national parliamentary elections, with source-level figures, disagreements and evidence statuses. The two parts use different coding rules.",
+    "version": "V1 · 2026",
+    "doi": "10.7910/DVN/TDDBMX",
+    "explorer": "/project/bangladesh_elections",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "numbering-the-dead",
+    "type": "Dataset",
+    "title": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan",
+    "description": "A collection of state records and bilateral statements concerning the death toll of 1971.",
+    "version": "V1 · 2026",
+    "doi": "10.7910/DVN/CCUICV",
+    "license": "CC BY 4.0"
+  }
+]
