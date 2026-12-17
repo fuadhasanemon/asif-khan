@@ -4,7 +4,7 @@ import { useRef, useState, type PointerEvent } from "react"
 
 import type { Role } from "@/lib/schemas"
 
-export const AXIS_START = 2017
+export const AXIS_START = 2022
 export const AXIS_END = 2027
 const SPAN = AXIS_END - AXIS_START
 const pct = (year: number) => ((year - AXIS_START) / SPAN) * 100
@@ -28,7 +28,7 @@ type Props = {
 }
 
 /**
- * Career chart (prototype `.chart`): 2017–2027 axis, one bar per role.
+ * Career chart: a five-year window. Earlier roles enter from its left edge.
  * Bars are buttons sharing selection/hover state with the timeline.
  *
  * Year guide: a vertical line follows the pointer across the tracks and
@@ -66,16 +66,18 @@ export function CareerChart({ roles, open, hot, onSelect, onHover }: Props) {
         <ul className="chart-rows" ref={rowsRef} onPointerMove={track} onPointerLeave={() => setAt(null)}>
           {roles.map((r, i) => {
             const isOpen = open === r.id
-            const width = Math.max(1.2, (r.end - r.start) * (100 / SPAN))
+            const left = Math.max(0, pct(r.start))
+            const width = Math.max(1.2, Math.min(100, pct(r.end)) - left)
+            const yearOnly = r.dates === "2024"
             const state = active ? (active.has(r.id) ? " is-at" : " is-off") : ""
             return (
               <li key={r.id} className={`chart-row${hot === r.id ? " is-hot" : ""}${state}`}>
-                <span className="chart-label">{r.shortLabel}</span>
+                <span className="chart-label">{r.shortLabel}{r.start < AXIS_START ? <span className="chart-earlier"> · earlier</span> : null}</span>
                 <span className="chart-track">
                   <button
                     type="button"
-                    className={`chart-bar${isOpen ? " is-open" : ""}${r.ongoing ? " is-ongoing" : ""}`}
-                    style={{ left: `${pct(r.start).toFixed(2)}%`, width: `${width.toFixed(2)}%` }}
+                    className={`chart-bar${isOpen ? " is-open" : ""}${r.ongoing ? " is-ongoing" : ""}${r.start < AXIS_START ? " is-from-before" : ""}${yearOnly ? " is-year-only" : ""}`}
+                    style={{ left: yearOnly ? `${pct(2024.5).toFixed(2)}%` : `${left.toFixed(2)}%`, width: yearOnly ? "22px" : `${width.toFixed(2)}%` }}
                     aria-label={`${r.title}, ${r.organization}, ${r.dates}`}
                     aria-pressed={isOpen}
                     aria-controls={isOpen ? `role-${r.id}` : undefined}
@@ -85,7 +87,7 @@ export function CareerChart({ roles, open, hot, onSelect, onHover }: Props) {
                     onMouseLeave={onHover ? () => onHover(null) : undefined}
                     onFocus={() => {
                       onHover?.(r.id)
-                      setAt(r.start)
+                      setAt(Math.max(AXIS_START, r.start))
                     }}
                     onBlur={() => {
                       onHover?.(null)
