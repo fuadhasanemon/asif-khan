@@ -15,7 +15,7 @@
     },
     {
       "id": "projects",
-      "label": "Project/Datasets"
+      "label": "Datasets"
     },
     {
       "id": "research",
@@ -129,7 +129,7 @@
   },
   "publications": {
     "title": "Publications",
-    "intro": "Journal articles, conference proceedings, datasets, presentations, and work under review or in preparation. Select a part of the bar to filter, or search.",
+    "intro": "Journal articles, conference proceedings, datasets, presentations, and work under review or in preparation. Select a category or search by title, coauthor, or venue.",
     "searchLabel": "Search",
     "searchPlaceholder": "Title, coauthor, or venue",
     "filterLabels": [
