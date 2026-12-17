@@ -150,12 +150,12 @@ const StageSchema = z.object({
   works: z.array(z.object({ title: text, meta: text, publication: z.string().regex(/^p\d+$/).nullable() })).min(1),
 })
 /** Home sections that can be ordered (the hero always comes first, contact last). */
-export const HomeSectionId = z.enum(["publications", "research", "about", "experience", "skills", "recognition"])
+export const HomeSectionId = z.enum(["publications", "research", "about", "experience", "skills", "recognition", "projects"])
 
 export const SectionsSchema = z.object({
   homeOrder: z
     .array(HomeSectionId)
-    .length(6)
+    .length(7)
     .refine((a) => new Set(a).size === a.length, { message: "each home section must appear exactly once" }),
   nav: z.array(z.object({ id: text, label: text })).min(1),
   about: z.object({ ...Head, recordHeading: text }),
