@@ -51,3 +51,5 @@ next-env.d.ts
 
 # Generated from the pinned dataset release at build time
 /public/project/bangladesh_elections/
+
+/public/project/numbering_the_dead_1971/

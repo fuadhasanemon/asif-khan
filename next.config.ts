@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   cacheComponents: true,
   async rewrites() {
-    return [{ source: "/project/bangladesh_elections", destination: "/project/bangladesh_elections/index.html" }]
+    return ["bangladesh_elections", "numbering_the_dead_1971"].map((slug) => ({ source: `/project/${slug}`, destination: `/project/${slug}/index.html` }))
   },
   // The admin panel uploads the CV PDF (≤ 8 MB) through a server action.
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
