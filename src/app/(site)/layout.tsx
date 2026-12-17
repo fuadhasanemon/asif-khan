@@ -19,7 +19,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" tabIndex={-1}>
+      <main id="main" className="site-content" tabIndex={-1}>
         {children}
       </main>
       <Contact />

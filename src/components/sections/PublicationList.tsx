@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/site/CopyButton"
 export type PublicationListItem = {
   id: string
   type: PubTypeT
+  kindLabel: string
   year: string
   title: string
   href: string
@@ -52,7 +53,8 @@ export function PublicationRow({
         </p>
         <p className="pub-venue">{p.venueLine}</p>
         <div className="pub-foot">
-          {p.status ? <span className={`status ${p.statusClass}`}>{p.status}</span> : null}
+          <span className={`pub-classification kind-${p.type}`}>{p.type === "review" || p.type === "prep" ? p.status : p.kindLabel}</span>
+          {p.status && p.type !== "review" && p.type !== "prep" ? <span className={`status ${p.statusClass}`}>{p.status}</span> : null}
           {p.doi && p.url ? (
             <a className="doi" href={p.url}>
               doi.org/{p.doi}
