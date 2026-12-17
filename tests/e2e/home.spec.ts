@@ -30,8 +30,9 @@ test.describe("home page", () => {
   test("publications points to scholarly records without counters", async ({ page }) => {
     await gotoReady(page, "/")
     await expect(page.locator(".pub-summary")).toHaveCount(0)
-    await expect(page.locator("#publications .scholar-card")).toHaveCount(4)
-    for (const name of ["Google Scholar", "ORCID", "ResearchGate", "Harvard Dataverse"])
+    await expect(page.locator("#publications .pub-title").first()).toContainText("An appraisal of the economic imperatives")
+    await expect(page.locator('#publications a[href="https://doi.org/10.56888/biiss-journal.v47i3.a1006"]')).toBeVisible()
+    for (const name of ["Google Scholar", "ORCID", "ResearchGate"])
       await expect(page.locator("#publications")).toContainText(name)
   })
 
