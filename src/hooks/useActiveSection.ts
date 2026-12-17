@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
-const SECTION_IDS = ["top", "about", "research", "experience", "skills", "publications", "recognition", "contact"]
+const SECTION_IDS = ["top", "about", "research", "experience", "skills", "publications", "projects", "recognition", "contact"]
 
 /** Prototype mapping: Recognition sits under "Publications" in the nav. */
 const NAV_ALIAS: Record<string, string> = { recognition: "publications" }

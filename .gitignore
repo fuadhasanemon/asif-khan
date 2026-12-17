@@ -48,3 +48,6 @@ next-env.d.ts
 
 # Private CV storage
 /.local-data/
+
+# Generated from the pinned dataset release at build time
+/public/project/bangladesh_elections/
