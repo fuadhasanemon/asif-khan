@@ -5,11 +5,13 @@ import { JsonLd } from "@/components/site/JsonLd"
 import { About } from "@/components/sections/About"
 import { Experience } from "@/components/sections/Experience"
 import { Hero } from "@/components/sections/Hero"
+import { Insights } from "@/components/sections/Insights"
 import { Methods } from "@/components/sections/Methods"
 import { Publications } from "@/components/sections/Publications"
 import { Recognition } from "@/components/sections/Recognition"
 import { Research } from "@/components/sections/Research"
 import { sections } from "@/lib/content"
+import { SHOW_RESEARCH_EXPLORER } from "@/lib/visibility"
 import type { HomeSectionIdT } from "@/lib/schemas"
 
 /** Section order comes from content/sections.json (homeOrder), editable in the admin panel. */
@@ -31,9 +33,11 @@ export default function HomePage() {
       <JsonLd data={personLd()} />
       <Hero />
       {sections.homeOrder.map((id) => {
+        if (id === "research" && !SHOW_RESEARCH_EXPLORER) return null
         const Section = HOME_SECTIONS[id]
         return <Section key={id} />
       })}
+      <Insights />
     </>
   )
 }
