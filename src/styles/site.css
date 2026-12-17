@@ -592,6 +592,10 @@ button.thank-you:focus-visible,.project-links a:focus-visible{outline:2px solid 
 .project-links{flex-direction:column;gap:10px;margin:0;font-size:14px}
 .project-side>.project-meta{color:var(--color-muted-1)}
 @media(max-width:760px){.project-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px}.project-side{padding-top:0;gap:14px}.project-main h3{font-size:21px}}
+
+/* Let the paper show through the graphite portrait. */
+.about-portrait{border:0;background:transparent;align-self:center;mix-blend-mode:multiply}
+.about-portrait img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;filter:grayscale(1) contrast(1.08);mask-image:linear-gradient(to bottom,transparent 0%,black 8%,black 87%,transparent 100%)}
 .pub-classification.kind-conference{border-color:#8ca2d8}
 .pub-classification.kind-dataset{border-color:#6f9a8d}
 .pub-classification.kind-talk{border-color:#caa54d}
