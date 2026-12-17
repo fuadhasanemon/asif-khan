@@ -24,12 +24,12 @@ test.describe("mobile menu", () => {
     await expect(page.locator("#experience")).toBeInViewport()
   })
 
-  test("research tabs and the methods matrix scroll sideways without page overflow", async ({ page }) => {
+  test("profiles and the recent timeline fit without page overflow", async ({ page }) => {
     await page.goto("/")
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
-    const scrolls = (sel: string) => page.locator(sel).evaluate((el) => el.scrollWidth > el.clientWidth)
-    expect(await scrolls(".rtabs")).toBe(true)
-    expect(await scrolls(".matrix-box")).toBe(true)
+    await expect(page.locator(".scholar-card")).toHaveCount(4)
+    await expect(page.locator(".chart-axis .tick").first()).toHaveText("2022")
+    await expect(page.locator(".chart-bar.is-from-before")).toHaveCount(1)
   })
 })

@@ -3,37 +3,36 @@ import { expect, test } from "@playwright/test"
 import { gotoReady } from "./ready"
 
 test.describe("home page", () => {
-  test("renders every section, one h1, no console errors", async ({ page }) => {
+  test("renders public sections, one h1, no console errors", async ({ page }) => {
     const errors: string[] = []
     page.on("pageerror", (e) => errors.push(String(e)))
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()))
     await gotoReady(page, "/")
-    for (const id of ["top", "about", "research", "experience", "skills", "publications", "recognition", "contact"])
+    for (const id of ["top", "about", "experience", "skills", "publications", "recognition", "contact"])
       await expect(page.locator(`#${id}`)).toBeAttached()
+    await expect(page.locator("#research")).toHaveCount(0)
+    await expect(page.getByRole("navigation", { name: "Sections" }).first().getByRole("link", { name: "Research" })).toHaveCount(0)
     await expect(page.locator("h1")).toHaveCount(1)
     await expect(page.locator("h1")).toHaveText("Md. Asif Khan")
     expect(errors).toEqual([])
   })
 
-  test("research: switching threads updates the stage and the URL", async ({ page }) => {
+  test("latest update appears once and stays readable when motion is paused", async ({ page }) => {
     await gotoReady(page, "/")
-    const tabs = page.getByRole("group", { name: "Research lines" })
-    const mig = tabs.getByRole("button", { name: /Migration policy/ })
-    await mig.click()
-    await expect(mig).toHaveAttribute("aria-pressed", "true")
-    await expect(page.locator("#research-stage h3")).toHaveText("Migration policy and the limits of state authority")
-    await expect(page).toHaveURL(/#research\?thread=mig$/)
-    // keyboard: Space activates a thread button
-    const ai = tabs.getByRole("button", { name: /AI, GovTech/ })
-    await ai.focus()
-    await page.keyboard.press("Space")
-    await expect(page.locator("#research-stage h3")).toHaveText("AI, GovTech, and public administration")
+    await expect(page.locator(".news-headline")).toHaveCount(1)
+    await expect(page.locator(".news-headline")).toContainText("Bangladesh Election Commission Dataset")
+    await expect(page.locator(".news-headline")).not.toContainText("Numbering the Dead")
+    await page.locator(".motion-toggle").first().click()
+    await expect(page.locator("html")).toHaveAttribute("data-motion-paused", "")
+    await expect(page.locator(".news-headline")).toBeVisible()
   })
 
-  test("research: /#research?thread=ai deep link selects the thread and scrolls to it", async ({ page }) => {
-    await gotoReady(page, "/#research?thread=ai")
-    await expect(page.locator("#research-stage h3")).toHaveText("AI, GovTech, and public administration")
-    await expect(page.locator("#research")).toBeInViewport()
+  test("publications points to scholarly records without counters", async ({ page }) => {
+    await gotoReady(page, "/")
+    await expect(page.locator(".pub-summary")).toHaveCount(0)
+    await expect(page.locator("#publications .scholar-card")).toHaveCount(4)
+    for (const name of ["Google Scholar", "ORCID", "ResearchGate", "Harvard Dataverse"])
+      await expect(page.locator("#publications")).toContainText(name)
   })
 
   test("experience: chart bar selects a role; timeline row toggles it; hover is shared", async ({ page }) => {
@@ -48,16 +47,14 @@ test.describe("home page", () => {
     await row.click()
     await expect(row).toHaveAttribute("aria-expanded", "false")
     await page.locator(".tl-btn", { hasText: "General Secretary" }).hover()
-    await expect(page.locator(".chart-row").first()).toHaveClass(/is-hot/)
+    await expect(page.locator(".chart-row", { hasText: "BSA General Secretary" })).toHaveClass(/is-hot/)
   })
 
-  test("methods: selecting a row updates the live panel, including CV-only methods", async ({ page }) => {
+  test("methods remain visible from the current CV", async ({ page }) => {
     await gotoReady(page, "/")
-    await page.getByRole("button", { name: /^Comparative case study/ }).click()
-    await expect(page.locator("#method-panel .m-title")).toHaveText("Comparative case study")
-    await expect(page.locator("#method-panel")).toContainText("Supervised by Dr. Julia Albarracín")
-    await page.getByRole("button", { name: /^Process tracing/ }).press("Enter")
-    await expect(page.locator("#method-panel .m-cv-only")).toHaveText(/Listed on the CV/)
+    await expect(page.locator("#skills .methods-card")).toHaveCount(3)
+    await expect(page.locator("#skills")).toContainText("Comparative case study")
+    await expect(page.locator("#skills")).toContainText("Process tracing")
     await expect(page.locator("main")).not.toContainText("[Add")
   })
 
