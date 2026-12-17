@@ -2,9 +2,9 @@ import Link from "next/link"
 
 import { profiles, sections, site } from "@/lib/content"
 
-import { MotionToggle } from "@/components/motion/MotionToggle"
 import { CopyButton } from "@/components/site/CopyButton"
 import { CurrentYear } from "@/components/site/CurrentYear"
+import { ThankYou } from "@/components/site/ThankYou"
 
 /** Contact block on Ledger with the site footer (prototype `#contact`). */
 export function Contact() {
@@ -67,7 +67,7 @@ export function Contact() {
             © <CurrentYear /> {site.name}
           </span>
           <span className="foot-tools">
-            <MotionToggle className="on-dark" />
+            <ThankYou />
             <Link href="/#top">Back to top</Link>
           </span>
         </footer>

@@ -54,6 +54,16 @@ test.describe("home page", () => {
     await expect(page.locator(".chart-row", { hasText: "BSA General Secretary" })).toHaveClass(/is-hot/)
   })
 
+  test("experience focuses on 2025–2027 and keeps earlier roles in the chart only", async ({ page }) => {
+    await gotoReady(page, "/")
+    const experience = page.locator("#experience")
+    await expect(experience.locator(".chart-axis .tick")).toHaveText(["2025", "2026", "2027"])
+    await expect(experience.locator(".chart-context")).toHaveCount(2)
+    await expect(experience.locator(".tl-btn")).toHaveCount(6)
+    await expect(experience.locator(".tl")).not.toContainText("Startup advisory work")
+    await expect(experience.locator(".tl")).not.toContainText("Student leadership")
+  })
+
   test("methods remain visible from the current CV", async ({ page }) => {
     await gotoReady(page, "/")
     await expect(page.locator("#skills .methods-card")).toHaveCount(3)
