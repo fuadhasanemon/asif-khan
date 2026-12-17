@@ -9,14 +9,18 @@ export function Projects() {
         <div className="project-grid">
           {projects.map((project) => (
             <article className="project-card" key={project.id}>
-              <p className="project-meta">{project.type} · {project.version}</p>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              <div className="project-links">
-                {project.explorer && <a href={project.explorer}>Explore dataset ↗</a>}
-                <a href={`https://doi.org/${project.doi}`}>DOI: {project.doi} ↗</a>
+              <div className="project-main">
+                <p className="project-meta">{project.type} · {project.version}</p>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
               </div>
-              <p className="project-meta">{project.license}</p>
+              <div className="project-side">
+                <div className="project-links">
+                  {project.explorer && <a href={project.explorer}>Explore dataset ↗</a>}
+                  <a href={`https://doi.org/${project.doi}`}>DOI: {project.doi} ↗</a>
+                </div>
+                <p className="project-meta">{project.license}</p>
+              </div>
             </article>
           ))}
         </div>

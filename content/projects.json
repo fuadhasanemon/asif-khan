@@ -13,9 +13,10 @@
     "id": "numbering-the-dead",
     "type": "Dataset",
     "title": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan",
-    "description": "A collection of state records and bilateral statements concerning the death toll of 1971.",
+    "description": "Explore state records and bilateral statements concerning the death toll of 1971, with source passages and the context in which figures were stated.",
     "version": "V1 · 2026",
     "doi": "10.7910/DVN/CCUICV",
-    "license": "CC BY 4.0"
+    "license": "CC BY 4.0",
+    "explorer": "/project/numbering_the_dead_1971/"
   }
 ]
