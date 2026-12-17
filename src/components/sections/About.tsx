@@ -19,7 +19,7 @@ export function About() {
           </div>
           </div>
           <figure className="about-portrait">
-            <Image src="/images/asif-khan-portrait.jpg" alt="Portrait of Md. Asif Khan" width={1096} height={900} sizes="(max-width: 760px) 100vw, 34vw" />
+            <Image src="/images/asif-khan-pencil.png" alt="Pencil illustration of Asif Khan" width={530} height={724} sizes="(max-width: 760px) 100vw, 34vw" />
           </figure>
         </div>
       </div>
