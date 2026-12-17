@@ -4,7 +4,7 @@ import { connection } from "next/server"
 import { currentCv } from "@/lib/cv-store"
 import { CvViewer } from "@/components/site/CvViewer"
 
-export const metadata = { title: "My CV" }
+export const metadata = { title: "View my CV" }
 async function CvPages() {
   await connection()
   const cv = await currentCv()
@@ -13,7 +13,7 @@ async function CvPages() {
 }
 export default function CvPage() {
   return <article className="wrap cv-page">
-    <h1>My CV</h1>
+    <h1>View my CV</h1>
     <p>Please do not capture or reproduce this CV without permission. To obtain the PDF, <Link href="/cv/request">request download access</Link>.</p>
     <Suspense fallback={<p>Loading CV…</p>}><CvPages /></Suspense>
   </article>

@@ -6,8 +6,8 @@
   "heroStatement": "I study how states count, classify, and admit people, and who answers for those decisions.",
   "heroSub": "M.A. in Political Science, Western Illinois University, 2026. Research on immigration policy, GovTech, and AI in public administration.",
   "announcement": {
-    "label": "New dataset",
-    "text": "Numbering the Dead of 1971: state records and bilateral statements from Bangladesh and Pakistan, now public on Harvard Dataverse.",
+    "label": "Recent",
+    "text": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan — published on Harvard Dataverse.",
     "linkText": "View the dataset",
     "href": "/publications/numbering-the-dead-of-1971-state-records"
   },
@@ -99,5 +99,11 @@
         "href": "https://www.linkedin.com/in/asifkhan1997"
       }
     ]
+  },
+  "announcement2": {
+    "label": "Recent",
+    "text": "Bangladesh Election Commission Dataset, 1972–2026 — published on Harvard Dataverse.",
+    "linkText": "View the dataset",
+    "href": "/publications/bangladesh-election-commission-dataset-1972-2026"
   }
 }

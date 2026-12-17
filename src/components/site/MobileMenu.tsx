@@ -70,7 +70,7 @@ export function MobileMenu({ brand, items }: { brand: string; items: Item[] }) {
               </Link>
             ))}
             <a className="btn btn-brass mm-cv" href="/cv">
-              My CV
+              View my CV
             </a>
           </nav>
           </m.div>
