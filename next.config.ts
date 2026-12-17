@@ -21,9 +21,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async redirects() {
-    return [{ source: "/cv", destination: "/files/Md-Asif-Khan-CV.pdf", permanent: false }]
-  },
+
 }
 
 export default nextConfig

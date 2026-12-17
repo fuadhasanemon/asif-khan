@@ -32,7 +32,6 @@ export const SiteSchema = z.object({
     statement: text,
     email: z.email(),
     location: text,
-    cvPath: z.string().startsWith("/"),
     profiles: z.array(ProfileSchema),
   }),
 })

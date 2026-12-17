@@ -49,6 +49,7 @@ async function AdminHome() {
           </li>
         ))}
       </ul>
+      <Link href="/admin/cv-requests" className="admin-file">CV access requests</Link>
       <CvUpload />
     </>
   )

@@ -55,6 +55,22 @@ fi
 log "Installing dependencies"
 pnpm install --frozen-lockfile || fail "pnpm install"
 
+# Keep the original CV outside each release. On the first upgrade, copy the
+# existing public PDF before switching releases. Never publish it in the new one.
+CV_DIR="$BASE/shared/cv-private"
+mkdir -p "$CV_DIR"
+chmod 700 "$CV_DIR"
+if [ ! -f "$CV_DIR/current.json" ]; then
+  if [ -n "$PREV" ] && [ -f "$PREV/public/files/Md-Asif-Khan-CV.pdf" ]; then
+    log "Initializing private CV storage from the previous release"
+    CV_DATA_DIR="$CV_DIR" node scripts/seed-cv.mjs "$PREV/public/files/Md-Asif-Khan-CV.pdf" || fail "CV initialization"
+  else
+    fail "private CV missing and previous public CV unavailable"
+  fi
+fi
+printf 'CV_DATA_DIR=%s\n' "$CV_DIR" > .env.production.local
+chmod 600 .env.production.local
+
 log "Building"
 NODE_OPTIONS="--max-old-space-size=$BUILD_MEMORY_MB" pnpm build || fail "build"
 

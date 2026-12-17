@@ -51,8 +51,8 @@ export function Hero() {
           <Link className="btn btn-brass" href="/#research">
             Explore research
           </Link>
-          <a className="btn btn-outline-light" href={site.contact.cvPath}>
-            Download CV
+          <a className="btn btn-outline-light" href="/cv">
+            My CV
           </a>
         </div>
       </div>

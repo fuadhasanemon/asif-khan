@@ -27,7 +27,7 @@ const CloseIcon = () => (
  * Built on the Radix primitive directly because the shadcn SheetContent's
  * default chrome (shadow, close button, slide classes) is all replaced here.
  */
-export function MobileMenu({ brand, items, cvPath }: { brand: string; items: Item[]; cvPath: string }) {
+export function MobileMenu({ brand, items }: { brand: string; items: Item[] }) {
   const [open, setOpen] = useState(false)
   const active = useActiveSection()
   const close = () => setOpen(false)
@@ -69,8 +69,8 @@ export function MobileMenu({ brand, items, cvPath }: { brand: string; items: Ite
                 {n.label}
               </Link>
             ))}
-            <a className="btn btn-brass mm-cv" href={cvPath}>
-              Download CV
+            <a className="btn btn-brass mm-cv" href="/cv">
+              My CV
             </a>
           </nav>
           </m.div>

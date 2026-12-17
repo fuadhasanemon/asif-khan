@@ -4,8 +4,9 @@ import { redirect } from "next/navigation"
 
 import { fileSpec, type FileKey } from "@/lib/admin/files"
 import { checkPassword, endSession, isSignedIn, startSession } from "@/lib/admin/session"
-import { loadAllContent, safePublicPdfPath } from "@/lib/admin/load"
+import { loadAllContent } from "@/lib/admin/load"
 import { storageMode, writeRepoFile } from "@/lib/admin/storage"
+import { installCv } from "@/lib/cv-store"
 import { validateContent } from "@/lib/schemas"
 
 export type LoginState = { error?: string }
@@ -58,7 +59,7 @@ export async function saveContentFile(key: FileKey, value: unknown): Promise<Sav
 
 export type UploadState = { ok?: boolean; message?: string }
 
-/** Replace the CV PDF served at site.contact.cvPath. */
+/** Replace the private CV and regenerate the public reading pages. */
 export async function uploadCv(_prev: UploadState, form: FormData): Promise<UploadState> {
   if (!(await isSignedIn())) return { ok: false, message: "Your session ended. Sign in again." }
   const file = form.get("cv")
@@ -68,13 +69,10 @@ export async function uploadCv(_prev: UploadState, form: FormData): Promise<Uplo
   const bytes = Buffer.from(await file.arrayBuffer())
   if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return { ok: false, message: "That file is not a valid PDF." }
 
-  const raw = await loadAllContent()
-  const cvPath = safePublicPdfPath((raw.site as { contact?: { cvPath?: unknown } }).contact?.cvPath)
-  if (!cvPath) return { ok: false, message: "The CV path in Profile and contact must look like /files/name.pdf." }
   try {
-    await writeRepoFile("public", cvPath.slice(1), bytes, "Update CV (admin panel)")
-  } catch (e) {
-    return { ok: false, message: (e as Error).message }
+    await installCv(bytes)
+  } catch {
+    return { ok: false, message: "Could not store or render the CV. Check private storage and PDF rendering settings." }
   }
-  return { ok: true, message: `CV uploaded to ${cvPath}.` }
+  return { ok: true, message: "CV updated in private storage." }
 }
