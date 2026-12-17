@@ -33,30 +33,34 @@ export function publicationSegments(): Segment[] {
   }))
 }
 
-/** A concise homepage index. The full searchable record lives at /publications. */
+/** CV entries in the original publication typography, with DOI links where available. */
 export function Publications() {
   const s = sections.publications
-  const scholarlyProfiles = ["Google Scholar", "ORCID", "ResearchGate"].map(label => profiles.find(p => p.label === label)).filter(p => p && !p.todo)
+  const seen = new Set<string>()
+  const entries = publications.filter((p) => {
+    const key = p.title.trim().toLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  const scholarlyProfiles = profiles.filter(p => !p.todo && ["Google Scholar", "ORCID", "ResearchGate"].includes(p.label))
   return (
     <section id="publications" className="section" aria-labelledby="publications-h">
       <div className="wrap">
-        <SectionHead id="publications" title={s.title} intro="The CV carries the current record. For other publications and citations, see the external scholarly profiles below." />
-        <div className="scholar-grid">
-          {scholarlyProfiles.map((p, i) => p ? <a key={p.label} className="scholar-card" href={p.href} target="_blank" rel="noopener noreferrer">
-            <span className="scholar-index">0{i + 1} / PROFILE</span>
-            <span className="scholar-name">{p.label}</span>
-            <span className="scholar-action">View profile <span aria-hidden="true">↗</span></span>
-          </a> : null)}
-          <div className="scholar-card scholar-datasets">
-            <span className="scholar-index">04 / DATA</span>
-            <span className="scholar-name">Harvard Dataverse</span>
-            <div className="scholar-data-links">
-              <a href="https://doi.org/10.7910/DVN/TDDBMX" target="_blank" rel="noopener noreferrer">Election Commission dataset ↗</a>
-              <a href="https://doi.org/10.7910/DVN/CCUICV" target="_blank" rel="noopener noreferrer">1971 state records dataset ↗</a>
-            </div>
-          </div>
-        </div>
-        <p className="pub-cv-note">For the complete current record, <a href="/cv">view my CV</a>.</p>
+        <SectionHead id="publications" title={s.title} />
+        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          {entries.map((p) => (
+            <li className="pub" style={{ gridTemplateColumns: "minmax(0, 1fr)" }} key={p.id}>
+              <div>
+                <h3 className="pub-title"><a href={p.href}>{p.title}</a></h3>
+                {p.url && p.doi ? <a className="doi" href={p.url} target="_blank" rel="noopener noreferrer">doi.org/{p.doi}</a> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="pub-cv-note">For more, see {scholarlyProfiles.map((p, i) => (
+          <span key={p.label}>{i > 0 ? ", " : ""}<a href={p.href} target="_blank" rel="noopener noreferrer">{p.label}</a></span>
+        ))}.</p>
       </div>
     </section>
   )
