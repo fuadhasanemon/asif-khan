@@ -23,7 +23,6 @@ type Props = {
   sections: PaletteSection[]
   publications: PalettePublication[]
   email: string
-  cvPath: string
 }
 
 /**
@@ -57,10 +56,10 @@ export const OPEN_EVENT = "command-menu:open"
 
 /**
  * Command palette (shadcn Command): jump to a section, search publications by
- * title, coauthor or venue, copy the email address, download the CV or all
+ * title, coauthor or venue, copy the email address, open the CV or download all
  * citations.
  */
-export function CommandMenu({ sections, publications, email, cvPath }: Props) {
+export function CommandMenu({ sections, publications, email }: Props) {
   const [open, setOpen] = useState(false)
   const router = useRouter()
 
@@ -124,8 +123,8 @@ export function CommandMenu({ sections, publications, email, cvPath }: Props) {
               <span className="cmdk-title">Copy email</span>
               <span className="cmdk-meta">{email}</span>
             </CommandItem>
-            <CommandItem value="download cv" keywords={["resume", "curriculum vitae"]} onSelect={() => run(() => download(cvPath))}>
-              <span className="cmdk-title">Download CV</span>
+            <CommandItem value="my cv" keywords={["resume", "curriculum vitae"]} onSelect={() => run(() => router.push("/cv"))}>
+              <span className="cmdk-title">My CV</span>
             </CommandItem>
             <CommandItem value="download all citations bibtex" keywords={["bib", "bibtex", "citations"]} onSelect={() => run(() => download("/publications.bib"))}>
               <span className="cmdk-title">Download all citations (.bib)</span>

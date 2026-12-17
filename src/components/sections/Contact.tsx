@@ -57,8 +57,8 @@ export function Contact() {
           <div>
             <h3 className="c-h">{labels.locationHeading}</h3>
             <p className="c-p">{contact.location}</p>
-            <a className="btn btn-brass c-cv" href={contact.cvPath}>
-              Download CV
+            <a className="btn btn-brass c-cv" href="/cv">
+              My CV
             </a>
           </div>
         </div>

@@ -40,7 +40,7 @@ export function CvUpload() {
   return (
     <form action={action} className="admin-card">
       <h2 className="admin-h2">CV</h2>
-      <p className="admin-muted">Upload a PDF to replace the CV behind every “Download CV” button.</p>
+      <p className="admin-muted">Upload a PDF to update the public reading view and approved downloads.</p>
       <div className="admin-row">
         <label htmlFor="admin-cv" className="sr">
           CV PDF

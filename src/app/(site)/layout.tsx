@@ -28,7 +28,6 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         sections={navItems}
         publications={palettePublications}
         email={site.contact.email}
-        cvPath={site.contact.cvPath}
       />
     </>
   )

@@ -18,10 +18,10 @@ export function SiteHeader() {
           {site.name}
         </Link>
         <NavLinks items={nav} />
-        <a className="btn btn-outline-light nav-cv" href={site.contact.cvPath}>
-          Download CV
+        <a className="btn btn-outline-light nav-cv" href="/cv">
+          My CV
         </a>
-        <MobileMenu brand={site.name} items={nav} cvPath={site.contact.cvPath} />
+        <MobileMenu brand={site.name} items={nav} />
       </div>
       <div className="progress" aria-hidden="true">
         <span data-progress style={{ transform: "scaleX(0)" }} />
