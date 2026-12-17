@@ -7,6 +7,7 @@ import { Experience } from "@/components/sections/Experience"
 import { Hero } from "@/components/sections/Hero"
 import { Insights } from "@/components/sections/Insights"
 import { Methods } from "@/components/sections/Methods"
+import { Projects } from "@/components/sections/Projects"
 import { Publications } from "@/components/sections/Publications"
 import { Recognition } from "@/components/sections/Recognition"
 import { Research } from "@/components/sections/Research"
@@ -17,6 +18,7 @@ import type { HomeSectionIdT } from "@/lib/schemas"
 /** Section order comes from content/sections.json (homeOrder), editable in the admin panel. */
 const HOME_SECTIONS: Record<HomeSectionIdT, () => React.JSX.Element> = {
   publications: Publications,
+  projects: Projects,
   research: Research,
   about: About,
   experience: Experience,
