@@ -28,7 +28,6 @@ export function CvViewer({ pages, version }: { pages: number; version: string })
       {/* The public reading copy is an image. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/cv/pages/${i + 1}?v=${version}`} alt={`CV page ${i + 1}`} draggable={false} />
-      <span className="cv-watermark" aria-hidden="true">Md. Asif Khan · CV</span>
     </div>)}
   </div>
 }

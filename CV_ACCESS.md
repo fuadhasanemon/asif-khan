@@ -5,26 +5,29 @@ admin approves a request. Readers save their private status link and revisit
 it within seven days. The link grants access to the approved PDF, so readers
 should keep it private. The site does not send email notifications.
 
-## Before deploying
+## Deployment
 
-This implementation requires a single persistent VPS instance and Poppler's
-`pdftoppm` command. Set `CV_DATA_DIR` in the shared production environment
-to an absolute directory outside the repository and web root, writable only
-by the account running the app. For example, use
-`/var/www/asifkhan/shared/cv-private`. Back up that directory securely.
+The VPS deployment initializes `shared/cv-private` from the previous
+release's public PDF before switching releases. It renders watermarked reading
+pages and writes the original PDF outside the web root. Subsequent deploys
+reuse that directory. The deployment stops before switching if initialization
+fails. The server requires Node.js 22.13 or newer and a single persistent app
+instance. No system PDF utility is required.
 
-Install Poppler on the VPS (Ubuntu package `poppler-utils`). Before deploying
-the change, seed the private directory with the current CV as the app user.
+The deploy script sets `CV_DATA_DIR` in the release's
+`.env.production.local`. Back up the private directory securely. It must be
+writable only by the account running the app. Never commit it or put it under
+`public/`.
+
+For a manual installation, run from the project root after installing
+dependencies.
 
 ```sh
 CV_DATA_DIR=/var/www/asifkhan/shared/cv-private node scripts/seed-cv.mjs /path/to/current-cv.pdf
 ```
 
-Run this from a checkout containing the new script. The script renders the
-pages and writes the private PDF. The admin upload form can replace it later.
-Ensure the app user can read and write the directory. Never commit the private
-directory or put it under `public/`. This filesystem implementation is not
-suitable for ephemeral serverless storage or multiple app instances.
+The admin upload form can replace the CV later. Rendering runs in a separate
+process. Public pages contain a subtle watermark baked into the image.
 
 ## Operations
 

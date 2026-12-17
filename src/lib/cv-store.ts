@@ -62,7 +62,7 @@ export async function installCv(bytes: Buffer) {
   await mkdir(dest, { mode: 0o700 })
   try {
     await writeFile(join(dest, "cv.pdf"), bytes, { mode: 0o600 })
-    await run("pdftoppm", ["-png", "-scale-to", "1600", join(dest, "cv.pdf"), join(dest, "page")], { timeout: 60000, maxBuffer: 1024 * 1024 })
+    await run(process.execPath, [join(process.cwd(), "scripts", "render-cv.mjs"), join(dest, "cv.pdf"), dest], { timeout: 90000, maxBuffer: 1024 * 1024 })
     const pages = (await readdir(dest)).filter(f => /^page-\d+\.png$/.test(f)).length
     if (!pages) throw new Error("No pages could be rendered.")
     const pointer = join(root(), randomUUID() + ".tmp")
@@ -83,7 +83,7 @@ export async function currentCv() {
 export async function readCvPage(page: number) {
   const cv = await currentCv()
   if (!cv || !Number.isSafeInteger(page) || page < 1 || page > cv.pages) return null
-  const name = "page-" + String(page).padStart(String(cv.pages).length, "0") + ".png"
+  const name = "page-" + String(page) + ".png"
   try { return await readFile(join(cv.dir, name)) } catch { return null }
 }
 export async function authorizedPdf(token: string) {

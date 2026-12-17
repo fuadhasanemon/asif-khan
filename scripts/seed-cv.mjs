@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, rename, readdir } from "node:fs/promises"
 import { randomUUID } from "node:crypto"
-import { isAbsolute, join } from "node:path"
+import { isAbsolute, join, resolve } from "node:path"
 import { execFileSync } from "node:child_process"
 
 const root = process.env.CV_DATA_DIR
@@ -12,7 +12,7 @@ const version = randomUUID()
 const dest = join(root, "versions", version)
 await mkdir(dest, { recursive: true, mode: 0o700 })
 await writeFile(join(dest, "cv.pdf"), bytes, { mode: 0o600 })
-execFileSync("pdftoppm", ["-png", "-scale-to", "1600", join(dest, "cv.pdf"), join(dest, "page")], { timeout: 60000 })
+execFileSync(process.execPath, [resolve("scripts/render-cv.mjs"), join(dest, "cv.pdf"), dest], { timeout: 90000 })
 const pages = (await readdir(dest)).filter(f => /^page-\d+\.png$/.test(f)).length
 if (!pages) throw new Error("No pages rendered.")
 const tmp = join(root, randomUUID() + ".tmp")
