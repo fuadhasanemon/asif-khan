@@ -27,13 +27,16 @@ test.describe("home page", () => {
     await expect(page.locator(".news-headline")).toBeVisible()
   })
 
-  test("publications points to scholarly records without counters", async ({ page }) => {
+  test("publications restores search and citation tools without counts", async ({ page }) => {
     await gotoReady(page, "/")
-    await expect(page.locator(".pub-summary")).toHaveCount(0)
-    await expect(page.locator("#publications .pub-title").first()).toContainText("An appraisal of the economic imperatives")
+    const section = page.locator("#publications")
+    await expect(section.locator(".pub-title").first()).toContainText("An appraisal of the economic imperatives")
     await expect(page.locator('#publications a[href="https://doi.org/10.56888/biiss-journal.v47i3.a1006"]')).toBeVisible()
-    for (const name of ["Google Scholar", "ORCID", "ResearchGate"])
-      await expect(page.locator("#publications")).toContainText(name)
+    await expect(section.getByRole("button", { name: "Copy citation" }).first()).toBeAttached()
+    await expect(section.locator(".pub-count, .seg-n")).toHaveCount(0)
+    await section.getByRole("searchbox", { name: "Search" }).fill("Sentiment analysis datasets")
+    await expect(section.locator(".pub")).toHaveCount(1)
+    await expect(section.locator(".pub")).toContainText("PeerJ Computer Science")
   })
 
   test("experience: chart bar selects a role; timeline row toggles it; hover is shared", async ({ page }) => {
