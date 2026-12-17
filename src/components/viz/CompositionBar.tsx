@@ -8,26 +8,33 @@ type Props = {
   onPick?: (type: PubTypeT) => void
 }
 
-/** Composition bar: one segment per publication type, sized by count; click to filter. */
+/** The strip shows the distribution. Separate buttons keep every label readable. */
 export function CompositionBar({ segments, filter, onPick }: Props) {
   return (
-    <div className={`compo${filter !== "all" ? " has-pick" : ""}`} role="group" aria-label="Filter publications by type">
-      {segments.map((sg, i) => {
-        const on = filter === sg.type
-        return (
+    <div className="composition">
+      <div className="composition-track" aria-hidden="true">
+        {segments.filter((segment) => segment.n > 0).map((segment) => (
+          <span
+            key={segment.type}
+            className={`seg-bar segment-${segment.type}`}
+            style={{ flexGrow: segment.n }}
+          />
+        ))}
+      </div>
+      <div className="composition-filters" role="group" aria-label="Filter publications by type">
+        {segments.map((segment) => (
           <button
-            key={sg.type}
+            key={segment.type}
             type="button"
-            className={`seg seg-${sg.type}${on ? " is-on" : ""}`}
-            style={{ flexGrow: sg.n }}
-            aria-pressed={on}
-            onClick={onPick ? () => onPick(sg.type) : undefined}
+            className={`composition-filter segment-${segment.type}`}
+            aria-pressed={filter === segment.type}
+            onClick={onPick ? () => onPick(segment.type) : undefined}
           >
-            <span className="seg-bar" data-delay={(0.1 + i * 0.12).toFixed(2)} />
-            <span className="seg-label">{sg.label}</span>
+            <span className="composition-swatch" aria-hidden="true" />
+            <span>{segment.label}</span>
           </button>
-        )
-      })}
+        ))}
+      </div>
     </div>
   )
 }
