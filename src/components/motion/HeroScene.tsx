@@ -7,9 +7,6 @@ import { ScrollTrigger, gsap, motionReady, registerGsap, useGSAP } from "@/lib/m
 
 registerGsap()
 
-/** One-word captions for the three beats, from the statement "count, classify, and admit". */
-const BEATS = ["Counted", "Classified", "Admitted"] as const
-
 /** Wide desktop (the 1240 px content width), motion allowed: the only conditions under which the hero pins. Narrower, the region beside the name is too tight. */
 const SCENE_MEDIA = "(min-width: 1240px) and (prefers-reduced-motion: no-preference)"
 
@@ -42,7 +39,6 @@ export function HeroScene() {
         }
         measure()
 
-        const captions = root.querySelectorAll<HTMLElement>("[data-beat]")
         const gate = root.querySelector<HTMLElement>("[data-gate]")
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -67,11 +63,6 @@ export function HeroScene() {
         })
         // Timeline time == scroll progress (0–1), matching formation.ts windows.
         tl.set({}, {}, 1)
-        tl.fromTo(captions[0]!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.1 }, 0.2)
-          .to(captions[0]!, { opacity: 0, y: -8, duration: 0.06 }, 0.38)
-          .fromTo(captions[1]!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.1 }, 0.52)
-          .to(captions[1]!, { opacity: 0, y: -8, duration: 0.06 }, 0.7)
-          .fromTo(captions[2]!, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.1 }, 0.84)
         if (gate) tl.fromTo(gate, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.12 }, 0.66)
 
         // Swap the CSS-reserved spacer for GSAP's own pin spacing (both exactly
@@ -104,13 +95,6 @@ export function HeroScene() {
           height: `${(REGION.y1 - REGION.y0 + 0.08) * 100}%`,
         }}
       />
-      <span className="scene-caption" style={{ left: "calc(var(--x0) * 100%)", top: `${(REGION.y1 + 0.06) * 100}%` }}>
-        {BEATS.map((b) => (
-          <span key={b} data-beat="">
-            {b}
-          </span>
-        ))}
-      </span>
     </div>
   )
 }
