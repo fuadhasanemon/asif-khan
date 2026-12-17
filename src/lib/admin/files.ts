@@ -20,8 +20,7 @@ export const FILES: FileSpec[] = [
   { key: "sections", file: "sections.json", title: "Sections and order", description: "Home section order, section titles and intros, and the research line stages." },
   { key: "research", file: "research.json", title: "Research lines", description: "The three research lines and the research areas papers belong to." },
   { key: "experience", file: "experience.json", title: "Experience", description: "Roles on the career chart and timeline." },
-  { key: "methods", file: "methods.json", title: "Methods", description: "The methods × projects matrix." },
-  { key: "record", file: "record.json", title: "The record, counted", description: "The numbers in the About section." },
+  { key: "methods", file: "methods.json", title: "Methods", description: "Research methods and supporting projects." },
   { key: "kinds", file: "publication-kinds.json", title: "Publication type labels", description: "How each publication type is named on its page." },
 ]
 
