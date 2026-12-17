@@ -17,7 +17,7 @@ import { HeroFieldLoader } from "@/components/viz/hero-field/HeroFieldLoader"
  * the prototype's media query. The particle field loads when the page is idle.
  */
 export function Hero() {
-  const [first, ...rest] = splitName(site.name)
+  const [first, ...rest] = splitName("Asif Khan")
   const latest = site.announcement2
 
   return (
@@ -50,7 +50,7 @@ export function Hero() {
         </p>
         <div className="hero-actions rise d4">
           <Link className="btn btn-brass" href={SHOW_RESEARCH_EXPLORER ? "/#research" : "/#publications"}>
-            {SHOW_RESEARCH_EXPLORER ? "Explore research" : "Scholarly profiles"}
+            {SHOW_RESEARCH_EXPLORER ? "Explore research" : "Publications"}
           </Link>
           <a className="btn btn-outline-light" href="/cv">
             View my CV
