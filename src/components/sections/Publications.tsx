@@ -11,6 +11,7 @@ export function publicationListItems(): PublicationListItem[] {
   return publications.map((p) => ({
     id: p.id,
     type: p.type,
+    kindLabel: p.kindLabel,
     year: p.year ?? "",
     title: p.title,
     href: p.href,

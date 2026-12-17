@@ -5,7 +5,7 @@ export function Projects() {
   return (
     <section id="projects" className="section" aria-labelledby="projects-h">
       <div className="wrap">
-        <SectionHead id="projects" title="Project/Datasets" intro="Research datasets and interactive resources, with links to their published records." />
+        <SectionHead id="projects" title="Datasets" intro="Research datasets and interactive resources, with links to their published records." />
         <div className="project-grid">
           {projects.map((project) => (
             <article className="project-card" key={project.id}>
