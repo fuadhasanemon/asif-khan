@@ -568,6 +568,30 @@ button.thank-you:focus-visible,.project-links a:focus-visible{outline:2px solid 
 @media(min-width:901px) and (max-width:1150px){.composition-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.composition-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pub-classification.kind-journal{border-color:#78938a}
+
+/* Keep section titles and their descriptions on the same baseline. */
+.sec-head .sec-rule{grid-column:1/-1}
+.sec-head .h2{grid-column:1}
+.sec-head .sec-intro{grid-column:2;align-self:end}
+@media(max-width:1100px){.sec-head .sec-intro{grid-column:1}}
+
+/* Editorial portrait alongside the biography. */
+.about-grid{grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr);gap:clamp(36px,5vw,80px);align-items:start}
+.about-copy{max-width:none}
+.about-portrait{margin:0;position:relative;border-top:3px solid var(--color-brass);background:var(--color-tint)}
+.about-portrait img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%}
+@media(max-width:900px){.about-grid{grid-template-columns:minmax(0,1fr)}.about-portrait{max-width:440px}}
+
+/* Datasets read as compact, full-width catalogue entries. */
+.project-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+.project-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,280px);gap:clamp(24px,4vw,64px);align-items:start;padding:24px 30px;border-top-width:2px}
+.project-main{min-width:0}
+.project-main h3{font-size:clamp(20px,2vw,27px);margin:9px 0 10px;line-height:1.25}
+.project-main>p:last-child{max-width:760px;font-size:15px}
+.project-side{display:flex;flex-direction:column;gap:20px;align-items:flex-start;min-width:0;padding-top:33px}
+.project-links{flex-direction:column;gap:10px;margin:0;font-size:14px}
+.project-side>.project-meta{color:var(--color-muted-1)}
+@media(max-width:760px){.project-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:22px}.project-side{padding-top:0;gap:14px}.project-main h3{font-size:21px}}
 .pub-classification.kind-conference{border-color:#8ca2d8}
 .pub-classification.kind-dataset{border-color:#6f9a8d}
 .pub-classification.kind-talk{border-color:#caa54d}
