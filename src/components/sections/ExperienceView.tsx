@@ -16,6 +16,13 @@ type Props = {
   aside: ReactNode
 }
 
+function groupFor(r: Role) {
+  if (r.id === "du") return "Earlier student leadership"
+  if (r.id === "bsa") return "Recent student leadership"
+  if (r.kind === "Professional") return "Professional experience"
+  return "Recent academic experience"
+}
+
 /**
  * Career chart + interactive timeline (prototype `#experience`), stateless.
  * Chart bar = select a role; timeline row = toggle it; hover is shared.
@@ -26,10 +33,14 @@ export function ExperienceView({ roles, open, hot, onToggle, onSelect, onHover, 
       <CareerChart roles={roles} open={open} hot={hot} onSelect={onSelect} onHover={onHover} />
       <div className="xp-grid">
         <ol className="tl">
-          {roles.map((r) => {
+          {roles.map((r, index) => {
             const isOpen = open === r.id
+            const group = groupFor(r)
+            const previous = roles[index - 1]
             return (
-              <li key={r.id} className={`tl-item${hot === r.id ? " is-hot" : ""}`}>
+              <li key={r.id} className="tl-entry">
+                {!previous || groupFor(previous) !== group ? <h3 className="tl-group">{group}</h3> : null}
+                <div className={`tl-item${hot === r.id ? " is-hot" : ""}`}>
                 <span className={`tl-node${isOpen ? " is-open" : ""}`} aria-hidden="true" />
                 <button
                   type="button"
@@ -69,6 +80,7 @@ export function ExperienceView({ roles, open, hot, onToggle, onSelect, onHover, 
                     </m.div>
                   ) : null}
                 </AnimatePresence>
+                </div>
               </li>
             )
           })}

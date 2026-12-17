@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { CITE_STYLES, cite } from "@/lib/citations"
 import { content, kinds, publications, research, type PublicationView } from "@/lib/content"
+import { SHOW_RESEARCH_EXPLORER } from "@/lib/visibility"
 import { kindMeta, prevNext, relatedFor } from "@/lib/publication"
 
 import { CiteBox } from "./CiteBox"
@@ -35,7 +36,7 @@ export function PublicationBody({ p }: { p: PublicationView }) {
           Where it fits
         </h2>
         <div className="dt-content fit-grid">
-          <div>
+          {SHOW_RESEARCH_EXPLORER ? <div>
             <h3 className="small-h">Research line</h3>
             <p className="fit-v">{area?.name}</p>
             {area?.thread ? (
@@ -43,7 +44,7 @@ export function PublicationBody({ p }: { p: PublicationView }) {
                 Explore this research line
               </Link>
             ) : null}
-          </div>
+          </div> : null}
           {p.methods.length ? (
             <div>
               <h3 className="small-h">Methods</h3>

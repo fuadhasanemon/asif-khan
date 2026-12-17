@@ -23,6 +23,7 @@ import {
   venueLine,
 } from "./publication"
 import { isTodo, validateContent, type Content, type Publication } from "./schemas"
+import { SHOW_RESEARCH_EXPLORER } from "./visibility"
 
 const result = validateContent({
   site: siteJson,
@@ -40,7 +41,7 @@ export const content: Content = result.content
 export const { site, record, research, experience, methods, kinds, sections } = content
 
 /** Nav items in the configured home order (sections.homeOrder); anything not ordered (Contact) goes last. */
-export const navItems = [...sections.nav].sort((a, b) => {
+export const navItems = sections.nav.filter((n) => n.id !== "research" || SHOW_RESEARCH_EXPLORER).sort((a, b) => {
   const rank = (id: string) => {
     const i = (sections.homeOrder as string[]).indexOf(id)
     return i < 0 ? Number.MAX_SAFE_INTEGER : i

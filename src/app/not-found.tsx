@@ -31,7 +31,7 @@ export default function NotFound() {
               <li>
                 <Link href="/" className="nf-link">
                   <span className="nf-t">Home</span>
-                  <span className="nf-m">Research, experience, methods and publications</span>
+                  <span className="nf-m">Publications, experience and methods</span>
                 </Link>
               </li>
               <li>

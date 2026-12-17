@@ -1,9 +1,8 @@
 import { apa } from "@/lib/citations"
-import { publications, sections } from "@/lib/content"
+import { profiles, publications, sections } from "@/lib/content"
 import { searchText } from "@/lib/publication"
 import type { Segment } from "@/components/viz/CompositionBar"
 
-import { PublicationExplorer } from "./PublicationExplorerClient"
 import type { PublicationListItem } from "./PublicationList"
 import { SectionHead } from "./SectionHead"
 
@@ -37,19 +36,27 @@ export function publicationSegments(): Segment[] {
 /** A concise homepage index. The full searchable record lives at /publications. */
 export function Publications() {
   const s = sections.publications
-  const peerReviewed = publications.filter(p => p.type === "journal" || p.type === "conference").length
-  const datasets = publications.filter(p => p.type === "dataset").length
-  const manuscripts = publications.filter(p => p.type === "review" || p.type === "prep").length
+  const scholarlyProfiles = ["Google Scholar", "ORCID", "ResearchGate"].map(label => profiles.find(p => p.label === label)).filter(p => p && !p.todo)
   return (
     <section id="publications" className="section" aria-labelledby="publications-h">
       <div className="wrap">
-        <SectionHead id="publications" title={s.title} intro="Selected research outputs, with the full searchable record on a separate page." />
-        <div className="pub-summary">
-          <div><strong>{peerReviewed}</strong><span>Peer-reviewed articles and proceedings</span></div>
-          <div><strong>{datasets}</strong><span>Published datasets</span></div>
-          <div><strong>{manuscripts}</strong><span>Under review or in preparation</span></div>
+        <SectionHead id="publications" title={s.title} intro="The CV carries the current record. For other publications and citations, see the external scholarly profiles below." />
+        <div className="scholar-grid">
+          {scholarlyProfiles.map((p, i) => p ? <a key={p.label} className="scholar-card" href={p.href} target="_blank" rel="noopener noreferrer">
+            <span className="scholar-index">0{i + 1} / PROFILE</span>
+            <span className="scholar-name">{p.label}</span>
+            <span className="scholar-action">View profile <span aria-hidden="true">↗</span></span>
+          </a> : null)}
+          <div className="scholar-card scholar-datasets">
+            <span className="scholar-index">04 / DATA</span>
+            <span className="scholar-name">Harvard Dataverse</span>
+            <div className="scholar-data-links">
+              <a href="https://doi.org/10.7910/DVN/TDDBMX" target="_blank" rel="noopener noreferrer">Election Commission dataset ↗</a>
+              <a href="https://doi.org/10.7910/DVN/CCUICV" target="_blank" rel="noopener noreferrer">1971 state records dataset ↗</a>
+            </div>
+          </div>
         </div>
-        <a className="pub-all-link" href="/publications">Explore all publications <span aria-hidden="true">↗</span></a>
+        <p className="pub-cv-note">For the complete current record, <a href="/cv">view my CV</a>.</p>
       </div>
     </section>
   )

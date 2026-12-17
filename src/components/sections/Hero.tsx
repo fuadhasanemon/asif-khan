@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { site } from "@/lib/content"
+import { SHOW_RESEARCH_EXPLORER } from "@/lib/visibility"
 import { HeroPlayedFlag } from "@/components/motion/HeroPlayedFlag"
 import { HeroScene } from "@/components/motion/HeroScene"
 import { MotionToggle } from "@/components/motion/MotionToggle"
@@ -17,7 +18,7 @@ import { HeroFieldLoader } from "@/components/viz/hero-field/HeroFieldLoader"
  */
 export function Hero() {
   const [first, ...rest] = splitName(site.name)
-  const announcements = [site.announcement2, site.announcement]
+  const latest = site.announcement2
 
   return (
     <>
@@ -48,8 +49,8 @@ export function Hero() {
           {site.heroSub}
         </p>
         <div className="hero-actions rise d4">
-          <Link className="btn btn-brass" href="/#research">
-            Explore research
+          <Link className="btn btn-brass" href={SHOW_RESEARCH_EXPLORER ? "/#research" : "/#publications"}>
+            {SHOW_RESEARCH_EXPLORER ? "Explore research" : "Scholarly profiles"}
           </Link>
           <a className="btn btn-outline-light" href="/cv">
             View my CV
@@ -57,18 +58,10 @@ export function Hero() {
         </div>
       </div>
       <div className="wrap hero-foot rise d5">
-        <div className="news" aria-label="Recent research datasets">
-          <div className="news-live">
-            <div className="news-track">
-              {[0, 1].map(copy => <div className="news-run" key={copy} aria-hidden={copy === 1}>
-                {announcements.map(item => <span className="news-item" key={item.href}>
-                  <span className="hf-label">[{item.label}]</span> {item.text} <Link href={item.href}>{item.linkText}</Link>
-                </span>)}
-              </div>)}
-            </div>
-          </div>
-          <div className="news-paused">
-            {announcements.map(item => <p key={item.href}><span className="hf-label">[{item.label}]</span> {item.text} <Link href={item.href}>{item.linkText}</Link></p>)}
+        <div className="news" aria-label="Latest research update">
+          <span className="news-badge"><span className="news-pulse" aria-hidden="true" />LATEST</span>
+          <div className="news-viewport">
+            <p className="news-headline">{latest.text} <Link href={latest.href}>{latest.linkText} <span aria-hidden="true">↗</span></Link></p>
           </div>
         </div>
         <MotionToggle className="on-dark" />

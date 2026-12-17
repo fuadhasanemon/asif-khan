@@ -1,20 +1,5 @@
 [
   {
-    "id": "bsa",
-    "title": "General Secretary",
-    "shortLabel": "BSA General Secretary",
-    "organization": "Bangladesh Student Association, Western Illinois University",
-    "dates": "Apr 2025 – present",
-    "start": 2025.25,
-    "end": 2026.9,
-    "ongoing": true,
-    "kind": "Leadership",
-    "note": null,
-    "points": [
-      "Elected general secretary of the university’s Bangladesh Student Association."
-    ]
-  },
-  {
     "id": "ta",
     "title": "Teaching Support Assistant",
     "shortLabel": "Teaching Support Assistant",
@@ -96,6 +81,36 @@
       "Designed the survey instruments.",
       "Analyzed survey and interview data from 96 autistic adults and caregivers across six partner organizations, integrating quantitative and qualitative evidence.",
       "Personally conducted about 20 interviews."
+    ]
+  },
+  {
+    "id": "bsa",
+    "title": "General Secretary",
+    "shortLabel": "BSA General Secretary",
+    "organization": "Bangladesh Student Association, Western Illinois University",
+    "dates": "Apr 2025 – present",
+    "start": 2025.25,
+    "end": 2026.9,
+    "ongoing": true,
+    "kind": "Leadership",
+    "note": null,
+    "points": [
+      "Elected general secretary of the university’s Bangladesh Student Association."
+    ]
+  },
+  {
+    "id": "professional-2024",
+    "title": "Startup advisory work",
+    "shortLabel": "Startup advisory work",
+    "organization": "Private sector",
+    "dates": "2024",
+    "start": 2024,
+    "end": 2024.95,
+    "ongoing": false,
+    "kind": "Professional",
+    "note": "Organization name withheld.",
+    "points": [
+      "Advised a private-sector startup."
     ]
   },
   {

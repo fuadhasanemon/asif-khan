@@ -60,7 +60,7 @@ export const RoleSchema = z
     start: z.number().min(2017).max(2027),
     end: z.number().min(2017).max(2027),
     ongoing: z.boolean(),
-    kind: z.enum(["Leadership", "Teaching", "Service", "Research"]),
+    kind: z.enum(["Leadership", "Teaching", "Service", "Research", "Professional"]),
     note: nullableText,
     points: z.array(text).min(1),
   })

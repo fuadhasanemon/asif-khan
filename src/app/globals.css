@@ -77,6 +77,35 @@
 }
 
 :root {
+  /* Plain CSS fallbacks keep the design tokens available in both build pipelines. */
+  --color-ledger: #12312c;
+  --color-ledger-hover: #1c4740;
+  --color-paper: #f3f4f0;
+  --color-graphite: #1e2422;
+  --color-docket: #2a52be;
+  --color-docket-hover: #1c3a8f;
+  --color-brass: #c9a44c;
+  --color-brass-hover: #ddbb66;
+  --color-brass-light: #e2c779;
+  --color-rule: #cdd2cb;
+  --color-rule-soft: #dce0d8;
+  --color-muted-1: #4a5450;
+  --color-muted-2: #3a433f;
+  --color-muted-3: #545d59;
+  --color-card: #fbfbf8;
+  --color-tint: #e8ebe4;
+  --color-tint-hover: #e6e9e2;
+  --color-st-accepted-bg: #dcebe4;
+  --color-st-accepted-fg: #17463a;
+  --color-st-review-bg: #e2e8f7;
+  --color-st-review-fg: #22408f;
+  --color-st-prep-bg: #f1e9d2;
+  --color-st-prep-fg: #5e4a12;
+  --color-ph-bg: #f5ecd2;
+  --color-ph-fg: #7a4e00;
+  --font-serif: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "SF Mono", SFMono-Regular, ui-monospace, var(--font-jetbrains), Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --background: var(--color-paper);
   --foreground: var(--color-graphite);
   --card-foreground: var(--color-graphite);
