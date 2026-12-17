@@ -52,16 +52,13 @@ export function PublicationExplorerView({
     <>
       <div className="pub-tools" data-reveal="">
         <div>
-          <div className="compo-top">
-            <p className="pub-count" aria-live="polite">
-              Showing {visible.length} of {items.length}
-            </p>
-            {canReset ? (
+          {canReset ? (
+            <div className="compo-top">
               <button type="button" className="reset" onClick={onReset}>
                 Show all
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
           <CompositionBar segments={segments} filter={filter} onPick={onPick} />
         </div>
         <div className="search">

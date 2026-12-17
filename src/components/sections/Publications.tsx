@@ -1,9 +1,10 @@
 import { apa } from "@/lib/citations"
-import { profiles, publications, sections } from "@/lib/content"
+import { publications, sections } from "@/lib/content"
 import { searchText } from "@/lib/publication"
 import type { Segment } from "@/components/viz/CompositionBar"
 
 import type { PublicationListItem } from "./PublicationList"
+import { PublicationExplorer } from "./PublicationExplorerClient"
 import { SectionHead } from "./SectionHead"
 
 export function publicationListItems(): PublicationListItem[] {
@@ -33,34 +34,19 @@ export function publicationSegments(): Segment[] {
   }))
 }
 
-/** CV entries in the original publication typography, with DOI links where available. */
+/** Restore the publication explorer on the homepage. */
 export function Publications() {
   const s = sections.publications
-  const seen = new Set<string>()
-  const entries = publications.filter((p) => {
-    const key = p.title.trim().toLowerCase()
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-  const scholarlyProfiles = profiles.filter(p => !p.todo && ["Google Scholar", "ORCID", "ResearchGate"].includes(p.label))
   return (
     <section id="publications" className="section" aria-labelledby="publications-h">
       <div className="wrap">
-        <SectionHead id="publications" title={s.title} />
-        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {entries.map((p) => (
-            <li className="pub" style={{ gridTemplateColumns: "minmax(0, 1fr)" }} key={p.id}>
-              <div>
-                <h3 className="pub-title"><a href={p.href}>{p.title}</a></h3>
-                {p.url && p.doi ? <a className="doi" href={p.url} target="_blank" rel="noopener noreferrer">doi.org/{p.doi}</a> : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="pub-cv-note">For more, see {scholarlyProfiles.map((p, i) => (
-          <span key={p.label}>{i > 0 ? ", " : ""}<a href={p.href} target="_blank" rel="noopener noreferrer">{p.label}</a></span>
-        ))}.</p>
+        <SectionHead id="publications" title={s.title} intro={s.intro} />
+        <PublicationExplorer
+          items={publicationListItems()}
+          segments={publicationSegments()}
+          labels={{ searchLabel: s.searchLabel, searchPlaceholder: s.searchPlaceholder }}
+          urlMode="hash"
+        />
       </div>
     </section>
   )
