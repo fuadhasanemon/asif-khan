@@ -34,15 +34,15 @@ export function ThankYou() {
       clearInterval(timer)
       reduced.removeEventListener("change", update)
     }
-  }, [paused])
+  }, [paused, index])
 
   const message = messages[index] ?? messages[0]!
   return (
-    <span className="thank-you">
+    <button type="button" className="thank-you" onClick={() => setIndex((i) => (i + 1) % messages.length)} aria-label={`Next language. Current language: ${["English", "Bangla", "Hindi", "Urdu", "Arabic", "Spanish", "French"][index]}`} title="Click for the next language">
       <span className="sr">Thank you for visiting my work.</span>
       <span key={message.lang} lang={message.lang} dir="auto" aria-hidden="true" className="thank-you-text">
         {message.text}
       </span>
-    </span>
+    </button>
   )
 }
