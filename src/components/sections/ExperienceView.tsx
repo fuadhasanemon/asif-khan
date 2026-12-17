@@ -17,7 +17,6 @@ type Props = {
 }
 
 function groupFor(r: Role) {
-  if (r.id === "du") return "Earlier student leadership"
   if (r.id === "bsa") return "Recent student leadership"
   if (r.kind === "Professional") return "Professional experience"
   return "Recent academic experience"
@@ -28,15 +27,16 @@ function groupFor(r: Role) {
  * Chart bar = select a role; timeline row = toggle it; hover is shared.
  */
 export function ExperienceView({ roles, open, hot, onToggle, onSelect, onHover, aside }: Props) {
+  const listedRoles = roles.filter((r) => r.id !== "du" && r.id !== "professional-2024")
   return (
     <>
       <CareerChart roles={roles} open={open} hot={hot} onSelect={onSelect} onHover={onHover} />
       <div className="xp-grid">
         <ol className="tl">
-          {roles.map((r, index) => {
+          {listedRoles.map((r, index) => {
             const isOpen = open === r.id
             const group = groupFor(r)
-            const previous = roles[index - 1]
+            const previous = listedRoles[index - 1]
             return (
               <li key={r.id} className="tl-entry">
                 {!previous || groupFor(previous) !== group ? <h3 className="tl-group">{group}</h3> : null}
