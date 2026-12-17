@@ -123,8 +123,8 @@ export function CommandMenu({ sections, publications, email }: Props) {
               <span className="cmdk-title">Copy email</span>
               <span className="cmdk-meta">{email}</span>
             </CommandItem>
-            <CommandItem value="my cv" keywords={["resume", "curriculum vitae"]} onSelect={() => run(() => router.push("/cv"))}>
-              <span className="cmdk-title">My CV</span>
+            <CommandItem value="view my cv" keywords={["resume", "curriculum vitae"]} onSelect={() => run(() => router.push("/cv"))}>
+              <span className="cmdk-title">View my CV</span>
             </CommandItem>
             <CommandItem value="download all citations bibtex" keywords={["bib", "bibtex", "citations"]} onSelect={() => run(() => download("/publications.bib"))}>
               <span className="cmdk-title">Download all citations (.bib)</span>

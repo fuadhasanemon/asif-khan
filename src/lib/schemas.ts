@@ -23,6 +23,7 @@ export const SiteSchema = z.object({
   heroStatement: text,
   heroSub: text,
   announcement: z.object({ label: text, text: text, linkText: text, href: text }),
+  announcement2: z.object({ label: text, text: text, linkText: text, href: text }),
   about: z.object({ lead: text, paragraphs: z.array(text).min(1) }),
   education: z.array(z.object({ year: z.string().regex(/^\d{4}$/), degree: text, institution: text, note: text })).min(1),
   skills: z.object({ software: z.array(text).min(1), languages: text, teaching: text }),

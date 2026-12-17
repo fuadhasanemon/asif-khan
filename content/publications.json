@@ -200,6 +200,30 @@
     "abstract": null
   },
   {
+    "id": "p21",
+    "slug": "bangladesh-election-commission-dataset-1972-2026",
+    "type": "dataset",
+    "year": "2026",
+    "authors": [
+      "Khan, M. A."
+    ],
+    "title": "Bangladesh Election Commission Dataset, 1972–2026",
+    "venue": "Harvard Dataverse",
+    "volume": "V1",
+    "issue": null,
+    "pages": null,
+    "article": null,
+    "publisher": null,
+    "place": null,
+    "dates": null,
+    "doi": "10.7910/DVN/TDDBMX",
+    "status": null,
+    "area": "count",
+    "methods": [],
+    "related": [],
+    "abstract": null
+  },
+  {
     "id": "p8",
     "slug": "optimized-random-forest-with-explainable-ai-for-talk",
     "type": "talk",

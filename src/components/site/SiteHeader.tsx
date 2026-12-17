@@ -19,7 +19,7 @@ export function SiteHeader() {
         </Link>
         <NavLinks items={nav} />
         <a className="btn btn-outline-light nav-cv" href="/cv">
-          My CV
+          View my CV
         </a>
         <MobileMenu brand={site.name} items={nav} />
       </div>

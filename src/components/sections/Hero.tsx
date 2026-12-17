@@ -17,7 +17,7 @@ import { HeroFieldLoader } from "@/components/viz/hero-field/HeroFieldLoader"
  */
 export function Hero() {
   const [first, ...rest] = splitName(site.name)
-  const { announcement } = site
+  const announcements = [site.announcement2, site.announcement]
 
   return (
     <>
@@ -52,15 +52,25 @@ export function Hero() {
             Explore research
           </Link>
           <a className="btn btn-outline-light" href="/cv">
-            My CV
+            View my CV
           </a>
         </div>
       </div>
       <div className="wrap hero-foot rise d5">
-        <span className="hf-label">{announcement.label}</span>
-        <span>
-          {announcement.text} <Link href={announcement.href}>{announcement.linkText}</Link>
-        </span>
+        <div className="news" aria-label="Recent research datasets">
+          <div className="news-live">
+            <div className="news-track">
+              {[0, 1].map(copy => <div className="news-run" key={copy} aria-hidden={copy === 1}>
+                {announcements.map(item => <span className="news-item" key={item.href}>
+                  <span className="hf-label">[{item.label}]</span> {item.text} <Link href={item.href}>{item.linkText}</Link>
+                </span>)}
+              </div>)}
+            </div>
+          </div>
+          <div className="news-paused">
+            {announcements.map(item => <p key={item.href}><span className="hf-label">[{item.label}]</span> {item.text} <Link href={item.href}>{item.linkText}</Link></p>)}
+          </div>
+        </div>
         <MotionToggle className="on-dark" />
         <Link href="/#about" className="scroll-cue">
           <span>Scroll</span>
