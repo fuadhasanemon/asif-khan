@@ -19,6 +19,7 @@ import {
   authorship,
   doiUrl,
   kindMeta,
+  recordCounts,
   statusClass,
   venueLine,
 } from "./publication"
@@ -38,7 +39,11 @@ const result = validateContent({
 if (!result.ok) throw new Error(`Content validation failed:\n  - ${result.errors.join("\n  - ")}`)
 
 export const content: Content = result.content
-export const { site, record, research, experience, methods, kinds, sections } = content
+export const { site, research, experience, methods, kinds, sections } = content
+
+/** record.json with its counted entries filled in from publications.json. */
+const counts = recordCounts(content.publications)
+export const record = content.record.map((r) => ("count" in r ? { value: counts[r.count], decimals: 0, label: r.label } : r))
 
 /** Nav items in the configured home order (sections.homeOrder); anything not ordered (Contact) goes last. */
 export const navItems = sections.nav.filter((n) => n.id !== "research" || SHOW_RESEARCH_EXPLORER).sort((a, b) => {

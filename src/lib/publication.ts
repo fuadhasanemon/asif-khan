@@ -30,7 +30,10 @@ export function authorList(p: Publication): { name: string; isMe: boolean; sep: 
   }))
 }
 
-/** Prototype VENUE(): the one-line venue shown under each title. */
+/** Work that is not published yet: it has a status instead of a venue and a year. */
+export const isManuscript = (p: Pick<Publication, "type">): boolean => p.type === "review" || p.type === "prep"
+
+/** Prototype VENUE(): the one-line venue shown under each title. Manuscripts show their status. */
 export function venueLine(p: Publication): string {
   switch (p.type) {
     case "journal":
@@ -42,9 +45,8 @@ export function venueLine(p: Publication): string {
     case "talk":
       return `${p.venue}, ${p.place}, ${p.dates}`
     case "review":
-      return `${p.venue}${p.publisher ? ` (${p.publisher})` : ""}`
     case "prep":
-      return "Manuscript in preparation"
+      return `Manuscript ${(p.status ?? "").toLowerCase()}`
   }
 }
 
@@ -76,8 +78,10 @@ export function facts(p: Publication): Fact[] {
   if (p.type === "dataset") out.push({ k: "Repository", v: p.venue ?? "" }, ...(p.volume ? [{ k: "Version", v: p.volume }] : []))
   if (p.type === "talk")
     out.push({ k: "Conference", v: p.venue ?? "" }, { k: "Place", v: p.place ?? "" }, { k: "Dates", v: p.dates ?? "" })
-  if (p.type === "review") out.push({ k: "Submitted to", v: p.venue ?? "" })
-  out.push({ k: "Year", v: p.year ?? p.status ?? "" })
+  if (isManuscript(p)) {
+    out.push({ k: "Status", v: p.status ?? "" })
+    if (p.presentation) out.push({ k: "Presentation", v: p.presentation })
+  } else out.push({ k: "Year", v: p.year ?? "" })
   if (p.publisher) out.push({ k: "Publisher", v: p.publisher })
   out.push({ k: "Authorship", v: authorship(p) })
   return out
@@ -118,14 +122,30 @@ export function prevNext(p: Publication, all: Publication[]): { prev: Publicatio
   return { prev: all[(i - 1 + n) % n]!, next: all[(i + 1) % n]! }
 }
 
-/** "Journal article, 2026" style meta used in related-work rows. */
+/** "Journal article, 2026" or "Manuscript, being revised": the meta used in related-work rows. */
 export function kindMeta(p: Publication, kinds: Kinds): string {
+  if (p.type === "review") return `${kinds.review}, ${(p.status ?? "").toLowerCase()}`
   return kinds[p.type] + (p.year ? `, ${p.year}` : "")
+}
+
+/** The line under a work in the research section: status for manuscripts, otherwise kind, venue and year. */
+export function workMeta(p: Publication, kinds: Kinds): string {
+  if (isManuscript(p)) return [p.status, p.presentation].filter(Boolean).join(". ")
+  return [kinds[p.type], p.venue, p.year].filter(Boolean).join(", ")
+}
+
+/** The numbers in record.json that are counted, not typed. */
+export function recordCounts(all: Publication[]) {
+  return {
+    journalArticles: all.filter((p) => p.type === "journal").length,
+    underReview: all.filter((p) => p.status === "Under review").length,
+  }
 }
 
 export function statusClass(status: Publication["status"]): string {
   if (status === "Accepted") return "st-accepted"
   if (status === "Under review") return "st-review"
+  if (status === "Being revised") return "st-revised"
   if (status === "In preparation") return "st-prep"
   return ""
 }
@@ -135,7 +155,7 @@ export const doiUrl = (doi: string) => `https://doi.org/${doi}`
 /** Lower-cased text the publication search matches against (title, coauthors, venue). */
 export function searchText(p: Publication): string {
   const { pre, post } = authorParts(p)
-  return `${p.title} ${pre} ${post} ${venueLine(p)}`.toLowerCase()
+  return `${p.title} ${pre} ${post} ${venueLine(p)} ${p.presentation ?? ""}`.toLowerCase()
 }
 
 export function matchesQuery(p: Publication, query: string): boolean {

@@ -4,6 +4,7 @@
  * tests/unit/citations.test.ts run the prototype's own code and compare outputs.
  * The one intentional difference is BibTeX key de-duplication (see bibtexKeys).
  */
+import type { PubStatus } from "./publication-status"
 import type { Publication } from "./schemas"
 
 export type CiteStyle = "apa" | "chicago" | "bibtex"
@@ -15,7 +16,17 @@ export const CITE_STYLES: { id: CiteStyle; label: string }[] = [
 ]
 
 const doiLink = (p: Publication) => (p.doi ? `https://doi.org/${p.doi}` : "")
-const yearOrStatus = (p: Publication) => p.year ?? (p.type === "review" ? "under review" : "in preparation")
+/** The year, or for a manuscript its status exactly as stored ("under review", "being revised"). */
+const yearOrStatus = (p: Publication) => p.year ?? (p.status ?? "").toLowerCase()
+const manuscriptNote = (p: Publication) => `Manuscript ${(p.status ?? "").toLowerCase()}`
+
+/** APA 7 bracketed descriptions. Only a paper that is under review counts as submitted. */
+const APA_MANUSCRIPT: Record<PubStatus, string> = {
+  Accepted: "Manuscript accepted for publication",
+  "Under review": "Manuscript submitted for publication",
+  "Being revised": "Unpublished manuscript",
+  "In preparation": "Manuscript in preparation",
+}
 
 function apaAuthors(list: string[]): string {
   if (list.length === 1) return list[0]!
@@ -48,9 +59,8 @@ export function apa(p: Publication): string {
     case "talk":
       return `${head} [Paper presentation]. ${p.venue}, ${p.place}.${doi ? ` ${doi}` : ""}`
     case "review":
-      return `${head} [Manuscript submitted for publication].`
     case "prep":
-      return `${head} [Manuscript in preparation].`
+      return `${head} [${APA_MANUSCRIPT[p.status!]}].`
   }
 }
 
@@ -72,9 +82,8 @@ export function chicago(p: Publication): string {
     case "talk":
       return `${head} Paper presented at the ${p.venue}, ${p.place}, ${p.dates}.`
     case "review":
-      return `${head} Manuscript under review.`
     case "prep":
-      return `${head} Manuscript in preparation.`
+      return `${head} ${manuscriptNote(p)}.`
   }
 }
 
@@ -121,9 +130,8 @@ export function bibtex(p: Publication, key: string = baseBibtexKey(p)): string {
   if (pages) f.push(["pages", pages.replace("–", "--")])
   if (p.type === "conference" || p.type === "talk") f.push(["booktitle", p.venue ?? ""])
   if (p.type === "dataset") f.push(["howpublished", p.venue ?? ""], ["note", `Dataset${p.volume ? `, ${p.volume}` : ""}`])
-  if (p.publisher && p.type !== "review") f.push(["publisher", p.publisher])
-  if (p.type === "review" || p.type === "prep")
-    f.push(["note", p.type === "review" ? "Manuscript under review" : "Manuscript in preparation"])
+  if (p.publisher) f.push(["publisher", p.publisher])
+  if (p.type === "review" || p.type === "prep") f.push(["note", manuscriptNote(p)])
   if (p.year) f.push(["year", p.year])
   if (p.doi) f.push(["doi", p.doi])
   return `@${type}{${key},\n${f.map(([k, v]) => `  ${k} = {${v}}`).join(",\n")}\n}`

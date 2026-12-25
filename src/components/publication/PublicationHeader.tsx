@@ -37,7 +37,10 @@ export function PublicationHeader({ p, apa, canonical }: { p: PublicationView; a
               </span>
             ))}
           </p>
-          <p className="dt-venue">{p.venueLine}</p>
+          <p className="dt-venue">
+            {p.venueLine}
+            {p.presentation ? <span className="dt-presentation">{p.presentation}</span> : null}
+          </p>
           <div className="dt-actions">
             {p.url ? (
               <a className="btn btn-ink" href={p.url}>

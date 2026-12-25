@@ -16,7 +16,7 @@ describe("command palette filter", () => {
     expect(keyword).toBeGreaterThan(0)
   })
   it("matches venues through keywords, case-insensitively", () => {
-    expect(paletteFilter("p11 Water insecurity after resettlement", "climate and development", ["Climate and Development (Taylor & Francis)"])).toBe(0.5)
+    expect(paletteFilter("p1 Sentiment analysis datasets", "peerj computer", ["PeerJ Computer Science, 12, e3806"])).toBe(0.5)
   })
   it("shows everything for an empty query", () => {
     expect(paletteFilter("anything", "  ")).toBe(1)

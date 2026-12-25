@@ -53,18 +53,23 @@
         "works": [
           {
             "title": "Settled for whom? Bangladesh’s war crimes tribunals and the death toll of 1971",
-            "meta": "Under review, Journal of the Royal Asiatic Society",
+            "meta": null,
             "publication": "p19"
           },
           {
             "title": "Genocide, numbers, and memory: The death toll and the apology demand in Bangladesh–Pakistan relations since 1971",
-            "meta": "Working paper; proposal under review, MPSA 2027",
+            "meta": null,
             "publication": "p15"
           },
           {
             "title": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan",
-            "meta": "Dataset, Harvard Dataverse, 2026",
+            "meta": null,
             "publication": "p18"
+          },
+          {
+            "title": "Bangladesh Election Commission Dataset, 1972–2026",
+            "meta": null,
+            "publication": "p21"
           }
         ]
       },
@@ -75,7 +80,7 @@
         "works": [
           {
             "title": "Beyond EPS: Bangladesh–South Korea labor cooperation under demographic pressure through migration diplomacy, corridor reliability, and institutional upgrading",
-            "meta": "Working paper; proposal under review, MPSA 2027",
+            "meta": null,
             "publication": "p16"
           },
           {
@@ -92,7 +97,7 @@
         "works": [
           {
             "title": "Two accounts of the same machine: Agency self-reporting and legal disclosure of government AI",
-            "meta": "Sole author; manuscript and dataset in preparation",
+            "meta": null,
             "publication": "p14"
           },
           {
@@ -151,7 +156,7 @@
       },
       {
         "type": "review",
-        "label": "Under review"
+        "label": "Manuscripts"
       },
       {
         "type": "prep",

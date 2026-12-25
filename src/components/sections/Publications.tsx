@@ -18,6 +18,7 @@ export function publicationListItems(): PublicationListItem[] {
     authorsPre: p.authorsPre,
     authorsPost: p.authorsPost,
     venueLine: p.venueLine,
+    presentation: p.presentation ?? null,
     status: p.status,
     statusClass: p.statusClass,
     doi: p.doi,

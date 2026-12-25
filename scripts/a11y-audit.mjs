@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { chromium } from "@playwright/test"
 
 const base = process.argv[2] ?? "http://localhost:3100"
-const paths = ["/", "/publications", "/publications/sentiment-analysis-datasets-a-review-of-trends", "/admin", "/no-such-page"]
+const paths = ["/", "/publications", "/publications/sentiment-analysis-datasets-a-review-of-trends", "/publications/settled-for-whom-bangladesh-s-war-crimes-tribunals", "/cv", "/admin", "/no-such-page"]
 const browser = await chromium.launch()
 let total = 0
 for (const width of [1440, 390]) {

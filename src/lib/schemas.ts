@@ -6,6 +6,8 @@
  */
 import { z } from "zod"
 
+import { PUB_STATUSES } from "./publication-status"
+
 export const ME = "Khan, M. A."
 
 const text = z.string().trim().min(1)
@@ -38,8 +40,12 @@ export const SiteSchema = z.object({
 })
 
 /* ---------- record.json ---------- */
+/** A number is either typed as `value` or counted from publications.json (`count`), never both. */
 export const RecordSchema = z.array(
-  z.object({ value: z.number().nonnegative(), decimals: z.number().int().min(0).max(4), label: text }),
+  z.union([
+    z.strictObject({ value: z.number().nonnegative(), decimals: z.number().int().min(0).max(4), label: text }),
+    z.strictObject({ count: z.enum(["journalArticles", "underReview"]), label: text }),
+  ]),
 )
 
 /* ---------- research.json ---------- */
@@ -106,7 +112,9 @@ const PublicationBase = z.object({
   place: nullableText,
   dates: nullableText,
   doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).nullable(),
-  status: z.enum(["Accepted", "Under review", "In preparation"]).nullable(),
+  status: z.enum(PUB_STATUSES).nullable(),
+  /** An accepted conference talk for a manuscript, shown as its own line. */
+  presentation: nullableText.optional(),
   area: text,
   methods: z.array(text),
   related: z.array(z.string().regex(/^p\d+$/)),
@@ -119,7 +127,7 @@ const REQUIRED: Record<z.infer<typeof PubType>, (keyof z.infer<typeof Publicatio
   conference: ["year", "venue", "pages", "publisher", "doi"],
   dataset: ["year", "venue", "doi"],
   talk: ["year", "venue", "place", "dates"],
-  review: ["venue", "status"],
+  review: ["status"],
   prep: ["status"],
 }
 
@@ -131,8 +139,15 @@ export const PublicationSchema = PublicationBase.superRefine((p, ctx) => {
     ctx.addIssue({ code: "custom", path: ["pages"], message: "journal needs pages or an article number" })
   if ((p.type === "review" || p.type === "prep") && p.year)
     ctx.addIssue({ code: "custom", path: ["year"], message: `${p.type} items have no year` })
-  if (p.type === "prep" && p.venue)
-    ctx.addIssue({ code: "custom", path: ["venue"], message: "manuscripts in preparation have no venue" })
+  if (p.type === "review" || p.type === "prep") {
+    // Unpublished work never names where it was sent.
+    for (const key of ["venue", "publisher"] as const)
+      if (p[key]) ctx.addIssue({ code: "custom", path: [key], message: `manuscripts have no ${key}; leave it empty` })
+    if (p.status && (p.type === "prep") !== (p.status === "In preparation"))
+      ctx.addIssue({ code: "custom", path: ["status"], message: `“${p.status}” does not fit the type “${p.type}”` })
+  } else if (p.presentation) {
+    ctx.addIssue({ code: "custom", path: ["presentation"], message: "only manuscripts have a presentation line" })
+  }
   const mine = p.authors.filter((a) => a === ME).length
   if (mine !== 1) ctx.addIssue({ code: "custom", path: ["authors"], message: `“${ME}” must appear exactly once` })
   if (new Set(p.authors).size !== p.authors.length)
@@ -147,7 +162,16 @@ const StageSchema = z.object({
   heading: text,
   body: text,
   diagramLabel: text,
-  works: z.array(z.object({ title: text, meta: text, publication: z.string().regex(/^p\d+$/).nullable() })).min(1),
+  works: z
+    .array(
+      z
+        .object({ title: text, meta: nullableText, publication: z.string().regex(/^p\d+$/).nullable() })
+        .refine((w) => (w.meta === null) === (w.publication !== null), {
+          path: ["meta"],
+          message: "leave empty when the work has a publication (the line is built from publications.json); otherwise write one",
+        }),
+    )
+    .min(1),
 })
 /** Home sections that can be ordered (the hero always comes first, contact last). */
 export const HomeSectionId = z.enum(["publications", "research", "about", "experience", "skills", "recognition", "projects"])

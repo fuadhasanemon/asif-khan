@@ -145,8 +145,8 @@ export async function publicationCard(input: {
   venue: string | null
   domain: string
 }) {
-  // Only "Accepted" adds to the kind label ("Manuscript under review · Under review" would repeat itself).
-  const status = input.status === "Accepted" ? input.status : null
+  // "Manuscript in preparation · In preparation" would repeat itself; every other status adds to the kind label.
+  const status = input.status === "In preparation" ? null : input.status
   const meta = [input.kind, status, input.year].filter(Boolean).join("  ·  ")
   // Satori trims whitespace at the edges of flex children; keep the separators visible.
   const nb = (t: string) => t.replace(/^ | $/g, " ")

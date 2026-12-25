@@ -3,6 +3,7 @@
  * needs: friendly titles, which empty fields mean "none" (null), and fields
  * that should be picked from a list.
  */
+import { PUB_STATUSES } from "../publication-status"
 import type { RawContent } from "../schemas"
 
 export type FileKey = keyof RawContent
@@ -39,13 +40,14 @@ export const NULLABLE_FIELDS = new Set([
   "dates",
   "doi",
   "status",
+  "presentation",
   "abstract",
   "note",
   "publication",
+  "meta",
 ])
 
 export const PUB_TYPES = ["journal", "conference", "dataset", "talk", "review", "prep"]
-export const PUB_STATUSES = ["Accepted", "Under review", "In preparation"]
 export const ROLE_KINDS = ["Leadership", "Teaching", "Service", "Research", "Professional"]
 export const THREADS = ["count", "mig", "ai"]
 export const HOME_SECTIONS = ["publications", "research", "about", "experience", "skills", "recognition"]
@@ -54,7 +56,7 @@ export const HOME_SECTIONS = ["publications", "research", "about", "experience",
 export function choicesFor(file: FileKey, field: string, areas: string[]): string[] | null {
   if (file === "publications") {
     if (field === "type") return PUB_TYPES
-    if (field === "status") return PUB_STATUSES
+    if (field === "status") return [...PUB_STATUSES]
     if (field === "area") return areas
   }
   if (file === "experience" && field === "kind") return ROLE_KINDS
@@ -68,6 +70,10 @@ export const FIELD_HELP: Record<string, string> = {
   abstract: "Leave empty to hide the abstract section until you have one.",
   slug: "The page address: /publications/<slug>. Lowercase words joined by hyphens; must be unique.",
   id: "Internal id. Must be unique (publications use p0, p1, …).",
+  status: "For manuscripts: the only place a paper’s status is stored. Every page and citation reads it from here.",
+  presentation: "An accepted conference talk for a manuscript, as one line. Empty if there is none.",
+  venue: "Leave empty for manuscripts: the site does not name a journal before publication.",
+  meta: "Leave empty when “Publication” is filled in: the line is then built from that publication.",
   related: "Ids of related publications, e.g. p15.",
   methods: "Method names exactly as listed in Methods.",
   doi: "Without https://doi.org/, e.g. 10.7717/peerj-cs.3806",
