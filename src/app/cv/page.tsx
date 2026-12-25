@@ -29,7 +29,7 @@ export default function CvPage() {
       <aside className="cv-note" aria-label="About this CV">
         <Suspense fallback={<p className="cv-updated" aria-hidden="true">CV last updated <span>&nbsp;</span></p>}><CvUpdated /></Suspense>
         <p>This CV may not include my most recent work. For an updated copy as a PDF, please send a request.</p>
-        <Link className="btn btn-brass" href="/cv/request">Request updated CV</Link>
+        <Link className="btn btn-signal" href="/cv/request">Request updated CV</Link>
         <p>For the current status of each paper, see <Link href="/publications">Publications</Link>.</p>
         <p className="cv-terms">Please do not capture or reproduce this CV without permission.</p>
       </aside>

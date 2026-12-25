@@ -40,13 +40,13 @@
     opacity: 0;
   }
 
-  /* Section-heading brass rule (a real element; GSAP cannot animate ::before) */
+  /* Section-heading signal rule (a real element; GSAP cannot animate ::before) */
   .sec-rule {
     display: block;
     grid-column: 1 / -1;
     width: 64px;
     height: 2px;
-    background: var(--color-brass);
+    background: var(--color-signal);
     transform-origin: 0 50%;
     margin-bottom: -28px;
   }
@@ -68,20 +68,20 @@
     right: 0;
     top: 15px;
     height: 14px;
-    background: var(--color-ledger);
+    background: var(--color-mark);
     border-radius: 1px;
     transform-origin: 0 50%;
     transition: background-color 0.2s ease;
     pointer-events: none;
   }
   .chart-bar.is-ongoing .chart-fill {
-    background: linear-gradient(90deg, var(--color-ledger) 78%, rgba(18, 49, 44, 0.3));
+    background: linear-gradient(90deg, var(--color-mark) 78%, color-mix(in srgb, var(--color-mark) 30%, transparent));
   }
   .chart-bar:hover .chart-fill {
     background: var(--color-docket);
   }
   .chart-bar.is-open .chart-fill {
-    background: var(--color-brass);
+    background: var(--color-signal);
   }
   html[data-motion-ready] .chart:not([data-shown]) .chart-fill {
     transform: scaleX(0);
@@ -104,16 +104,6 @@
       height: 12px;
     }
   }
-
-  /* Hero particle field: .particles (prototype: fill, no pointer events, 2.4 s fade-in) wraps the tsParticles element. */
-  .particles-field,
-  .particles-field canvas {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
 }
 
 /*
@@ -134,57 +124,5 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-}
-
-/* Hero scroll scene overlay (HeroScene): caption + "admitted" gate. Invisible unless GSAP drives it. */
-@layer components {
-  .scene {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .scene-gate {
-    position: absolute;
-    width: 2px;
-    margin-left: -1px;
-    background: var(--color-brass);
-    transform-origin: 50% 0;
-    opacity: 0;
-  }
-  .scene-caption {
-    position: absolute;
-    font-size: 15px;
-    line-height: 1.4;
-    color: var(--color-brass-light);
-  }
-  .scene-caption > span {
-    position: absolute;
-    left: 0;
-    top: 0;
-    white-space: nowrap;
-    opacity: 0;
-  }
-  @media (max-width: 1239px), (prefers-reduced-motion: reduce) {
-    .scene {
-      display: none;
-    }
-  }
-}
-
-/*
- * Scroll distance for the hero scene. Present only under the scene's own
- * conditions (desktop, motion allowed, motion layer armed before first paint),
- * so the pin created after hydration never shifts the page: HeroScene swaps
- * it for GSAP's equal pin spacing in one frame (html[data-scene-pinned]). If
- * the failsafe releases the flag, the spacer disappears together with the scene.
- */
-.scene-spacer {
-  display: none;
-}
-@media (min-width: 1240px) and (prefers-reduced-motion: no-preference) {
-  html[data-motion-ready]:not([data-scene-pinned]) .scene-spacer {
-    display: block;
-    height: 100vh;
   }
 }

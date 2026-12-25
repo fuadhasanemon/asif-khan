@@ -19,7 +19,7 @@
   }
   .admin-brand,
   .admin-view {
-    color: var(--color-paper);
+    color:var(--color-on-ledger);
     text-decoration: none;
     font-family: var(--font-serif);
     font-size: 15px;
@@ -27,7 +27,7 @@
   .admin-view {
     font-family: var(--font-sans);
     font-size: 13px;
-    color: var(--color-brass-light);
+    color: var(--color-glow);
   }
   .admin-main {
     max-width: 920px;
@@ -103,7 +103,7 @@
   .admin-file-t {
     font-family: var(--font-serif);
     font-size: 17px;
-    color: var(--color-ledger);
+    color:var(--color-ink);
   }
   .admin-file-d {
     font-size: 13px;
@@ -138,7 +138,7 @@
     font-family: var(--font-serif);
     font-weight: 500;
     font-size: 14px;
-    color: var(--color-ledger);
+    color:var(--color-ink);
   }
   .admin-field {
     display: flex;
@@ -162,7 +162,7 @@
     width: 100%;
     min-height: 40px;
     padding: 8px 10px;
-    border: 1px solid #9aa39c;
+    border: 1px solid var(--color-edge);
     border-radius: 3px;
     background: #fff;
     font: inherit;
@@ -215,7 +215,7 @@
   .admin-summary-t {
     font-family: var(--font-serif);
     font-size: 14px;
-    color: var(--color-ledger);
+    color:var(--color-ink);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -326,7 +326,7 @@
   .gal-option input {
     width: 18px;
     height: 18px;
-    accent-color: var(--color-ledger);
+    accent-color:var(--color-mark);
   }
   .gal-who .admin-muted {
     margin: 0;
@@ -427,7 +427,7 @@
     width: 18px;
     height: 18px;
     margin-top: 3px;
-    accent-color: var(--color-ledger);
+    accent-color:var(--color-mark);
   }
   .lib-bar {
     position: sticky;
@@ -466,8 +466,8 @@
   }
   .stats-ranges a[aria-current] {
     background: var(--color-ledger);
-    border-color: var(--color-ledger);
-    color: var(--color-paper);
+    border-color: var(--color-ink);
+    color:var(--color-on-ledger);
   }
   /* The public page, /traffic. */
   /* Holds the place of the figures, so what follows does not jump. */
@@ -554,7 +554,7 @@
     z-index: 5;
     padding: 6px 10px;
     background: var(--color-ledger);
-    color: var(--color-paper);
+    color:var(--color-on-ledger);
     font-size: 12px;
     display: none;
     width: max-content;
