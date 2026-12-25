@@ -86,7 +86,28 @@ GALLERY_DIR="$BASE/shared/gallery"
 mkdir -p "$GALLERY_DIR"
 chmod 700 "$GALLERY_DIR"
 printf 'GALLERY_DIR=%s\n' "$GALLERY_DIR" >> .env.production.local
+
+# Private files of the research assistant (see ASK.md). Kept outside each
+# release and out of the public repository.
+ASK_DIR="$BASE/shared/ask"
+mkdir -p "$ASK_DIR"
+chmod 700 "$ASK_DIR"
+printf 'ASK_DIR=%s\n' "$ASK_DIR" >> .env.production.local
 chmod 600 .env.production.local
+# Optional settings, sent by the deploy workflow. A value left empty there does
+# not replace one in shared/.env.production. Values are never printed.
+ask_setting() {
+  local name="$1" value="$2" pattern="$3"
+  if [ -z "$value" ]; then return 0; fi
+  if [[ "$value" =~ $pattern ]]; then
+    printf '%s=%s\n' "$name" "$value" >> .env.production.local
+  else
+    log "Warning: $name has characters it should not have; ignored"
+  fi
+}
+ask_setting ANTHROPIC_API_KEY "${ANTHROPIC_API_KEY:-}" '^[A-Za-z0-9_-]+$'
+ask_setting ASK_MODEL "${ASK_MODEL:-}" '^[a-z0-9.-]+$'
+ask_setting ASK_MONTHLY_USD "${ASK_MONTHLY_USD:-}" '^[0-9]+([.][0-9]+)?$'
 
 fetch_geoip() {
   local db="$1" month

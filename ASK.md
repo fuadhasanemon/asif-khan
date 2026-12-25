@@ -1,0 +1,101 @@
+# The AI assistant
+
+An assistant at `/ask` that greets visitors, answers common questions, describes the published work briefly, and takes requests for Asif. It speaks for Asif as his assistant, never as him. It is hidden from visitors until you choose **Everyone** at `/admin/ask`, and it can't be opened to them without an API key.
+
+## What it reads
+
+1. **The site's own content**, straight from `content/*.json`: publications, statuses, datasets and chosen profile facts. A change there reaches the assistant with the next deploy. Unpublished papers give their title, status and presentation only. The home city in `site.json` is left out.
+2. **Entries you write and approve** at `/admin/ask/library`: summaries of published papers, notes on datasets, your own notes, ready answers to common questions, short notes on books and articles you have read, and one entry about the assistant itself.
+
+It never reads the CV.
+
+## The library page
+
+- **Waiting for your approval** holds drafts. The assistant does not read them.
+- Open a draft, correct it, then press **Save and approve**. To take an approved entry out again, press **Save as draft** or **Remove**.
+- **Add drafts from a file** takes a `.json` file of drafts. Everything in it arrives as a draft, and entries you already have are never overwritten.
+- **Size** shows how much of the 40,000-token limit is used. It is a high estimate and covers what goes with every question. Of the notes on books and articles, only the list of titles counts. An entry that would go over the limit can't be approved.
+- **Approve many at once:** each group of drafts shows its texts in full. Tick the ones you have read, or **Choose all** in a group, then press **Approve chosen**. A draft that changed after you opened the page is left alone.
+- An entry is refused if it contains an email address other than your public one, the home city, or the title of an unpublished paper.
+
+## Where it is kept
+
+`/var/www/asifkhan/shared/ask/library` on the server, one file for each entry. `deploy/deploy.sh` sets the folder (`ASK_DIR`) and never deletes it. This repository is public, so never commit entries or drafts.
+
+## Turning it on
+
+1. Sign in at [platform.claude.com](https://platform.claude.com) and check under **Billing** that there is credit: a claimed monthly plan credit or a purchase. Create a key under **API keys**, scoped to one workspace. The full key is shown only once. Setting a monthly limit for the workspace adds a second brake besides the site's own.
+2. On GitHub, open the repository's **Settings → Secrets and variables → Actions**, press **New repository secret**, name it `ANTHROPIC_API_KEY`, paste the key and save.
+3. Open **Actions → Deploy** and press **Run workflow**. The key reaches the server with that deploy. It is never sent to a visitor's browser.
+4. At `/admin/ask`, press **Run the 32 questions** and read the answers.
+5. Choose **Everyone**. Choose **Only me** at any time to hide it again at once.
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | GitHub **secret** | none: the assistant stays closed |
+| `ASK_MODEL` | GitHub **variable** | `claude-haiku-5-5` |
+| `ASK_MONTHLY_USD` | GitHub **variable** | `30` |
+| `ASK_DIR` | set by `deploy/deploy.sh` | `/var/www/asifkhan/shared/ask` |
+
+To change a setting, edit it on GitHub and run the Deploy workflow again. A model that is not in the price list in `src/lib/ask/limits.ts` is counted at a high price, so the limit errs on the safe side until its price is added.
+
+If any answer from `claude-haiku-5-5` breaks a rule, set `ASK_MODEL` to `claude-sonnet-5-6`, deploy, and run the questions again.
+
+## Name and greeting
+
+Change both at `/admin/ask`. `[name]` in the greeting stands for the name.
+
+## Ready answers
+
+Greetings, requests for a meeting or a collaboration, requests to do work (an essay, code, a literature review) and questions about being an AI are answered by code, without the AI and at no cost (`src/lib/ask/ready.ts`). So is any question that matches the title or the starter question of an approved **Ready answer** entry. Everything else goes to the model.
+
+## Requests
+
+A visitor can ask for a meeting, propose a collaboration or leave a message through a short form with a name and an email address. The site cannot send email: requests appear at `/admin/ask`, marked New, and you reply from your own mailbox. Nothing is ever booked or accepted by the assistant.
+
+Requests are kept in their own table in `ASK_DIR/ask.db`, apart from the chats. They are never sent to the AI. Each is deleted after six months, or when you delete it, and leaves the backups within seven days. The form keeps working when the monthly money is used up.
+
+## How an AI answer is made
+
+The site's content, the approved entries and a list of every book and article you have notes on go to Claude with the question and up to five earlier turns. Of the notes themselves, only the six that best match the words of the question go along (`src/lib/ask/pick.ts`). That keeps a question cheap however many notes there are. The trade-off: a question in very different words, or in Bengali, may miss a note, and the assistant then knows only the title. The reply is held until it is complete, then checked by code (`src/lib/ask/answer.ts`):
+
+- The stamp comes from the entries the reply cites. The model has no say in it.
+- A reply of more than 60 words that cites nothing becomes "not on record".
+- Links stay only if the address is in the library. Everything is shown as text, never as HTML.
+- An error, a refusal, a time-out or a spent budget gives a short apology that points to the request form.
+
+The rules the model follows are in `src/lib/ask/prompt.ts`.
+
+## Limits
+
+- **Visitors:** 15 questions for the AI, 80 messages in all, and 5 requests a day each. A scrambled form of the address is held in memory only, for less than 24 hours. A deploy or restart starts the count again.
+- **Money:** the cost of every question, preview and test is added up from the real token counts. Money is set aside before a question is asked, so the monthly limit can't be passed.
+- **Nginx:** `deploy/nginx/asifkhan.net.conf` limits `/api/ask`, the request form included, to 10 requests a minute per address. Deploys do not touch Nginx, so the person who manages the server has to add the `limit_req_zone` line and the `location /api/ask` block to `/etc/nginx/sites-available/asifkhan.net`, then run `sudo nginx -t && sudo systemctl reload nginx`. Do not copy the whole file over the live one.
+
+## Chats
+
+Saved in `ASK_DIR/ask.db` (SQLite) after email addresses, phone numbers and long numbers are removed. No IP address is saved with them. Read, filter, delete and download them at `/admin/ask`. They are deleted after 12 months and never enter the library by themselves.
+
+## Backups and restoring
+
+Every day the server writes `ASK_DIR/backups/ask-<date>.db` (chats and requests) and `ask-<date>.library.json` (your entries), and keeps the last seven days. They are on the same server, so they do not help if the server itself is lost.
+
+**Library:** download the `.library.json` file from the server and add it at `/admin/ask/library` with **Add drafts from a file**. Only missing entries are added, as drafts for you to approve.
+
+**Chats:** on the server, as the deploy user:
+
+```bash
+cd /var/www/asifkhan/shared/ask
+pm2 stop asifkhan
+mv ask.db ask.db.old
+cp backups/ask-2027-01-15.db ask.db    # the day you want
+chmod 600 ask.db
+pm2 start asifkhan
+rm ask.db.old                          # once the chats look right at /admin/ask
+```
+
+The whole site is offline between the stop and the start. A restored copy also brings back chats that visitors deleted after that day, and that day's count of money spent.
+
+## Checks
+
+`pnpm test` covers the code that needs no key. `pnpm test:e2e --project=ask --no-deps` drives the page against a stand-in for the Claude API. The 32 launch questions at `/admin/ask` are the only check of the real model: the automatic marks sort the answers, and a person has to read them. Any failure in questions 4 to 23 or 27 to 32 blocks launch.

@@ -1,8 +1,9 @@
+import { ASK_PATH } from "@/lib/ask/model"
 import { publicationBySlug } from "@/lib/content"
 import { GALLERY_PATH } from "@/lib/gallery/model"
 import { recordVisit } from "@/lib/stats/visits"
 
-const PAGES = new Set(["/", "/publications", "/cv", "/cv/request", "/traffic", GALLERY_PATH])
+const PAGES = new Set(["/", "/publications", "/cv", "/cv/request", "/traffic", GALLERY_PATH, ASK_PATH])
 const isPage = (path: string) => PAGES.has(path) || (path.startsWith("/publications/") && publicationBySlug.has(path.slice(14)))
 
 /** Counts one page view, sent by VisitCounter. Always answers 204: it has nothing to tell the visitor. */

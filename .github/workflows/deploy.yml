@@ -6,6 +6,8 @@
 #   VPS_USER         deploy user (e.g. deploy)
 #   VPS_SSH_KEY      private key that may log in as VPS_USER
 #   VPS_KNOWN_HOSTS  output of `ssh-keyscan -t ed25519 <VPS_HOST>`
+#   ANTHROPIC_API_KEY  optional: turns on the research assistant (see ASK.md)
+# Optional repository variables (same page, Variables tab): ASK_MODEL, ASK_MONTHLY_USD
 name: Deploy
 
 on:
@@ -31,11 +33,18 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ASK_MODEL: ${{ vars.ASK_MODEL }}
+          ASK_MONTHLY_USD: ${{ vars.ASK_MONTHLY_USD }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" \
-            "APP=asifkhan PORT=3001 BRANCH=main REPO=github-asifkhan:fuadhasanemon/asif-khan.git bash -s" \
-            < deploy/deploy.sh
+          # The assistant's settings go ahead of the script on standard input. On the
+          # command line, other users of the server could see the key.
+          {
+            printf 'ANTHROPIC_API_KEY=%q\nASK_MODEL=%q\nASK_MONTHLY_USD=%q\n' "$ANTHROPIC_API_KEY" "$ASK_MODEL" "$ASK_MONTHLY_USD"
+            cat deploy/deploy.sh
+          } | ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" \
+            "APP=asifkhan PORT=3001 BRANCH=main REPO=github-asifkhan:fuadhasanemon/asif-khan.git bash -s"

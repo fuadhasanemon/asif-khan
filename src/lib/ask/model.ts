@@ -1,0 +1,102 @@
+/** Shapes and rules of Asif's website assistant, shared by server and browser. */
+export const ASK_TITLE = "Asif's AI assistant"
+/** Used until another name or greeting is saved at /admin/ask. [name] stands for the name. */
+export const DEFAULT_NAME = "AK-47"
+export const DEFAULT_GREETING =
+  "Hello, I'm [name], the fully automated AI assistant of Asif Khan. I can assist you with general FAQs, meeting requests, possible collaborations and more!"
+export const greetingText = (greeting: string, name: string) => greeting.replaceAll("[name]", name)
+export const ASK_PATH = "/ask"
+/** Longest question, and what a request to /api/ask is checked against. */
+export const MAX_QUESTION = 600
+
+/** What an answer can rest on. "none" means nothing on record supports it. */
+export const STAMPS = {
+  published: "Published work",
+  dataset: "Dataset",
+  note: "Asif's note",
+  status: "Status only",
+  profile: "Profile",
+  reading: "Asif's reading",
+  none: "Not on record",
+} as const
+export type Stamp = keyof typeof STAMPS
+
+/** What a visitor can hand over for Asif, each through a short form. */
+export const REQUESTS = {
+  meeting: "Request a meeting",
+  collaboration: "Propose a collaboration",
+  message: "Leave a message",
+} as const
+export type RequestKind = keyof typeof REQUESTS
+/** What an answer offers next: one of the forms, or an email to Asif. */
+export type Offer = RequestKind | "email"
+export const REQUEST_LIMITS = { name: 100, email: 200, subject: 200, times: 400, details: 1500 }
+
+/** The part of the library sent with every question has a hard size limit. Of the reading notes, only a list of titles counts. */
+export const MAX_LIBRARY_TOKENS = 40_000
+export const MAX_ENTRY_CHARS = 20_000
+/** A reading note stays short: several go with one question, and it describes a work, never reproduces it. */
+export const MAX_READING_CHARS = 1500
+export const READING_LIST_ID = "reading-list"
+/** Most entries taken from one file, and approved in one go. */
+export const MAX_BATCH = 500
+
+/** The kinds of entry written by hand, and the stamp each one gives. */
+export const WRITTEN_KINDS = {
+  article: { label: "Summary of a published paper", stamp: "published" },
+  dataset: { label: "Notes on a dataset", stamp: "dataset" },
+  note: { label: "My note or view", stamp: "note" },
+  answer: { label: "Ready answer to a common question", stamp: "profile" },
+  reading: { label: "Note on a book or article I have read", stamp: "reading" },
+  about: { label: "About this assistant", stamp: "profile" },
+} as const satisfies Record<string, { label: string; stamp: Stamp }>
+export type WrittenKind = keyof typeof WRITTEN_KINDS
+
+export type WrittenDetails = {
+  kind: WrittenKind
+  title: string
+  text: string
+  /** The publication this entry explains; required for papers and datasets. */
+  publication: string | null
+  /** Extra addresses an answer may link to. */
+  links: string[]
+  /** Optional starter question offered on the page. */
+  starter: string
+}
+export type WrittenEntry = WrittenDetails & { id: string; state: "draft" | "approved"; updated: string; approved: string | null }
+
+/** One entry as the assistant receives it. Each paragraph can be cited on its own. */
+export type LibraryEntry = {
+  id: string
+  stamp: Exclude<Stamp, "none">
+  title: string
+  /** Title on the source card: the paper or dataset an entry belongs to, or the entry's own title. */
+  work: string
+  source: string
+  paragraphs: string[]
+  authors: string
+  year: string
+}
+
+const LATIN = /[\u0000-\u024f\u2000-\u206f]/g
+
+/**
+ * A deliberately high guess at the number of tokens: English runs at about four
+ * characters a token, Bengali and other scripts at about one.
+ */
+export function estimateTokens(text: string): number {
+  const latin = text.match(LATIN)?.length ?? 0
+  return Math.ceil(latin / 3.3 + (text.length - latin))
+}
+
+/** Tokens around each search result block (its type, source and title fields). */
+const ENTRY_OVERHEAD = 40
+export const entryTokens = (e: Pick<LibraryEntry, "title" | "source" | "paragraphs">) =>
+  ENTRY_OVERHEAD + estimateTokens(`${e.title} ${e.source} ${e.paragraphs.join("\n")}`)
+export const libraryTokens = (entries: LibraryEntry[]) => entries.reduce((n, e) => n + entryTokens(e), 0)
+
+export const paragraphsOf = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)

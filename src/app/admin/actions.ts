@@ -16,7 +16,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (!checkPassword(pw)) return { error: "That password is not right." }
   await startSession()
   const next = form.get("next")
-  redirect(next === "stats" || next === "gallery" ? `/admin/${next}` : "/admin")
+  redirect(next === "stats" || next === "gallery" || next === "ask" || next === "ask/library" ? `/admin/${next}` : "/admin")
 }
 
 export async function logout() {

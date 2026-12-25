@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto"
 
-import { validPreviewKey } from "@/lib/gallery/preview-key"
+import { validPreviewKey } from "@/lib/admin/preview-key"
 import { galleryIsPublic, readPhoto } from "@/lib/gallery/store"
 
 const missing = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } })
 
 /** A gallery photo: for everyone while the gallery is public, otherwise only with an admin preview key. */
 export async function GET(req: Request, ctx: RouteContext<"/talks-and-events/photo/[file]">) {
-  if (!(await galleryIsPublic()) && !validPreviewKey(new URL(req.url).searchParams.get("key"))) return missing()
+  if (!(await galleryIsPublic()) && !validPreviewKey("gallery", new URL(req.url).searchParams.get("key"))) return missing()
   const bytes = await readPhoto((await ctx.params).file)
   if (!bytes) return missing()
 
