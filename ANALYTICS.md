@@ -18,6 +18,11 @@ The address itself is not stored and no cookie is set. Files are deleted after
 400 days. Deploys do not touch them. Keep the file named `key` in that folder:
 without it, returning visitors count as new.
 
+**Public page.** https://asifkhan.net/usage, linked in the footer, shows anyone
+the last 30 days: visitors, views per day, and the most viewed pages. It leaves
+out locations, networks, referring websites, single visitors and the CV pages.
+A page is listed once it has 5 views.
+
 **What counts as a unique visitor.** One browser on one internet connection.
 A phone that moves from Wi-Fi to mobile data counts twice; two identical
 browsers behind one office connection can count once. Known bots and visitors

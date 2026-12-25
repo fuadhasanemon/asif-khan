@@ -87,6 +87,14 @@ test.describe("admin panel", () => {
     expect(await recorded()).not.toContain("Boxford")
   })
 
+  test("the public usage page shows totals only", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("link", { name: "Site usage" }).click()
+    await expect(page.getByRole("heading", { name: "Site usage", level: 1 })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Page views per day" })).toBeVisible()
+    await expect(page.locator("main")).not.toContainText(/London|United Kingdom|requests/)
+  })
+
   test("is not indexed", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text()
     expect(robots).toContain("Disallow: /admin")

@@ -10,6 +10,7 @@ import { isStatsSite } from "@/lib/admin/stats"
 import { locate } from "@/lib/stats/location"
 import { addressBytes } from "@/lib/stats/mmdb"
 import { DAY, HOUR, RANGES, rangeFor, summarize, type Visit } from "@/lib/stats/summary"
+import { publicUsage } from "@/lib/stats/public"
 import { isBot, readVisits, recordVisit } from "@/lib/stats/visits"
 
 // Sample databases from https://github.com/maxmind/MaxMind-DB/tree/main/test-data
@@ -102,6 +103,22 @@ describe("summary", () => {
       expect(bars).toHaveLength(range.steps)
       expect(bars.at(-1)!.visitors).toBe(1)
     }
+  })
+})
+
+describe("public totals", () => {
+  it("holds no places, networks, visitors or CV pages, and hides rarely viewed pages", () => {
+    const base = { t: NOW - HOUR, device: "Phone", country: "BD", city: "Dhaka", network: "Example Net", from: "example.org" }
+    const visits: Visit[] = [
+      ...Array.from({ length: 6 }, (_, i) => ({ ...base, v: `person-${i}`, path: "/" })),
+      { ...base, v: "person-1", path: "/publications" },
+      { ...base, v: "person-9", path: "/cv" },
+      { ...base, v: "person-9", path: "/cv/request" },
+    ]
+    const u = publicUsage(visits, NOW)
+    expect(u).toMatchObject({ visitors: 6, views: 7, pages: [{ name: "Home", path: "/", views: 6 }] })
+    expect(u.days).toHaveLength(30)
+    expect(JSON.stringify(u)).not.toMatch(/person|Dhaka|BD|Example Net|example\.org|Phone|cv/)
   })
 })
 

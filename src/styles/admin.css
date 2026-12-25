@@ -326,6 +326,11 @@
     border-color: var(--color-ledger);
     color: var(--color-paper);
   }
+  /* The public page shows two tiles. */
+  .usage .stats-tiles {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 480px;
+  }
   .stats-more {
     margin: 16px 0 0;
   }
