@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react"
 import { addDrafts, approveMany, remove, save, type LibraryResult } from "@/app/admin/ask/library/actions"
 import { MAX_ENTRY_CHARS, MAX_LIBRARY_TOKENS, WRITTEN_KINDS, type WrittenDetails, type WrittenEntry, type WrittenKind } from "@/lib/ask/model"
 
-type Choice = { id: string; label: string }
+type Choice = { id: string; label: string; unpublished: boolean }
 
 /** A lost connection, or Nginx refusing the request, rejects the call instead of returning a result. */
 const attempt = (work: Promise<LibraryResult>) =>
@@ -31,8 +31,8 @@ export function LibraryManager({ entries, tokens, publications }: { entries: Wri
           Size
         </h2>
         <p>
-          About {count(tokens)} of {count(MAX_LIBRARY_TOKENS)} tokens go with every question. A token is roughly three quarters of an English word. Of the notes on books and
-          articles, only the titles count here: the few that match a question are added to it.
+          About {count(tokens)} of {count(MAX_LIBRARY_TOKENS)} tokens go with every question. A token is roughly three quarters of an English word. Of the books and
+          articles, only the titles count here: the notes and passages that match a question are added to it.
         </p>
         <progress className="lib-meter" max={MAX_LIBRARY_TOKENS} value={tokens} aria-labelledby="lib-size" />
       </section>
@@ -78,7 +78,7 @@ function Editor({ entry, publications, children }: { entry: WrittenEntry; public
 }
 
 /** The order in which drafts are easiest to read and approve. */
-const GROUPS: WrittenKind[] = ["about", "answer", "article", "dataset", "note", "reading"]
+const GROUPS: WrittenKind[] = ["about", "answer", "manuscript", "article", "dataset", "note", "reading"]
 
 function Drafts({ drafts, publications }: { drafts: WrittenEntry[]; publications: Choice[] }) {
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
@@ -203,7 +203,7 @@ function EntryForm({ entry, publications, onSaved }: { entry?: WrittenEntry; pub
   const [note, setNote] = useState<LibraryResult | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
-  const about = kind === "article" || kind === "dataset"
+  const about = kind === "article" || kind === "dataset" || kind === "manuscript"
 
   function submit(approve: boolean) {
     if (!form.current?.reportValidity()) return
@@ -244,9 +244,9 @@ function EntryForm({ entry, publications, onSaved }: { entry?: WrittenEntry; pub
       {about ? (
         <label className="admin-field">
           <span className="admin-label">Paper or dataset it explains</span>
-          <select name="publication" className="admin-input" required defaultValue={entry?.publication ?? ""}>
+          <select key={kind === "manuscript" ? "unpublished" : "published"} name="publication" className="admin-input" required defaultValue={entry?.publication ?? ""}>
             <option value="">Choose one</option>
-            {publications.map((p) => (
+            {publications.filter((p) => p.unpublished === (kind === "manuscript")).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
               </option>

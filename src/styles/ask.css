@@ -289,8 +289,51 @@
     line-height: 1.6;
     color: var(--ask-soft);
   }
-  .chat-sources p {
+  .chat-sources :is(p, ol) {
     margin: 0;
+  }
+  .chat-sources ol {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    list-style: none;
+    counter-reset: source;
+  }
+  .chat-sources li {
+    position: relative;
+    padding-left: 24px;
+    counter-increment: source;
+    scroll-margin-block: 96px var(--ask-foot);
+  }
+  .chat-sources li::before {
+    content: counter(source);
+    position: absolute;
+    left: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .chat-sources li:target {
+    color: var(--ask-ink);
+  }
+  /* The number after a claim, which leads to its source below. */
+  .chat-reply sup {
+    font-size: 0.72em;
+    line-height: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .chat-reply sup a {
+    position: relative;
+    margin-left: 3px;
+    text-decoration: none;
+    color: var(--ask-soft);
+  }
+  .chat-reply sup a::after {
+    content: "";
+    position: absolute;
+    inset: -10px -4px;
+  }
+  .chat-reply sup a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    color: var(--ask-ink);
   }
   .chat-thanks {
     margin-block: 24px;

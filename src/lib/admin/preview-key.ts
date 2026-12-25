@@ -8,7 +8,7 @@ import { safeEqual, sign } from "@/lib/admin/session"
  * tightly for a page of photos), so admin pages put this key, good for an hour,
  * in the addresses instead. A key opens only the thing it was made for.
  */
-type Scope = "gallery" | "ask"
+type Scope = "gallery" | "ask" | "texts"
 const HOUR = 3600_000
 
 export function previewKey(scope: Scope, now = Date.now()): string {

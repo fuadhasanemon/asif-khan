@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { MotionToggle, useMotionPaused } from "@/components/motion/MotionToggle"
 import { CopyButton } from "@/components/site/CopyButton"
 import { CurrentYear } from "@/components/site/CurrentYear"
-import type { Answer } from "@/lib/ask/answer"
+import type { Answer, SourceCard } from "@/lib/ask/answer"
 import { ASK_PATH, MAX_QUESTION, REQUESTS, type RequestKind } from "@/lib/ask/model"
 
 import { Avatar } from "./Mark"
@@ -335,12 +335,17 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
   </svg>
 )
 
+const GENERAL_LINE = "General knowledge from Claude, not from Asif’s library."
+
 /** The answer with its sources, as plain text for someone else's page. */
 function copyWithSource(a: Answer): string {
-  const text = a.paragraphs.map((p) => p.map((s) => s.t).join("")).join("\n\n")
-  const sources = a.sources.map((s) => [s.authors, s.year && `(${s.year}).`, `${s.title}.`, s.link].filter(Boolean).join(" "))
+  const many = a.sources.length > 1
+  const text = a.paragraphs.map((p) => p.map((s) => (s.refs && many ? ` [${s.refs.join(", ")}]` : s.t)).join("")).join("\n\n")
+  const sources = a.sources.map((s, i) =>
+    [many && `[${i + 1}]`, s.authors, s.year && `(${s.year}).`, `${s.title}${s.pages ? `, PDF ${s.pages}` : ""}.`, isOwnPage(s.link) ? "" : s.link].filter(Boolean).join(" "),
+  )
   const page = `AI-generated answer from asifkhan.net (https://asifkhan.net${ASK_PATH})`
-  return [text, `Sources:\n${sources.join("\n")}`, page].join("\n\n")
+  return [text, a.stamps.includes("general") ? GENERAL_LINE : `Sources:\n${sources.join("\n")}`, page].join("\n\n")
 }
 
 type ReplyProps = { name: string; exchange: Exchange; onOpen: (kind: RequestKind, draft?: string) => void }
@@ -349,6 +354,8 @@ function Reply({ name, exchange, onOpen }: ReplyProps) {
   const { answer } = exchange
   const offers = new Set(answer.offers)
   if (answer.stamps.includes("none") && !exchange.closed) offers.add("direct")
+  const many = answer.sources.length > 1
+  const sourceId = (n: number) => `source-${exchange.key}-${n}`
   return (
     <div className="chat-reply">
       <Avatar />
@@ -356,7 +363,17 @@ function Reply({ name, exchange, onOpen }: ReplyProps) {
       {answer.paragraphs.map((p, i) => (
         <p key={i}>
           {p.map((s, j) =>
-            s.href ? (
+            s.refs ? (
+              many ? (
+                <sup key={j}>
+                  {s.refs.map((n) => (
+                    <a key={n} href={`#${sourceId(n)}`} aria-label={`Source ${n}`}>
+                      {n}
+                    </a>
+                  ))}
+                </sup>
+              ) : null
+            ) : s.href ? (
               <a key={j} href={s.href}>
                 {s.t}
               </a>
@@ -375,18 +392,22 @@ function Reply({ name, exchange, onOpen }: ReplyProps) {
           ))}
         </p>
       ) : null}
+      {answer.stamps.includes("general") ? <p className="chat-sources">{GENERAL_LINE}</p> : null}
       {answer.sources.length ? (
         <div className="chat-sources">
-          <p>
-            {answer.sources.length === 1 ? "Source: " : "Sources: "}
-            {answer.sources.map((s, i) => (
-              <span key={`${s.link} ${s.title}`}>
-                {i ? "; " : ""}
-                <SourceName link={s.link} title={s.title} />
-                {s.year && s.stamp !== "reading" ? ` (${s.year})` : ""}
-              </span>
-            ))}
-          </p>
+          {many ? (
+            <ol aria-label="Sources">
+              {answer.sources.map((s, i) => (
+                <li key={`${s.link} ${s.title}`} id={sourceId(i + 1)}>
+                  <Source source={s} />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>
+              Source: <Source source={answer.sources[0]!} />
+            </p>
+          )}
           <CopyButton className="chat-copy" text={copyWithSource(answer)} label="Copy with source" doneLabel="Answer copied" failLabel="Copy blocked; select the text" />
         </div>
       ) : null}
@@ -395,4 +416,16 @@ function Reply({ name, exchange, onOpen }: ReplyProps) {
 }
 
 /** An entry with no page of its own points back here, so it is named without a link. */
-const SourceName = ({ link, title }: { link: string; title: string }) => (link.endsWith(ASK_PATH) ? title : <a href={link}>{title}</a>)
+const isOwnPage = (link: string) => link.endsWith(ASK_PATH)
+
+/** Authors are named only for works by others: a note's title already has them. */
+function Source({ source: s }: { source: SourceCard }) {
+  return (
+    <>
+      {s.stamp === "reading" && s.authors ? `${s.authors}, ` : ""}
+      {isOwnPage(s.link) ? s.title : <a href={s.link}>{s.title}</a>}
+      {s.year ? ` (${s.year})` : ""}
+      {s.pages ? `, PDF ${s.pages}` : ""}
+    </>
+  )
+}

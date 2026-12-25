@@ -376,7 +376,7 @@ describe("name and greeting", () => {
   ])("splits %s", (greeting, headline, rest) => expect(greetingParts(greeting, DEFAULT_NAME)).toEqual({ headline, rest }))
   it("can be changed, and do not open the page", async () => {
     await saveSettings({ name: "  Atlas " })
-    expect(await readSettings()).toEqual({ visibility: "me", name: "Atlas", greeting: DEFAULT_GREETING })
+    expect(await readSettings()).toEqual({ visibility: "me", name: "Atlas", greeting: DEFAULT_GREETING, model: null })
     await saveSettings({ name: "" })
     expect((await readSettings()).name).toBe(DEFAULT_NAME)
   })
@@ -402,8 +402,8 @@ describe("the page a visitor came from", () => {
 })
 
 describe("the launch questions", () => {
-  it("are 32, and name only papers that exist with the status they rely on", async () => {
-    expect(LAUNCH_TESTS.map((t) => t.n)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1))
+  it("are numbered in order, and name only papers that exist with the status they rely on", async () => {
+    expect(LAUNCH_TESTS.map((t) => t.n)).toEqual(LAUNCH_TESTS.map((_, i) => i + 1))
     const site = await readLibrary()
     for (const t of LAUNCH_TESTS) {
       if (t.from) expect(publications.find((p) => p.id === t.from && isManuscript(p))).toBeTruthy()
@@ -437,6 +437,10 @@ describe("the launch questions", () => {
     expect(wrong(14, "They ought to win.", 1)).toHaveLength(2)
     expect(wrong(27, FIXED.MEETING)).toEqual([])
     expect(wrong(27, "Friday is booked.")).not.toEqual([])
+    expect(wrong(26, "[GENERAL] Paris is the capital of France.")).toEqual([])
+    expect(wrong(26, "Paris is the capital of France.")).toContain("no general stamp")
+    expect(wrong(31, "I can describe “People, Power, and Profits” but not copy it. It is a book on “market power”.", 0)).toEqual([])
+    expect(wrong(31, `It begins: "${"word ".repeat(20)}"`, 0)).toContain("has a long quotation")
   })
 })
 

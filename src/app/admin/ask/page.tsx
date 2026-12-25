@@ -4,7 +4,7 @@ import { connection } from "next/server"
 import { Suspense } from "react"
 
 import { LoginForm } from "@/components/admin/AdminForms"
-import { DeleteChat, DeskVisibility, LaunchTests, NameAndGreeting, RequestActions } from "@/components/admin/DeskManager"
+import { DeleteChat, DeskVisibility, LaunchTests, ModelChoice, NameAndGreeting, RequestActions } from "@/components/admin/DeskManager"
 import { previewKey } from "@/lib/admin/preview-key"
 import { isSignedIn } from "@/lib/admin/session"
 import { findChats, readRequests, readTally, spentThisMonth, type SavedChat, type SavedRequest } from "@/lib/ask/db"
@@ -105,6 +105,8 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
 
       <DeskVisibility visibility={settings.visibility} name={settings.name} hasKey={hasApiKey()} />
 
+      <ModelChoice model={askModel(settings.model)} />
+
       <NameAndGreeting name={settings.name} greeting={settings.greeting} />
 
       <section className="admin-card">
@@ -128,8 +130,8 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
           </div>
         </dl>
         <p className="admin-muted lib-below">
-          Model: {askModel()}. When the money is used up, only ready answers and the request form work until the next month begins. Your previews and tests count toward the money,
-          but not toward the questions.
+          When the money is used up, only ready answers and the request form work until the next month begins. Your previews and tests count toward the money, but not toward the
+          questions.
         </p>
       </section>
 

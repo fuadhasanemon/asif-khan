@@ -17,6 +17,6 @@ export async function answerQuestion(asked: Asked, before: () => boolean = () =>
   const ready = readyReply({ question, written, library, base: site.domain, greeting: greetingText(settings.greeting, settings.name) })
   if (ready) return { ok: true, answer: ready, usd: 0, ready: true }
   if (!before()) return null
-  const outcome = await askClaude({ question, past, page, library, name: settings.name })
+  const outcome = await askClaude({ question, past, page, library, name: settings.name, model: settings.model })
   return outcome.ok ? { ...outcome, ready: false } : outcome
 }
