@@ -445,19 +445,41 @@
   }
 }
 
-.cv-page { padding-block: 3rem 5rem; }
-.cv-page h1 { font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem; }
+.cv-band { background: var(--color-ledger); color: var(--color-paper); border-top: 1px solid rgba(243,244,240,.14); }
+.cv-band h1 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.75rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.035em; margin: 0; padding-block: clamp(1.75rem, 4vw, 3.25rem); }
+.cv-page { padding-block: 2rem 5rem; }
+/* The note stays beside the pages while they scroll. */
+.cv-desk { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 56px; align-items: start; padding-block: 48px 88px; }
+.cv-note { position: sticky; top: 110px; display: grid; gap: 20px; justify-items: start; font-size: 14.5px; line-height: 1.65; }
+.cv-note p { margin: 0; }
+.cv-note p a { text-decoration: underline; text-underline-offset: 3px; }
+.cv-updated { color: var(--color-muted-1); }
+.cv-updated :is(time, span) { display: block; font-family: var(--font-serif); font-size: 21px; line-height: 1.35; letter-spacing: -.03em; color: var(--color-ledger); }
+.cv-note .cv-terms { width: 100%; padding-top: 20px; border-top: 1px solid var(--color-rule); font-size: 13px; color: var(--color-muted-1); }
 .cv-page p { margin-block: 1rem; }
 .cv-page a:not(.btn) { text-decoration: underline; }
-.cv-pages { display: grid; gap: 1.5rem; max-width: 900px; margin: 2rem auto; }
-.cv-pages img { display: block; width: 100%; height: auto; }
+.cv-pages { display: grid; gap: 32px; min-width: 0; }
+.cv-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--color-rule); box-shadow: 0 1px 2px rgba(18,49,44,.08), 0 18px 40px -18px rgba(18,49,44,.28); }
+.cv-sheet figcaption { margin-top: 12px; font-size: 13px; color: var(--color-muted-1); text-align: right; }
 .cv-form { display: grid; gap: 1rem; max-width: 36rem; }
 .cv-form label { display: grid; gap: .4rem; }
 .cv-form input, .cv-form textarea { border: 1px solid currentColor; border-radius: .25rem; padding: .6rem; background: transparent; color: inherit; font: inherit; }
 .cv-form .btn { justify-self: start; }
 .cv-form label[hidden] { display: none; }
 .cv-viewer { user-select: none; -webkit-user-select: none; }
-.cv-sheet { position: relative; overflow: hidden; }
+.cv-sheet { position: relative; margin: 0; }
+@media (max-width: 1000px) {
+  .cv-desk { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 32px 64px; }
+  .cv-note { position: static; max-width: 60ch; }
+}
+/* Phones: the pages use the full screen width, so the text is as large as it can be. */
+@media (max-width: 760px) {
+  .cv-note { gap: 16px; }
+  .cv-note .btn { width: 100%; }
+  .cv-pages { margin-inline: -22px; gap: 24px; }
+  .cv-pages img { border-inline: 0; box-shadow: none; }
+  .cv-sheet figcaption { padding-inline: 22px; }
+}
 .cv-sheet img { pointer-events: none; }
 .cv-covered .cv-sheet { visibility: hidden; }
 @media print {

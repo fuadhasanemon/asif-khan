@@ -46,7 +46,7 @@ On the VPS, follow DEPLOY.md (step 7 creates the environment file). On Vercel:
   read it from there. *Presentation* is one line for an accepted conference
   talk. Leave *Venue* and *Publisher* empty for manuscripts.
 - **Section order**: *Sections and order* → *Home order*; the nav follows it.
-- **CV**: on the admin home, upload a PDF (up to 8 MB).
+- **CV**: on the admin home, upload a PDF (up to 8 MB). The "CV last updated" date on the CV page becomes the day of the upload.
 - Leaving a page with unsaved changes asks for confirmation.
 
 - **Talks & Events photos**: see below.

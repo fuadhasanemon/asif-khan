@@ -34,4 +34,12 @@ test.describe("manuscripts show the status stored in publications.json", () => {
     await expect(page.getByText("For the current status of each paper, see Publications.")).toBeVisible()
     await expect(page.locator("main").getByRole("link", { name: "Publications" })).toHaveAttribute("href", "/publications")
   })
+
+  test("the CV page says it may be out of date and links to the request form", async ({ page }) => {
+    await page.goto("/cv")
+    await expect(page.getByText("This CV may not include my most recent work.")).toBeVisible()
+    await page.getByRole("link", { name: "Request updated CV" }).click()
+    await expect(page).toHaveURL(/\/cv\/request$/)
+    await expect(page.getByRole("heading", { level: 1, name: "Request CV download" })).toBeVisible()
+  })
 })

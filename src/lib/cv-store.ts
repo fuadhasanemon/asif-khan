@@ -1,6 +1,6 @@
 import "server-only"
 import { randomBytes, createHash, randomUUID } from "node:crypto"
-import { mkdir, readFile, writeFile, readdir, rename, rm } from "node:fs/promises"
+import { mkdir, readFile, writeFile, readdir, rename, rm, stat } from "node:fs/promises"
 import { join, isAbsolute } from "node:path"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
@@ -66,7 +66,7 @@ export async function installCv(bytes: Buffer) {
     const pages = (await readdir(dest)).filter(f => /^page-\d+\.png$/.test(f)).length
     if (!pages) throw new Error("No pages could be rendered.")
     const pointer = join(root(), randomUUID() + ".tmp")
-    await writeFile(pointer, JSON.stringify({ version, pages }), { mode: 0o600 })
+    await writeFile(pointer, JSON.stringify({ version, pages, updated: new Date().toISOString() }), { mode: 0o600 })
     await rename(pointer, join(root(), "current.json"))
   } catch (error) {
     await rm(dest, { recursive: true, force: true })
@@ -75,10 +75,17 @@ export async function installCv(bytes: Buffer) {
 }
 export async function currentCv() {
   try {
-    const value = JSON.parse(await readFile(join(root(), "current.json"), "utf8")) as { version: string; pages: number }
+    const value = JSON.parse(await readFile(join(root(), "current.json"), "utf8")) as { version: string; pages: number; updated?: string }
     if (!/^[a-f0-9-]{36}$/.test(value.version) || !Number.isSafeInteger(value.pages) || value.pages < 1) return null
-    return { ...value, dir: join(root(), "versions", value.version) }
+    const dir = join(root(), "versions", value.version)
+    return { version: value.version, pages: value.pages, dir, updated: await uploadedAt(dir, value.updated) }
   } catch { return null }
+}
+/** When the PDF was uploaded. CVs stored before the date was recorded use the file's own time. */
+async function uploadedAt(dir: string, recorded?: string) {
+  const date = new Date(recorded ?? NaN)
+  if (!Number.isNaN(date.getTime())) return date
+  try { return (await stat(join(dir, "cv.pdf"))).mtime } catch { return null }
 }
 export async function readCvPage(page: number) {
   const cv = await currentCv()
