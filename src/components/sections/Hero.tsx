@@ -1,6 +1,7 @@
 import Link from "next/link"
 
-import { site } from "@/lib/content"
+import { apa } from "@/lib/citations"
+import { publicationBySlug, site } from "@/lib/content"
 import { SHOW_RESEARCH_EXPLORER } from "@/lib/visibility"
 import { HeroPlayedFlag } from "@/components/motion/HeroPlayedFlag"
 import { MotionToggle } from "@/components/motion/MotionToggle"
@@ -17,8 +18,7 @@ import { HeroMap } from "@/components/viz/hero-map/HeroMap"
  */
 export function Hero() {
   const [first, ...rest] = splitName("Asif Khan")
-  const latest = site.announcement2
-  const [headline, ...detail] = latest.text.split(" — ")
+  const news = latestNews()
 
   return (
     <section id="top" className="hero on-ledger" aria-labelledby="hero-name">
@@ -57,18 +57,35 @@ export function Hero() {
       </div>
       <div className="hero-strip rise d5">
         <span className="news-badge">Latest</span>
-        {/* Wide screens carry the whole headline; phones take its two halves in turn. */}
-        <p className="news-headline">
-          <Link href={latest.href}>
-            <span className="news-part">{headline}</span>
-            {detail.length ? <span className="news-dash"> — </span> : null}
-            {detail.length ? <span className="news-part">{detail.join(" — ")}</span> : null}
-          </Link>
-        </p>
+        {/* Two copies end to end, so the line leaves on the left as it comes in on the right. */}
+        <div className="news-window">
+          <div className="news-track" style={{ animationDuration: `${Math.round(news.length * 0.14)}s` }}>
+            <p className="news-headline">{news.line}</p>
+            <p className="news-headline-again" aria-hidden="true" inert>
+              {news.line}
+            </p>
+          </div>
+        </div>
         <MotionToggle className="on-dark" />
       </div>
     </section>
   )
+}
+
+/** The latest work as the site cites it, with its DOI. News that is not a publication runs as written. */
+function latestNews() {
+  const { text, href } = site.announcement2
+  const work = publicationBySlug.get(href.split("/").pop() ?? "")
+  if (!work?.url) return { length: text.length, line: <Link href={href}>{text}</Link> }
+  const full = apa(work)
+  return {
+    length: full.length,
+    line: (
+      <>
+        <Link href={href}>{full.replace(work.url, "").trim()}</Link> <a href={work.url}>{work.url}</a>
+      </>
+    ),
+  }
 }
 
 /** "Md. Asif Khan" → ["Md. Asif", "Khan"]: the prototype masks the surname as its own line. */

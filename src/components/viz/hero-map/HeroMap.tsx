@@ -54,12 +54,8 @@ function point(c: Curve, t: number) {
   return [s * s * c.x0 + 2 * s * t * c.cx + t * t * c.x1, s * s * c.y0 + 2 * s * t * c.cy + t * t * c.y1] as const
 }
 
-/** What the map shows, one line at a time: each comes in, goes, and the next follows. Stilled, all three stand. */
-const NOTES = [
-  "The world’s 40 largest migration corridors.",
-  "One moving dot is 250,000 people.",
-  "Source: UN DESA, International Migrant Stock 2024.",
-]
+/** What the map shows. The whole line comes and goes together; a phone breaks it after the first sentence. */
+const NOTE = ["The world’s 40 largest migration corridors.", "One moving dot is 250,000 people."]
 
 const millions = (thousands: number) => `${(thousands / 1000).toFixed(1)} million people`
 
@@ -256,11 +252,12 @@ export function HeroMap() {
             From {c.from} to {c.to}: {millions(c.thousands)}
           </strong>
         ) : (
-          NOTES.map((note) => (
-            <span key={note} className="hero-map-note">
-              {note}{" "}
+          <span className="hero-map-note">
+            <span>{NOTE[0]}</span>{" "}
+            <span>
+              {NOTE[1]} <span className="hero-map-source">Source: </span>UN DESA, 2024.
             </span>
-          ))
+          </span>
         )}
       </figcaption>
     </figure>
