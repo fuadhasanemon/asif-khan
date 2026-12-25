@@ -1,5 +1,5 @@
 import "server-only"
-import { access, constants, open } from "node:fs/promises"
+import { open } from "node:fs/promises"
 import { join } from "node:path"
 
 /** Where scripts/setup-analytics.sh writes the nightly GoAccess reports. */
@@ -27,6 +27,3 @@ export async function readStatsReport(site: string): Promise<StatsReport> {
     return { ok: false, reason: (e as NodeJS.ErrnoException).code === "ENOENT" ? "missing" : "unreadable" }
   }
 }
-
-export const hasStatsReport = (site: string) =>
-  access(join(/* turbopackIgnore: true */ statsDir(), site, "index.html"), constants.R_OK).then(() => true, () => false)

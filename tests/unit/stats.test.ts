@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
 
+import { parseGoAccess } from "@/lib/admin/goaccess"
 import { isStatsSite } from "@/lib/admin/stats"
 import { locate } from "@/lib/stats/location"
 import { addressBytes } from "@/lib/stats/mmdb"
@@ -101,6 +102,23 @@ describe("summary", () => {
       expect(bars).toHaveLength(range.steps)
       expect(bars.at(-1)!.visitors).toBe(1)
     }
+  })
+})
+
+describe("GoAccess report", () => {
+  it("reads totals, days, bots and places", async () => {
+    const t = parseGoAccess(await readFile(join(__dirname, "../e2e/fixtures/stats/asifkhan.net/index.html"), "utf8"))!
+    expect(t).toMatchObject({ requests: 1234, visitors: 321, notFound: 55, bytes: 1433710264, bots: { visitors: 121, requests: 334 } })
+    expect(t.days.map((d) => [new Date(d.t).toISOString().slice(0, 10), d.visitors])).toEqual([["2026-12-06", 21], ["2026-12-07", 300]])
+    expect(t.botNames.map((b) => b.name)).toEqual(["bingbot/2.0", "Googlebot/2.1"])
+    expect(t.software.map((b) => b.name)).toEqual(["Chrome"])
+    expect(t.countries[0]).toMatchObject({ name: "Bangladesh", visitors: 7 })
+    expect(t.networks[0]!.name).toBe("DigitalOcean, LLC")
+  })
+  it("gives nothing for other files", () => {
+    expect(parseGoAccess("<h1>Hello</h1>")).toBeNull()
+    expect(parseGoAccess("<script>var json_data={broken</script>")).toBeNull()
+    expect(parseGoAccess("<script>var json_data={}</script>")).toMatchObject({ requests: 0, days: [] })
   })
 })
 
