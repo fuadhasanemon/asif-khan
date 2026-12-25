@@ -3,19 +3,21 @@ import { notFound } from "next/navigation"
 
 import { apa } from "@/lib/citations"
 import { absoluteUrl, site, type PublicationView } from "@/lib/content"
+import { isManuscript } from "@/lib/publication"
 import { allSlugs, getPublicationBySlug } from "@/lib/slug"
 import { scholarlyArticleLd } from "@/lib/structured-data"
 import { PublicationBody, Pager } from "@/components/publication/PublicationBody"
 import { PublicationHeader } from "@/components/publication/PublicationHeader"
 import { JsonLd } from "@/components/site/JsonLd"
 
-/** All 18 pages are prerendered. (`dynamicParams` is not available with Cache Components; unknown slugs call notFound().) */
+/** Every publication page is prerendered. (`dynamicParams` is not available with Cache Components; unknown slugs call notFound().) */
 export function generateStaticParams() {
   return allSlugs().map((slug) => ({ slug }))
 }
 
 function description(p: PublicationView): string {
   if (p.abstract) return p.abstract.length > 300 ? `${p.abstract.slice(0, 297).trimEnd()}…` : p.abstract
+  if (isManuscript(p)) return [p.venueLine, p.presentation].filter(Boolean).map((s) => `${s}.`).join(" ")
   return `${p.kindLabel}${p.year ? `, ${p.year}` : ""}. ${p.venueLine}.`
 }
 

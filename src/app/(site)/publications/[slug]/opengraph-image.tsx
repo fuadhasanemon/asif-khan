@@ -1,5 +1,6 @@
 import { site } from "@/lib/content"
 import { OG_SIZE, publicationCard } from "@/lib/og"
+import { isManuscript } from "@/lib/publication"
 import { ME } from "@/lib/schemas"
 import { allSlugs, getPublicationBySlug } from "@/lib/slug"
 
@@ -23,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     authorsPre: p.authorsPre,
     authorsPost: p.authorsPost,
     me: ME,
-    venue: p.type === "prep" ? null : p.venueLine, // "Manuscript in preparation" would repeat the kind
+    venue: isManuscript(p) ? (p.presentation ?? null) : p.venueLine, // a manuscript's status is already in the top line
     domain: new URL(site.domain).host,
   })
 }

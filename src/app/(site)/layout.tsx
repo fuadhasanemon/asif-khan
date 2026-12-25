@@ -11,7 +11,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     title: p.title,
     href: p.href,
     meta: [p.kindLabel, p.year ?? p.status].filter(Boolean).join(", "),
-    keywords: [...p.authors.filter((a) => a !== ME), p.venueLine, p.kindLabel],
+    keywords: [...p.authors.filter((a) => a !== ME), p.venueLine, ...(p.presentation ? [p.presentation] : []), p.kindLabel],
   }))
   return (
     <>

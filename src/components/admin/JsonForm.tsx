@@ -208,7 +208,7 @@ function ArrayField({ name, value, onChange, ctx, depth }: Omit<FieldProps, "par
   const add = () => {
     let item: Json = value.length ? blankFrom(value[0]!) : (EMPTY_ARRAY_ITEMS[name] ?? "")
     if (ctx.file === "publications" && isRoot && item && typeof item === "object" && !Array.isArray(item)) {
-      item = { ...item, id: nextPubId(value), type: "prep", status: "In preparation", authors: ["Khan, M. A."] }
+      item = { ...item, id: nextPubId(value), type: "prep", status: "In preparation", presentation: null, authors: ["Khan, M. A."] }
     }
     onChange([...value, item])
   }

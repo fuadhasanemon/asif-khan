@@ -41,6 +41,10 @@ On the VPS, follow DEPLOY.md (step 7 creates the environment file). On Vercel:
 - **Empty fields** marked “(empty)” are saved as “none” (for example, an empty
   abstract hides the Abstract section).
 - **Publication slug**: *From title* fills it from the title.
+- **Status of a paper**: *Publications* → the paper → *Status*. This is the only
+  place it is stored; the lists, pages, citations, share images and counts all
+  read it from there. *Presentation* is one line for an accepted conference
+  talk. Leave *Venue* and *Publisher* empty for manuscripts.
 - **Section order**: *Sections and order* → *Home order*; the nav follows it.
 - **CV**: on the admin home, upload a PDF (up to 8 MB).
 - Leaving a page with unsaved changes asks for confirmation.

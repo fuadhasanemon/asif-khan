@@ -1,5 +1,6 @@
 import { inlineText } from "@/lib/inline-text"
-import { publicationById, research, sections } from "@/lib/content"
+import { kinds, publicationById, research, sections } from "@/lib/content"
+import { workMeta } from "@/lib/publication"
 import type { ThreadIdT } from "@/lib/schemas"
 
 import type { ResearchStage } from "./ResearchExplorer"
@@ -11,11 +12,10 @@ export function researchStages(): Record<ThreadIdT, ResearchStage> {
   const s = sections.research.stages
   const resolve = (stage: (typeof s)["count"]): ResearchStage => ({
     ...stage,
-    works: stage.works.map((w) => ({
-      title: w.title,
-      meta: w.meta,
-      href: w.publication ? (publicationById.get(w.publication)?.href ?? null) : null,
-    })),
+    works: stage.works.map((w) => {
+      const p = w.publication ? publicationById.get(w.publication) : undefined
+      return { title: w.title, meta: p ? workMeta(p, kinds) : (w.meta ?? ""), href: p?.href ?? null }
+    }),
   })
   return { count: resolve(s.count), mig: resolve(s.mig), ai: resolve(s.ai) }
 }

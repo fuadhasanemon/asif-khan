@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ViewTransition, type Ref } from "react"
 import { m } from "motion/react"
 
+import { isManuscript } from "@/lib/publication"
 import type { PubTypeT } from "@/lib/schemas"
 import { CopyButton } from "@/components/site/CopyButton"
 
@@ -16,6 +17,7 @@ export type PublicationListItem = {
   authorsPre: string
   authorsPost: string
   venueLine: string
+  presentation: string | null
   status: string | null
   statusClass: string
   doi: string | null
@@ -52,9 +54,10 @@ export function PublicationRow({
           {p.authorsPost}
         </p>
         <p className="pub-venue">{p.venueLine}</p>
+        {p.presentation ? <p className="pub-venue">{p.presentation}</p> : null}
         <div className="pub-foot">
-          <span className={`pub-classification kind-${p.type}`}>{p.type === "review" || p.type === "prep" ? p.status : p.kindLabel}</span>
-          {p.status && p.type !== "review" && p.type !== "prep" ? <span className={`status ${p.statusClass}`}>{p.status}</span> : null}
+          <span className={`pub-classification ${isManuscript(p) ? p.statusClass : `kind-${p.type}`}`}>{isManuscript(p) ? p.status : p.kindLabel}</span>
+          {p.status && !isManuscript(p) ? <span className={`status ${p.statusClass}`}>{p.status}</span> : null}
           {p.doi && p.url ? (
             <a className="doi" href={p.url}>
               doi.org/{p.doi}

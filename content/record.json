@@ -5,13 +5,11 @@
     "label": "GPA in the M.A. in Political Science"
   },
   {
-    "value": 3,
-    "decimals": 0,
+    "count": "journalArticles",
     "label": "Peer-reviewed journal articles"
   },
   {
-    "value": 5,
-    "decimals": 0,
+    "count": "underReview",
     "label": "Manuscripts under review"
   },
   {

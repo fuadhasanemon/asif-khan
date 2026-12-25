@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { readRawContent } from "@/lib/content-check"
+import { PUB_STATUSES } from "@/lib/publication-status"
 import { MethodsSchema, PublicationSchema, SectionsSchema, validateContent, type RawContent } from "@/lib/schemas"
 
 const dir = new URL("../../content", import.meta.url)
@@ -53,6 +54,23 @@ describe("publications.json rules", () => {
   it("forbids a year on manuscripts", () => {
     expect(errorsAfter((c) => (c.publications.find((p: any) => p.type === "prep").year = "2026")).join()).toMatch(/no year/)
   })
+  it("accepts only the listed statuses", () => {
+    expect(PUB_STATUSES).toEqual(["Accepted", "Under review", "Being revised", "In preparation"])
+    const setStatus = (status: string) => errorsAfter((c) => (c.publications.find((p: any) => p.type === "review").status = status))
+    expect(setStatus("Under review")).toEqual([])
+    expect(setStatus("Being revised")).toEqual([])
+    for (const bad of ["Rejected", "Submitted", "under review", "Published", ""]) expect(setStatus(bad).length, bad).toBeGreaterThan(0)
+    expect(setStatus("In preparation").join()).toMatch(/does not fit the type/)
+  })
+  it("rejects a venue or publisher on manuscripts", () => {
+    for (const type of ["review", "prep"])
+      for (const key of ["venue", "publisher"])
+        expect(errorsAfter((c) => (c.publications.find((p: any) => p.type === type)[key] = "Example")).join()).toMatch(`manuscripts have no ${key}`)
+  })
+  it("allows a presentation line on manuscripts only", () => {
+    expect(errorsAfter((c) => (c.publications.find((p: any) => p.type === "review").presentation = "Accepted for presentation"))).toEqual([])
+    expect(errorsAfter((c) => (c.publications[0].presentation = "Accepted for presentation")).join()).toMatch(/only manuscripts/)
+  })
   it("rejects unknown related ids, areas, and methods", () => {
     expect(errorsAfter((c) => (c.publications[0].related = ["p99"])).join()).toMatch(/unknown “p99”/)
     expect(errorsAfter((c) => (c.publications[0].area = "nope")).join()).toMatch(/unknown area/)
@@ -82,6 +100,13 @@ describe("cross-file rules", () => {
     expect(errorsAfter((c) => (c.sections.research.stages.count.works[0].publication = "p77")).join()).toMatch(
       /unknown publication “p77”/,
     )
+  })
+  it("sections: a work's line is typed only when it has no publication", () => {
+    expect(errorsAfter((c) => (c.sections.research.stages.count.works[0].meta = "Typed by hand")).join()).toMatch(/built from publications\.json/)
+    expect(errorsAfter((c) => (c.sections.research.stages.mig.works.find((w: any) => !w.publication).meta = null)).length).toBeGreaterThan(0)
+  })
+  it("record: a number is typed or counted, not both", () => {
+    expect(errorsAfter((c) => (c.record.find((r: any) => r.count).value = 9)).length).toBeGreaterThan(0)
   })
   it("sections: each filter type appears once", () => {
     expect(

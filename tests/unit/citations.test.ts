@@ -139,6 +139,21 @@ describe("BibTeX", () => {
   })
 })
 
+describe("a paper being revised is never cited as submitted or under review", () => {
+  const p: Publication = { ...byId("p10"), status: "Being revised" }
+  it("APA, Chicago and BibTeX carry the real status", () => {
+    expect(apa(p)).toMatch(/^Habib, M\. T\., & Khan, M\. A\. \(being revised\)\. .* \[Unpublished manuscript\]\.$/)
+    expect(chicago(p)).toMatch(/^Habib, M\. T\., and M\. A\. Khan\. Being revised\. .* Manuscript being revised\.$/)
+    expect(bibtex(p)).toContain("  note = {Manuscript being revised}")
+    for (const style of ["apa", "chicago", "bibtex"] as const) expect(cite(p, style)).not.toMatch(/submitted|under review/i)
+  })
+  it("an accepted manuscript is cited as accepted", () => {
+    const a: Publication = { ...p, status: "Accepted" }
+    expect(apa(a)).toContain("(accepted).")
+    for (const style of ["apa", "chicago", "bibtex"] as const) expect(cite(a, style)).not.toMatch(/submitted|under review/i)
+  })
+})
+
 describe("BibTeX keys", () => {
   it("base key follows the prototype rule", () => {
     expect(baseBibtexKey(byId("p2"))).toBe("papia2024distilrobilstmfuse")
