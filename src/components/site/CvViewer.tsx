@@ -27,7 +27,7 @@ export function CvViewer({ pages, version }: { pages: number; version: string })
     {Array.from({ length: pages }, (_, i) => <figure className="cv-sheet" key={i}>
       {/* The public reading copy is an image. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/cv/pages/${i + 1}?v=${version}`} alt={`CV page ${i + 1}`} width={1224} height={1584} loading={i ? "lazy" : "eager"} draggable={false} />
+      <img src={`/cv/pages/${i + 1}?v=${version}`} alt={`CV page ${i + 1}`} width={1224} height={1584} loading={i ? "lazy" : "eager"} fetchPriority={i ? "auto" : "high"} draggable={false} />
       <figcaption>Page {i + 1} of {pages}</figcaption>
     </figure>)}
   </div>

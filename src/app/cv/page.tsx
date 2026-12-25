@@ -33,7 +33,7 @@ export default function CvPage() {
         <p>For the current status of each paper, see <Link href="/publications">Publications</Link>.</p>
         <p className="cv-terms">Please do not capture or reproduce this CV without permission.</p>
       </aside>
-      <Suspense fallback={<p>Loading CV…</p>}><CvPages /></Suspense>
+      <Suspense fallback={<div className="cv-pages"><p className="cv-sheet cv-wait">Loading CV…</p></div>}><CvPages /></Suspense>
     </div>
   </article>
 }

@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile, readdir, rename, rm, stat } from "node:fs/p
 import { join, isAbsolute } from "node:path"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
+import sharp from "sharp"
 
 const run = promisify(execFile)
 const lifetime = 7 * 24 * 60 * 60 * 1000
@@ -87,11 +88,21 @@ async function uploadedAt(dir: string, recorded?: string) {
   if (!Number.isNaN(date.getTime())) return date
   try { return (await stat(join(dir, "cv.pdf"))).mtime } catch { return null }
 }
+const pictures = new Map<string, Promise<Buffer | null>>()
+/** One page as a lossless WebP: the same pixels as the stored PNG in about a third of the bytes. */
 export async function readCvPage(page: number) {
   const cv = await currentCv()
   if (!cv || !Number.isSafeInteger(page) || page < 1 || page > cv.pages) return null
-  const name = "page-" + String(page) + ".png"
-  try { return await readFile(join(cv.dir, name)) } catch { return null }
+  for (const path of pictures.keys()) if (!path.startsWith(cv.dir)) pictures.delete(path)
+  const path = join(cv.dir, "page-" + String(page) + ".png")
+  let picture = pictures.get(path)
+  if (!picture) {
+    picture = readFile(path).then(png => sharp(png).webp({ lossless: true }).toBuffer()).catch(() => null)
+    pictures.set(path, picture)
+    // A failed read is tried again next time.
+    void picture.then(bytes => { if (!bytes) pictures.delete(path) })
+  }
+  return picture
 }
 export async function authorizedPdf(token: string) {
   const request = await getRequest(token)

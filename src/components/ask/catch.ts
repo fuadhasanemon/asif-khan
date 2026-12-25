@@ -13,6 +13,8 @@ const CAP_Y = 60
 const EYES_Y = 78
 const FALL = 0.78
 const REST_AFTER = 4_000
+/** Shortest time between two pictures, in ms: phones draw every second one, which leaves the page more time. */
+const pace = () => (matchMedia("(pointer: coarse)").matches ? 25 : 0)
 const LEFT = 31
 const RIGHT = 69
 
@@ -37,6 +39,7 @@ export function startCatch(scene: HTMLElement, still: boolean): Catch {
   let last = 0
   let frame = 0
   let awake = 0
+  const least = pace()
 
   function again(d: Drop) {
     // Never above another one, so there is always time to get under both.
@@ -90,7 +93,11 @@ export function startCatch(scene: HTMLElement, still: boolean): Catch {
   }
 
   function tick(now: number) {
-    const dt = Math.min(2, (now - last) / 16.7)
+    if (now - last < least) {
+      frame = requestAnimationFrame(tick)
+      return
+    }
+    const dt = Math.min(2.5, (now - last) / 16.7)
     last = now
     const done = step(dt, now)
     draw()
