@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { connection } from "next/server"
+import { cacheLife } from "next/cache"
 import { Suspense } from "react"
 
 import { Bars, number, size, Tile } from "@/components/admin/StatsParts"
@@ -15,7 +15,7 @@ export default function TrafficPage() {
     <section id="traffic" className="section first page-top" aria-labelledby="traffic-h">
       <div className="wrap">
         <SectionHead id="traffic" title={TRAFFIC_TITLE} intro={intro} level={1} />
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<p className="traffic-wait">Loading…</p>}>
           <Traffic />
         </Suspense>
       </div>
@@ -26,10 +26,19 @@ export default function TrafficPage() {
 const day = (t: number) => new Date(t).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" })
 const longDay = (t: number) => new Date(t).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 
+/**
+ * Part of the prerendered page, so it opens complete, also when followed as a
+ * link. Checked for a new week every hour. Without figures (a build on another
+ * machine, say) nothing is kept, and each request asks again.
+ */
 async function Traffic() {
-  await connection()
+  "use cache"
   const t = await weeklyTraffic(new Date().getTime())
-  if (!t) return <p>The figures are not available at the moment.</p>
+  if (!t) {
+    cacheLife("seconds")
+    return <p className="traffic-wait">The figures are not available at the moment.</p>
+  }
+  cacheLife({ stale: 300, revalidate: 3600 })
   const first = t.days[0]!
   const last = t.days[t.days.length - 1]!
   const top = Math.max(1, ...t.crawlers.map((c) => c.requests))

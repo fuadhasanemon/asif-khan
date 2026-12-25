@@ -470,6 +470,10 @@
     color: var(--color-paper);
   }
   /* The public page, /traffic. */
+  /* Holds the place of the figures, so what follows does not jump. */
+  .traffic-wait {
+    min-height: 100svh;
+  }
   .traffic-note {
     max-width: 72ch;
     margin: 0 0 20px;

@@ -468,6 +468,7 @@
 .cv-form label[hidden] { display: none; }
 .cv-viewer { user-select: none; -webkit-user-select: none; }
 .cv-sheet { position: relative; margin: 0; }
+.cv-wait { aspect-ratio: 1224 / 1584; }
 @media (max-width: 1000px) {
   .cv-desk { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 32px 64px; }
   .cv-note { position: static; max-width: 60ch; }
