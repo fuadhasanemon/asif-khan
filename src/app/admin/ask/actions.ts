@@ -6,7 +6,7 @@ import { isSignedIn } from "@/lib/admin/session"
 import { deleteChat, deleteRequest, markRequest } from "@/lib/ask/db"
 import { hasApiKey } from "@/lib/ask/engine"
 import { startTests } from "@/lib/ask/launch-run"
-import { greetingText } from "@/lib/ask/model"
+import { greetingText, isAnswerModel } from "@/lib/ask/model"
 import { MAX_GREETING, MAX_NAME, saveSettings, type Visibility } from "@/lib/ask/settings"
 import { askDir } from "@/lib/ask/store"
 
@@ -33,6 +33,14 @@ export async function openTo(visibility: Visibility): Promise<DeskResult> {
     if (visibility === "everyone" && !hasApiKey()) return "The assistant has no API key yet, so it can't open to visitors."
     // Anything unexpected hides the page.
     await saveSettings({ visibility: visibility === "everyone" ? "everyone" : "me" })
+    return null
+  })
+}
+
+export async function chooseModel(model: string): Promise<DeskResult> {
+  return apply(async () => {
+    if (!isAnswerModel(model)) return "Choose one of the models in the list."
+    await saveSettings({ model })
     return null
   })
 }

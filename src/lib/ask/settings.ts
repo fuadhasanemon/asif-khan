@@ -4,11 +4,11 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
 import { hasApiKey } from "./engine"
-import { DEFAULT_GREETING, DEFAULT_NAME } from "./model"
+import { DEFAULT_GREETING, DEFAULT_NAME, isAnswerModel, type AnswerModel } from "./model"
 import { askDir } from "./store"
 
 export type Visibility = "me" | "everyone"
-export type Settings = { visibility: Visibility; name: string; greeting: string }
+export type Settings = { visibility: Visibility; name: string; greeting: string; /** Null: the server's own setting decides. */ model: AnswerModel | null }
 const fileIn = (dir: string, name: string) => join(/* turbopackIgnore: true */ dir, name)
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "")
@@ -26,6 +26,7 @@ export async function readSettings(): Promise<Settings> {
     visibility: saved.visibility === "everyone" ? "everyone" : "me",
     name: text(saved.name, MAX_NAME) || DEFAULT_NAME,
     greeting: text(saved.greeting, MAX_GREETING) || DEFAULT_GREETING,
+    model: isAnswerModel(saved.model) ? saved.model : null,
   }
 }
 export const MAX_NAME = 40

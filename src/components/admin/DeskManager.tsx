@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation"
 import { useEffect, useOptimistic, useState, useTransition } from "react"
 
-import { openTo, removeChat, removeRequest, rename, runTests, setDone, type DeskResult } from "@/app/admin/ask/actions"
+import { chooseModel, openTo, removeChat, removeRequest, rename, runTests, setDone, type DeskResult } from "@/app/admin/ask/actions"
+import { ANSWER_MODELS, type AnswerModel } from "@/lib/ask/model"
 import type { Visibility } from "@/lib/ask/settings"
 
 /** A lost connection, or Nginx refusing the request, rejects the call instead of returning a result. */
@@ -47,6 +48,38 @@ export function DeskVisibility({ visibility: saved, name, hasKey }: { visibility
       </div>
       <p className="admin-muted" role="status">
         {pending ? "Saving…" : status}
+      </p>
+      <Problem text={error} />
+    </fieldset>
+  )
+}
+
+/** `model` can be one the server was set to use and this list does not have. */
+export function ModelChoice({ model: saved }: { model: string }) {
+  const [model, show] = useOptimistic(saved)
+  const [error, setError] = useState<DeskResult>(null)
+  const [pending, start] = useTransition()
+  const choose = (m: AnswerModel) =>
+    start(async () => {
+      show(m)
+      setError(await attempt(chooseModel(m)))
+    })
+  return (
+    <fieldset className="admin-card gal-who" disabled={pending}>
+      <legend className="sr">AI model</legend>
+      <h2 className="admin-h2" aria-hidden="true">
+        AI model
+      </h2>
+      <div className="gal-options">
+        {(Object.keys(ANSWER_MODELS) as AnswerModel[]).map((m) => (
+          <label key={m} className="gal-option">
+            <input type="radio" name="model" checked={model === m} onChange={() => choose(m)} />
+            {ANSWER_MODELS[m]}
+          </label>
+        ))}
+      </div>
+      <p className="admin-muted" role="status">
+        {pending ? "Saving…" : `In use: ${model}.`}
       </p>
       <Problem text={error} />
     </fieldset>

@@ -1,8 +1,12 @@
+import { gzipSync } from "node:zlib"
+
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
 
 const post = (request: APIRequestContext, question: string, ip: string, extra: object = {}) =>
   request.post("/api/ask", { data: { question, ...extra }, headers: { "x-real-ip": ip } })
+
+const QUESTIONS = 40
 
 const meeting = { kind: "meeting", name: "Ana Reader", email: "ana@example.com", subject: "The election dataset", times: "Monday, 10 am, London" }
 
@@ -56,6 +60,22 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([])
   await page.getByRole("button", { name: "Approve chosen (3)" }).click()
   await expect(page.getByRole("heading", { name: "Approved (3)" })).toBeVisible()
+
+  // Full texts arrive in parts from a script with the key on this page.
+  await expect(page.getByText("No full texts are loaded")).toBeVisible()
+  await page.getByText("Key for loading texts").click()
+  const key = (await page.locator("#texts-key").textContent())!.trim()
+  const book = (id: number, authors: string, title: string, year: string) => ({ work: { id, authors, title, year, link: "", publication: null, label: `${authors}, ${title} (${year})`, pages: 9 } })
+  const parts = [
+    [book(1, "Okakura", "The Book of Tea", "1906"), { passage: [1, 2, 2, "The tea ceremony is a way of life."] }],
+    [book(2, "Kurlansky", "Salt", "2002"), { passage: [2, 7, 8, "The trade in tea and salt."] }],
+  ]
+  const load = (part: number, headers: Record<string, string>) =>
+    request.post(`/api/library?batch=e2e&part=${part}&of=2`, { data: gzipSync(parts[part - 1]!.map((l) => JSON.stringify(l)).join("\n")), headers: { "content-type": "application/gzip", ...headers } })
+  expect((await load(1, {})).status()).toBe(404)
+  for (const part of [1, 2]) expect((await load(part, { "x-library-key": key })).status()).toBe(200)
+  await page.reload()
+  await expect(page.getByText("2 books, articles and reports, 18 pages, in 2 passages.")).toBeVisible()
 
   // Preview: works for the owner while hidden.
   await page.goto("/admin/ask")
@@ -121,6 +141,17 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   expect(copied).toContain("https://asifkhan.net/publications/an-appraisal")
   expect((await new AxeBuilder({ page: visitor }).include("main").analyze()).violations).toEqual([])
 
+  // An answer from the full texts numbers its sources and names the pages.
+  await ask(visitor, "What do the books say about tea?")
+  await expect(last(visitor).locator(".chat-sources li")).toHaveText(["Okakura, The Book of Tea (1906), PDF page 2", "Kurlansky, Salt (2002), PDF pages 7–8"])
+  await last(visitor).getByRole("link", { name: "Source 2" }).click()
+  await expect(last(visitor).locator(".chat-sources li").nth(1)).toBeInViewport()
+  await last(visitor).getByRole("button", { name: "Copy with source" }).click()
+  expect(await visitor.evaluate(() => navigator.clipboard.readText())).toContain("way of life. [1]")
+  expect((await new AxeBuilder({ page: visitor }).include("main").analyze()).violations).toEqual([])
+  await ask(visitor, "What is the capital of France?")
+  await expect(last(visitor)).toContainText("General knowledge from Claude, not from Asif’s library.")
+
   // Nothing in a reply can become markup or an unknown link.
   await ask(visitor, "Show some markup")
   await expect(last(visitor)).toContainText("<img src=x")
@@ -129,7 +160,7 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
 
   // Details are gone before the question leaves the server; earlier turns go along.
   await ask(visitor, "Now repeat me@example.com")
-  await expect(last(visitor)).toContainText("Turn 4: Now repeat [email removed]")
+  await expect(last(visitor)).toContainText("Turn 6: Now repeat [email removed]")
 
   await ask(visitor, "Any view on tea?")
   // What the assistant can't answer goes to Asif himself, with the question already filled in.
@@ -161,7 +192,7 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   // The chat is still there after following a link and coming back.
   await visitor.goto("/publications")
   await visitor.goto("/ask")
-  await expect(replies(visitor)).toHaveCount(7)
+  await expect(replies(visitor)).toHaveCount(9)
 
   await page.goto("/admin")
   await page.getByRole("link", { name: "AI assistant (2 new requests)" }).click()
@@ -237,10 +268,10 @@ test("the launch questions run in the background, and hiding works at once", asy
   await page.goto("/admin/ask")
   await page.getByLabel("Password").fill("e2e-admin-password")
   await page.getByRole("button", { name: "Sign in" }).click()
-  await page.getByRole("button", { name: "Run the 32 questions" }).click()
-  await expect(page.getByText(/96 answers, \d+ with nothing that looked wrong/)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole("button", { name: `Run the ${QUESTIONS} questions` }).click()
+  await expect(page.getByText(new RegExp(`${QUESTIONS * 3} answers, \\d+ with nothing that looked wrong`))).toBeVisible({ timeout: 30_000 })
   const report = await (await page.request.get("/admin/ask/results")).json()
-  expect(report.results).toHaveLength(96)
+  expect(report.results).toHaveLength(QUESTIONS * 3)
   expect(report.results.every((r: { verdict: string }) => r.verdict !== "none")).toBe(true)
 
   await page.getByLabel("Only me").check()

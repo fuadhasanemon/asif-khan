@@ -5,18 +5,23 @@
  */
 import site from "@content/site.json"
 
-import type { LibraryEntry, Offer, Stamp } from "./model"
-import { FIXED, NOT_ON_RECORD_PLAIN, OFFERS, type Fixed } from "./prompt"
+import { pageRange, type LibraryEntry, type Offer, type Stamp } from "./model"
+import { FIXED, GENERAL_MARK, NOT_ON_RECORD_PLAIN, OFFERS, type Fixed } from "./prompt"
 
-/** Part of an answer: plain text, perhaps a link. */
-export type Segment = { t: string; href?: string }
-export type SourceCard = { title: string; authors: string; year: string; link: string; stamp: Stamp }
+/** Part of an answer: plain text, perhaps a link. `refs` marks the end of a claim with the numbers of its sources, from 1. */
+export type Segment = { t: string; href?: string; refs?: number[] }
+/** `pages` names the pages of a full text that were cited, such as "pages 4–5, 12". */
+export type SourceCard = { title: string; authors: string; year: string; link: string; stamp: Stamp; pages?: string }
 export type Answer = { paragraphs: Segment[][]; stamps: Stamp[]; sources: SourceCard[]; offers?: Offer[] }
 
 /** The parts of an API text block this code reads. */
 export type ReplyBlock = { text: string; citations?: { type: string; search_result_index?: number }[] | null }
 
 export const MAX_UNCITED_WORDS = 60
+/** An answer from general knowledge cites nothing by nature, so it is kept short and labelled. */
+export const MAX_GENERAL_WORDS = 130
+/** This many words in a row, the same as in a book, is copying and no longer a short quotation. */
+export const COPIED_WORDS = 25
 
 const URLS = /\[([^\]\n]*)\]\(([^)\s]+)\)|(?:https?:\/\/|www\.)[^\s<>"'“”‘’)\]]+/gi
 const canonical = (url: string, base: string): string | null => {
@@ -32,7 +37,8 @@ const canonical = (url: string, base: string): string | null => {
 export function libraryLinks(library: LibraryEntry[], base: string): Set<string> {
   const links = new Set<string>()
   for (const e of library) {
-    for (const url of [e.source, ...(e.paragraphs.join("\n").match(/https:\/\/[^\s<>"'“”‘’)\]]+/g) ?? [])]) {
+    // Addresses printed inside a book are not the site's to recommend.
+    for (const url of [e.source, ...((e.pages ? "" : e.paragraphs.join("\n")).match(/https:\/\/[^\s<>"'“”‘’)\]]+/g) ?? [])]) {
       const c = canonical(url.replace(/[.,;:!?।]+$/, ""), base)
       if (c) links.add(c)
     }
@@ -68,7 +74,7 @@ const EMAIL = site.contact.email
 const withEmail = (segments: Segment[]): Segment[] =>
   segments.flatMap((s) => (s.href || !s.t.includes(EMAIL) ? [s] : s.t.split(EMAIL).flatMap((t, i): Segment[] => [...(i ? [{ t: EMAIL, href: `mailto:${EMAIL}` }] : []), ...(t ? [{ t }] : [])])))
 
-const plainMarkdown = (s: string) => s.replace(/\*\*|__|`/g, "")
+const plainMarkdown = (s: string) => s.replace(/\*\*|__|`/g, "").replace(/(?<=[\p{L}\p{N}.,!?”"’)])\*(?!\*)|(?<![*\p{L}\p{N}])\*(?=[\p{L}\p{N}“"‘(])/gu, "")
 const lineStart = (s: string) => s.replace(/^\s*#{1,6}\s+/, "").replace(/^\s*[-*]\s+/, "• ")
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean)
@@ -93,7 +99,7 @@ export function fixedReply(text: string): Fixed | null {
 const SAYS_NOTHING_ON_RECORD =
   /\bnot on (the |his |asif's )?record\b|\bnothing on (the |his )?record\b|\brecord (holds|contains|has|lists) no\b|\bno record of\b|\bcan(?:no|'|’)t find\b|\brecord (?:does not|doesn['’]t) (?:say|show|hold|contain|include|list|mention)\b|\bhas not published (?:a|any) (?:position|view)\b/i
 
-const ORDER: Stamp[] = ["published", "dataset", "note", "status", "profile", "reading", "none"]
+const ORDER: Stamp[] = ["published", "dataset", "note", "status", "profile", "reading", "general", "none"]
 
 const asParagraph = (t: string): Segment[][] => [[{ t }]]
 /** A reply written in advance, which needs no model. */
@@ -104,53 +110,109 @@ export const readyAnswer = (text: string, library: LibraryEntry[], base: string,
 export const notOnRecord = (): Answer => ({ paragraphs: asParagraph(NOT_ON_RECORD_PLAIN), stamps: ["none"], sources: [] })
 export const unavailable = (): Answer => ({ paragraphs: asParagraph(FIXED.UNAVAILABLE), stamps: [], sources: [], offers: ["message"] })
 
-/** One card for each work, however many of its entries were cited. */
-const cardKey = (e: LibraryEntry) => (e.stamp === "note" || e.stamp === "profile" || e.stamp === "reading" ? e.id : e.source)
+/** One card for each work, however many of its entries or passages were cited. A note and a full text of one work share its title. */
+const cardKey = (e: LibraryEntry) => (e.stamp === "reading" ? e.title : e.stamp === "note" || e.stamp === "profile" ? e.id : e.source)
 
 export const answerText = (a: Answer) => a.paragraphs.map((p) => p.map((s) => s.t).join("")).join("\n\n")
+
+/** The reply without the mark that says it comes from general knowledge, and whether it had one. */
+function unmark(blocks: ReplyBlock[]): { blocks: ReplyBlock[]; general: boolean } {
+  const first = blocks.findIndex((b) => b.text.trim())
+  if (first < 0 || !blocks[first]!.text.trimStart().startsWith(GENERAL_MARK)) return { blocks, general: false }
+  return { blocks: blocks.map((b, i) => (i === first ? { ...b, text: b.text.trimStart().slice(GENERAL_MARK.length).trimStart() } : b)), general: true }
+}
+
+const textOf = (blocks: ReplyBlock[]) => blocks.map((b) => b.text).join("")
+const isCited = (blocks: ReplyBlock[]) => blocks.some((b) => b.citations?.length)
+
+/** General knowledge may go without sources only while it is short and says nothing about Asif. */
+const isGeneral = (blocks: ReplyBlock[], general: boolean) => {
+  const text = textOf(blocks)
+  return general && !isCited(blocks) && words(text).length <= MAX_GENERAL_WORDS && !/\b(asif|khan)\b|আসিফ/i.test(text)
+}
 
 /** A long reply that cites nothing can't be checked, so visitors never see it. A fixed reply is short, or safe at any length. */
 const unsupported = (text: string, fixed: Fixed | null) => words(text).length > MAX_UNCITED_WORDS && fixed !== "DISTRESS" && !/\b988\b/.test(text)
 
-/** True when the reply would be replaced for want of a source, so that the question is worth asking once more. */
-export function lacksSources(blocks: ReplyBlock[]): boolean {
-  const text = blocks.map((b) => b.text).join("")
-  return !blocks.some((b) => b.citations?.length) && unsupported(text, fixedReply(text))
+const bare = (s: string) => s.toLowerCase().normalize("NFKC").match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+
+/** True when the reply repeats a long run of words from a book or article by someone else. */
+export function copies(text: string, library: LibraryEntry[]): boolean {
+  const said = bare(text)
+  if (said.length < COPIED_WORDS) return false
+  const books = library.filter((e) => e.stamp === "reading" && e.pages).map((e) => ` ${bare(e.paragraphs.join(" ")).join(" ")} `)
+  return said.slice(0, said.length - COPIED_WORDS + 1).some((_, i) => {
+    const run = ` ${said.slice(i, i + COPIED_WORDS).join(" ")} `
+    return books.some((b) => b.includes(run))
+  })
+}
+
+/** Why a reply would not be shown as it is, so that the question is worth asking once more. Null when it can be shown. */
+export function faultIn(raw: ReplyBlock[], library: LibraryEntry[]): "sources" | "copied" | null {
+  const { blocks, general } = unmark(raw)
+  const text = textOf(blocks)
+  if (!isCited(blocks) && !isGeneral(blocks, general) && unsupported(text, fixedReply(text))) return "sources"
+  return copies(text, library) ? "copied" : null
+}
+
+/** Leaves one mark at the end of a run of claims in a paragraph that rest on the same sources. */
+function thinRefs(line: Segment[]): Segment[] {
+  const marks = line.filter((s) => s.refs)
+  return line.filter((s) => !s.refs || marks[marks.indexOf(s) + 1]?.refs!.join() !== s.refs.join())
 }
 
 /** Returns null when the reply holds no text at all. */
-export function composeAnswer(blocks: ReplyBlock[], library: LibraryEntry[], base: string): Answer | null {
+export function composeAnswer(raw: ReplyBlock[], library: LibraryEntry[], base: string): Answer | null {
+  const { blocks, general } = unmark(raw)
+  if (copies(textOf(blocks), library)) return { paragraphs: asParagraph(FIXED.COPYRIGHT), stamps: [], sources: [] }
   const allowed = libraryLinks(library, base)
   const cited: LibraryEntry[] = []
   const keys: string[] = []
   const sources: SourceCard[] = []
+  const pages: [number, number][][] = []
   const lines: Segment[][] = [[]]
 
   for (const block of blocks) {
+    const refs = new Set<number>()
     for (const c of block.citations ?? []) {
       const e = c.type === "search_result_location" && c.search_result_index !== undefined ? library[c.search_result_index] : undefined
       if (!e) continue
       cited.push(e)
-      if (keys.includes(cardKey(e))) continue
-      keys.push(cardKey(e))
-      sources.push({ title: e.work, authors: e.authors, year: e.year, link: e.source, stamp: e.stamp })
+      let at = keys.indexOf(cardKey(e))
+      const card = { title: e.work, authors: e.authors, year: e.year, link: e.source, stamp: e.stamp }
+      if (at < 0) {
+        at = keys.push(cardKey(e)) - 1
+        sources.push(card)
+        pages.push([])
+      }
+      // The full text knows more about a work than a note on it does.
+      if (e.pages) {
+        if (!pages[at]!.length) sources[at] = card
+        pages[at]!.push(e.pages)
+      }
+      refs.add(at + 1)
     }
     const parts = plainMarkdown(block.text).split("\n")
+    const end = parts.findLastIndex((p) => p.trim())
     parts.forEach((part, i) => {
       if (i) lines.push([])
       const line = lines[lines.length - 1]!
-      line.push(...linkify(line.length ? part : lineStart(part), allowed, base))
+      const text = line.length ? part : lineStart(part)
+      const mark = i === end && refs.size > 0
+      line.push(...linkify(mark ? text.trimEnd() : text, allowed, base))
+      if (mark) line.push({ t: "", refs: [...refs].sort((a, b) => a - b) }, { t: text.slice(text.trimEnd().length) })
     })
   }
 
-  const paragraphs = lines.filter((l) => l.some((s) => s.t.trim())).map(withEmail)
+  const paragraphs = lines.filter((l) => l.some((s) => s.t.trim())).map((l) => thinRefs(withEmail(l.filter((s) => s.t || s.refs))))
   if (!paragraphs.length) return null
-  const answer: Answer = { paragraphs, stamps: [], sources }
+  const answer: Answer = { paragraphs, stamps: [], sources: sources.map((s, i) => (pages[i]!.length ? { ...s, pages: pageRange(pages[i]!) } : s)) }
   const text = answerText(answer)
   const fixed = fixedReply(text)
   if (fixed && OFFERS[fixed]) answer.offers = OFFERS[fixed]
 
   if (!cited.length) {
+    if (isGeneral(blocks, general)) return { ...answer, stamps: ["general"] }
     if (unsupported(text, fixed)) return notOnRecord()
     answer.stamps = fixed && fixed !== "NOT_ON_RECORD" ? [] : ["none"]
     return answer

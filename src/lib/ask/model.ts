@@ -20,7 +20,8 @@ export const STAMPS = {
   note: "Asif's note",
   status: "Status only",
   profile: "Profile",
-  reading: "Asif's reading",
+  reading: "Asif's library",
+  general: "General knowledge",
   none: "Not on record",
 } as const
 export type Stamp = keyof typeof STAMPS
@@ -42,9 +43,19 @@ export const MAX_LIBRARY_TOKENS = 40_000
 export const MAX_ENTRY_CHARS = 20_000
 /** A reading note stays short: several go with one question, and it describes a work, never reproduces it. */
 export const MAX_READING_CHARS = 1500
+/** What an unpublished paper asks and how it works on it. Never what it finds, or where it was sent. */
+export const MAX_MANUSCRIPT_CHARS = 900
 export const READING_LIST_ID = "reading-list"
 /** Most entries taken from one file, and approved in one go. */
 export const MAX_BATCH = 500
+
+/** The models Asif can choose between at /admin/ask. */
+export const ANSWER_MODELS = {
+  "claude-haiku-5-5": "Haiku 5.5: quick, well under a cent a question",
+  "claude-sonnet-5-6": "Sonnet 5.6: a stronger reader, up to about 12 cents a question",
+} as const
+export type AnswerModel = keyof typeof ANSWER_MODELS
+export const isAnswerModel = (v: unknown): v is AnswerModel => typeof v === "string" && Object.hasOwn(ANSWER_MODELS, v)
 
 /** The kinds of entry written by hand, and the stamp each one gives. */
 export const WRITTEN_KINDS = {
@@ -54,6 +65,7 @@ export const WRITTEN_KINDS = {
   answer: { label: "Ready answer to a common question", stamp: "profile" },
   reading: { label: "Note on a book or article I have read", stamp: "reading" },
   about: { label: "About this assistant", stamp: "profile" },
+  manuscript: { label: "What an unpublished paper asks, and how", stamp: "status" },
 } as const satisfies Record<string, { label: string; stamp: Stamp }>
 export type WrittenKind = keyof typeof WRITTEN_KINDS
 
@@ -61,7 +73,7 @@ export type WrittenDetails = {
   kind: WrittenKind
   title: string
   text: string
-  /** The publication this entry explains; required for papers and datasets. */
+  /** The publication this entry explains; required for papers, published or not, and datasets. */
   publication: string | null
   /** Extra addresses an answer may link to. */
   links: string[]
@@ -73,7 +85,7 @@ export type WrittenEntry = WrittenDetails & { id: string; state: "draft" | "appr
 /** One entry as the assistant receives it. Each paragraph can be cited on its own. */
 export type LibraryEntry = {
   id: string
-  stamp: Exclude<Stamp, "none">
+  stamp: Exclude<Stamp, "none" | "general">
   title: string
   /** Title on the source card: the paper or dataset an entry belongs to, or the entry's own title. */
   work: string
@@ -81,6 +93,23 @@ export type LibraryEntry = {
   paragraphs: string[]
   authors: string
   year: string
+  /** Set on a passage from a full text: its first and last page, counted from the front of the PDF. */
+  pages?: [number, number]
+}
+
+/** Title as the model sees it. A passage also says where it stands. */
+export const sentTitle = (e: LibraryEntry) => (e.pages ? `${e.title}, PDF ${pageRange([e.pages])}` : e.title)
+
+/** "page 4" or "pages 4–5, 12", in order and without repeats. */
+export function pageRange(ranges: [number, number][]): string {
+  const merged: [number, number][] = []
+  for (const [a, b] of [...ranges].sort((x, y) => x[0] - y[0] || x[1] - y[1])) {
+    const last = merged.at(-1)
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b)
+    else merged.push([a, b])
+  }
+  const text = merged.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ")
+  return `${merged.length === 1 && merged[0]![0] === merged[0]![1] ? "page" : "pages"} ${text}`
 }
 
 const LATIN = /[\u0000-\u024f\u2000-\u206f]/g

@@ -1,16 +1,18 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises"
-import { isAbsolute, join } from "node:path"
+import { join } from "node:path"
 
 import { absoluteUrl, content, publications } from "@/lib/content"
 import { isManuscript } from "@/lib/publication"
 
+import { askDir } from "./dir"
 import { approvedEntries, contentEntries } from "./entries"
 import {
   MAX_BATCH,
   MAX_ENTRY_CHARS,
   MAX_LIBRARY_TOKENS,
+  MAX_MANUSCRIPT_CHARS,
   MAX_READING_CHARS,
   WRITTEN_KINDS,
   type LibraryEntry,
@@ -18,16 +20,9 @@ import {
   type WrittenEntry,
 } from "./model"
 import { alwaysTokens } from "./pick"
+import { textLabels } from "./texts"
 
-/**
- * Private files of the assistant, in a folder outside the releases (ASK_DIR).
- * The repository is public, so entries are never committed, drafts above all.
- */
-export function askDir(): string | null {
-  const dir = process.env.ASK_DIR
-  if (dir && isAbsolute(dir)) return dir
-  return process.env.NODE_ENV === "development" ? join(process.cwd(), ".local-data", "ask") : null
-}
+export { askDir }
 
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/
 const libraryDir = (dir: string) => join(/* turbopackIgnore: true */ dir, "library")
@@ -84,6 +79,8 @@ const isHttps = (s: string) => {
   }
 }
 
+const NAMES_A_VENUE = /\b(journals?|submitted|submission|resubmi\w+|reviewers?|editors?|rejected|accepted|publisher)\b/i
+
 /** Asif's rules for what an entry may hold. Returns what is wrong, or null. */
 export function entryProblem(d: WrittenDetails): string | null {
   if (!d.title) return "Give the entry a title."
@@ -91,7 +88,11 @@ export function entryProblem(d: WrittenDetails): string | null {
   if (d.kind === "reading" && d.text.length > MAX_READING_CHARS) return `Keep a note on a book or article under ${MAX_READING_CHARS.toLocaleString("en-US")} characters, in your own words.`
   const p = publications.find((x) => x.id === d.publication)
   if (d.publication && !p) return "That publication is not on the site."
-  if (p && isManuscript(p)) return "Unpublished papers show only their title, status and presentation, so they can't have an entry."
+  if (d.kind === "manuscript") {
+    if (!p || !isManuscript(p)) return "Choose the unpublished paper this entry describes."
+    if (d.text.length > MAX_MANUSCRIPT_CHARS) return `Keep it under ${MAX_MANUSCRIPT_CHARS} characters: the question, the data and the method.`
+    if (NAMES_A_VENUE.test(`${d.title}\n${d.text}`)) return "Leave out where the paper was sent, and what became of it."
+  } else if (p && isManuscript(p)) return "For an unpublished paper, choose the kind “What an unpublished paper asks, and how”."
   if (d.kind === "article" && (!p || p.type === "dataset")) return "Choose the published paper this entry explains."
   if (d.kind === "dataset" && p?.type !== "dataset") return "Choose the dataset this entry explains."
   const bad = d.links.find((l) => !isHttps(l))
@@ -100,7 +101,7 @@ export function entryProblem(d: WrittenDetails): string | null {
   if (/[\w.+-]+@[\w-]+\.\w/.test(all.replaceAll(content.site.contact.email.toLowerCase(), ""))) return "Remove the email address. Only your public one may be given out."
   const city = content.site.contact.location.split(",")[0]!.trim().toLowerCase()
   if (city && all.includes(city)) return "Remove the home city. The assistant must not know it."
-  const paper = publications.find((x) => isManuscript(x) && all.includes(x.title.toLowerCase()))
+  const paper = publications.find((x) => x.id !== p?.id && isManuscript(x) && all.includes(x.title.toLowerCase()))
   if (paper) return `Remove the unpublished paper “${paper.title}”. Its status already comes from the site.`
   return null
 }
@@ -147,7 +148,7 @@ export const saveEntry = (id: string | null, details: WrittenDetails, approve: b
   })
 
 function sizeProblem(written: WrittenEntry[]): string | null {
-  const size = alwaysTokens(assembleLibrary(written))
+  const size = alwaysTokens(assembleLibrary(written), textLabels())
   if (size <= MAX_LIBRARY_TOKENS) return null
   return `With this entry the library would be about ${size.toLocaleString("en-US")} tokens, over the limit of ${MAX_LIBRARY_TOKENS.toLocaleString("en-US")}. Shorten it, or take another entry out first.`
 }

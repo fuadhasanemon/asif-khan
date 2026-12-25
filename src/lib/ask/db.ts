@@ -145,7 +145,7 @@ export function findChats(f: ChatFilter, limit: number): SavedChat[] {
       question: String(t.question),
       answer: String(t.answer),
       stamps: JSON.parse(String(t.stamps)) as Stamp[],
-      sources: (JSON.parse(String(t.sources)) as { title: string }[]).map((s) => s.title),
+      sources: (JSON.parse(String(t.sources)) as { title: string; pages?: string }[]).map((s) => (s.pages ? `${s.title}, PDF ${s.pages}` : s.title)),
       answered: t.answered === 1,
     })),
   }))

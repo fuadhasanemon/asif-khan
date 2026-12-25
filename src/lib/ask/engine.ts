@@ -1,42 +1,54 @@
 import "server-only"
 import Anthropic from "@anthropic-ai/sdk"
 
-import { site } from "@/lib/content"
+import { absoluteUrl, site } from "@/lib/content"
 
-import { composeAnswer, lacksSources, type Answer } from "./answer"
+import { composeAnswer, faultIn, type Answer } from "./answer"
 import type { PastTurn } from "./db"
 import { costOf, reserveSpend } from "./limits"
-import { libraryTokens, type LibraryEntry } from "./model"
+import { libraryTokens, sentTitle, type LibraryEntry } from "./model"
 import { alwaysSent, matchingNotes } from "./pick"
 import { systemPrompt } from "./prompt"
+import { readSearches, SEARCH_MAX_TOKENS, SEARCH_MODEL, searchRequest } from "./searches"
+import { findPassages, hasTexts, MAX_PASSAGES, textLabels } from "./texts"
 
 /** This question and the five before it. */
 export const MAX_TURNS = 6
 /** Thinking counts toward this, so it is well above the length of an answer. */
 const MAX_TOKENS = 3000
-/** For both tries together: Nginx gives up after 60 seconds. */
+/** For the search and both tries together: Nginx gives up after 60 seconds. */
 const TIMEOUT_MS = 50_000
-const CITE_AGAIN = "Cite the entry behind each factual claim. If no entry supports an answer, say so in one or two sentences."
+const SEARCH_TIMEOUT_MS = 8_000
+/** Tokens the passages of one question can take, on the high side. */
+const PASSAGE_ROOM = MAX_PASSAGES * 650
+/** Said when a reply can't be shown as it is and the question is asked once more. */
+const REMINDERS = {
+  sources: "Cite the entry behind each factual claim. If no entry supports an answer, say so in one or two sentences.",
+  copied: "Say this in your own words. Do not repeat a source's sentences. Quote ten words at most, and cite as before.",
+}
 
-export const askModel = () => process.env.ASK_MODEL?.trim() || "claude-haiku-5-5"
+/** The model chosen at /admin/ask comes first, then the server's setting. */
+export const askModel = (chosen?: string | null) => chosen || process.env.ASK_MODEL?.trim() || "claude-haiku-5-5"
 export const hasApiKey = () => !!process.env.ANTHROPIC_API_KEY?.trim()
 
-export type Question = { question: string; past: PastTurn[]; page: string | null; library: LibraryEntry[]; name: string; now?: Date }
+export type Question = { question: string; past: PastTurn[]; page: string | null; library: LibraryEntry[]; name: string; model?: string | null; now?: Date }
+/** What the full texts add: the searches made for this question, the passages they found, and the names of all works. */
+export type Texts = { searches: string[]; passages: LibraryEntry[]; labels: string[] }
 
 /**
  * What is sent with every question comes first and never varies, so it is read
- * from the prompt cache. The matching reading notes, the date, the page and the
- * question follow it. A citation gives a position in `sent`.
+ * from the prompt cache. The matching notes and passages, the date, the page and
+ * the question follow it. A citation gives a position in `sent`.
  */
-export function buildRequest({ question, past, page, library, name, now = new Date() }: Question): { request: Anthropic.MessageCreateParamsNonStreaming; sent: LibraryEntry[] } {
-  const always = alwaysSent(library)
+export function buildRequest({ question, past, page, library, name, model, now = new Date() }: Question, texts: Texts = { searches: [], passages: [], labels: [] }): { request: Anthropic.MessageCreateParamsNonStreaming; sent: LibraryEntry[] } {
+  const always = alwaysSent(library, texts.labels)
   const turns = past.slice(-(MAX_TURNS - 1))
-  const sent = [...always, ...matchingNotes(library, question, turns.map((t) => t.question))]
+  const sent = [...always, ...matchingNotes(library, [question, ...texts.searches].join(" "), turns.map((t) => t.question)), ...texts.passages]
   const entries = sent.map(
     (e, i): Anthropic.SearchResultBlockParam => ({
       type: "search_result",
       source: e.source,
-      title: e.title,
+      title: sentTitle(e),
       content: e.paragraphs.map((text) => ({ type: "text", text })),
       citations: { enabled: true },
       ...(i === always.length - 1 ? { cache_control: { type: "ephemeral" } } : {}),
@@ -54,7 +66,7 @@ export function buildRequest({ question, past, page, library, name, now = new Da
   return {
     sent,
     request: {
-      model: askModel(),
+      model: askModel(model),
       max_tokens: MAX_TOKENS,
       system: systemPrompt(name),
       output_config: { effort: "medium" },
@@ -64,36 +76,59 @@ export function buildRequest({ question, past, page, library, name, now = new Da
 }
 
 /** The same question with a reminder after it. Everything before the question stays the same, so the cache still holds. */
-function withReminder(request: Anthropic.MessageCreateParamsNonStreaming): Anthropic.MessageCreateParamsNonStreaming {
+function withReminder(request: Anthropic.MessageCreateParamsNonStreaming, reminder: string): Anthropic.MessageCreateParamsNonStreaming {
   const content = request.messages.at(-1)!.content as Anthropic.ContentBlockParam[]
-  return { ...request, messages: [...request.messages.slice(0, -1), { role: "user", content: [...content, { type: "text", text: CITE_AGAIN }] }] }
+  return { ...request, messages: [...request.messages.slice(0, -1), { role: "user", content: [...content, { type: "text", text: reminder }] }] }
 }
 
 export type Outcome = { ok: true; answer: Answer; usd: number } | { ok: false; reason: string; usd: number }
 
-/** Asks Claude, once more if a reply comes without sources, and checks what comes back. Never throws: any failure comes back as a reason for the log. */
+/** Finds passages, asks Claude, once more if the reply can't be shown, and checks what comes back. Never throws: any failure comes back as a reason for the log. */
 export async function askClaude(q: Question): Promise<Outcome> {
   if (!hasApiKey()) return { ok: false, reason: "no API key", usd: 0 }
-  const { request, sent } = buildRequest(q)
-  const oneTry = costOf(request.model, {
-    input_tokens: 4000,
-    cache_creation_input_tokens: libraryTokens(sent),
+  // The passages are not known yet, so room is set aside for the most there can be.
+  const texts: Texts = { searches: [], passages: [], labels: hasTexts() ? textLabels() : [] }
+  const first = buildRequest(q, texts)
+  const oneTry = costOf(first.request.model, {
+    input_tokens: 4000 + (texts.labels.length ? PASSAGE_ROOM : 0),
+    cache_creation_input_tokens: libraryTokens(first.sent),
     output_tokens: MAX_TOKENS,
   })
-  const settle = reserveSpend(oneTry * 2)
+  const oneSearch = texts.labels.length ? costOf(SEARCH_MODEL, { input_tokens: 3000, output_tokens: SEARCH_MAX_TOKENS }) : 0
+  const settle = reserveSpend(oneTry * 2 + oneSearch)
   if (!settle) return { ok: false, reason: "monthly spending cap reached", usd: 0 }
   let usd = 0
   try {
     const client = new Anthropic({ maxRetries: 1, timeout: TIMEOUT_MS })
     const signal = AbortSignal.timeout(TIMEOUT_MS)
+
+    /** Without searches from the model, the visitor's own words do. */
+    const searches = async (): Promise<string[]> => {
+      try {
+        const reply = await client.messages.create(searchRequest(q.question, q.past), { signal: AbortSignal.any([signal, AbortSignal.timeout(SEARCH_TIMEOUT_MS)]) })
+        usd += costOf(SEARCH_MODEL, reply.usage)
+        return readSearches(reply.content.map((b) => (b.type === "text" ? b.text : "")).join("")) ?? [q.question]
+      } catch (e) {
+        usd += oneSearch
+        console.error("Search words not written, so the question itself is searched:", (e as Error).message)
+        return [q.question]
+      }
+    }
+    if (texts.labels.length) {
+      texts.searches = await searches()
+      texts.passages = findPassages(texts.searches, absoluteUrl)
+    }
+    const { request, sent } = texts.searches.length ? buildRequest(q, texts) : first
+
     const ask = async (r: typeof request) => {
       const reply = await client.messages.create(r, { signal })
       usd += costOf(r.model, reply.usage)
       return { stop: reply.stop_reason, blocks: reply.content.filter((b) => b.type === "text") }
     }
     let reply = await ask(request)
-    // Now and then a sound reply comes back without its citations. One more try usually brings them.
-    if (reply.stop === "end_turn" && lacksSources(reply.blocks)) reply = await ask(withReminder(request))
+    // Now and then a sound reply comes back without its citations, or too close to a source. One more try usually mends it.
+    const fault = reply.stop === "end_turn" ? faultIn(reply.blocks, sent) : null
+    if (fault) reply = await ask(withReminder(request, REMINDERS[fault]))
     if (reply.stop !== "end_turn") return { ok: false, reason: `stopped early: ${reply.stop}`, usd }
     const answer = composeAnswer(reply.blocks, sent, site.domain)
     return answer ? { ok: true, answer, usd } : { ok: false, reason: "empty reply", usd }

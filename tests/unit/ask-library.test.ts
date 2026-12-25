@@ -57,7 +57,7 @@ describe("entry rules", () => {
     [{ text: `See ${publications.find(isManuscript)!.title}` }, /unpublished/],
     [{ kind: "article" as const }, /Choose the published paper/],
     [{ kind: "dataset" as const, publication: "p0" }, /Choose the dataset/],
-    [{ kind: "article" as const, publication: publications.find(isManuscript)!.id }, /Unpublished papers/],
+    [{ kind: "article" as const, publication: publications.find(isManuscript)!.id }, /unpublished paper/],
     [{ links: ["javascript:alert(1)"] }, /https/],
     [{ kind: "reading" as const, text: "a".repeat(MAX_READING_CHARS + 1) }, /own words/],
   ])("refuses %o", (change, message) => expect(entryProblem({ ...note, ...change })).toMatch(message))

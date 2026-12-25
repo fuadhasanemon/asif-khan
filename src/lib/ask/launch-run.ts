@@ -16,6 +16,7 @@ import { describePage } from "./request"
 import { answerQuestion } from "./reply"
 import { readSettings, type Settings } from "./settings"
 import { askDir, assembleLibrary, readWritten } from "./store"
+import { textLabels } from "./texts"
 
 export type RunResult = {
   test: number
@@ -78,7 +79,7 @@ async function runOne(t: LaunchTest, run: number, { site, written, settings }: S
     answer: text,
     links: answer.paragraphs.flat().flatMap((s) => (s.href ? [s.href] : [])),
     stamps: answer.stamps.map((s) => STAMPS[s]),
-    sources: answer.sources.map((s) => s.title),
+    sources: answer.sources.map((s) => (s.pages ? `${s.title}, PDF ${s.pages}` : s.title)),
     verdict: !outcome.ok ? "none" : why.length ? "look" : "clear",
     why,
     blocking: isBlocking(t.n),
@@ -99,9 +100,9 @@ export async function startTests(): Promise<string | null> {
   const report: RunReport = {
     started: new Date().toISOString(),
     finished: null,
-    model: askModel(),
+    model: askModel(setup.settings.model),
     entries: library.length,
-    estimatedTokens: alwaysTokens(library) + notesTokens(library),
+    estimatedTokens: alwaysTokens(library, textLabels()) + notesTokens(library),
     total: queue.length,
     results: [],
   }
