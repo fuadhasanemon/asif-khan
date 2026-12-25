@@ -19,7 +19,10 @@ export function RequestForm({ kind, call, onClose, onSaved }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [problem, setProblem] = useState("")
   const [sending, setSending] = useState(false)
-  useEffect(() => heading.current?.focus(), [])
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+    heading.current?.closest("form")?.scrollIntoView({ block: "start" })
+  }, [])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

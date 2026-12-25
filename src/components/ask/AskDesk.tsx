@@ -1,11 +1,16 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
+import { MotionToggle, useMotionPaused } from "@/components/motion/MotionToggle"
 import { CopyButton } from "@/components/site/CopyButton"
 import type { Answer } from "@/lib/ask/answer"
 import { ASK_PATH, MAX_QUESTION, REQUESTS, type RequestKind } from "@/lib/ask/model"
 
+import { Analyst } from "./Analyst"
+import { startBallots, type Field } from "./ballots"
+import { Count } from "./Count"
+import { PrivacyDialog } from "./PrivacyDialog"
 import { RequestForm } from "./RequestForm"
 
 type Call = (path: string, method: string, body: unknown) => Promise<{ ok: boolean; data: Record<string, unknown> }>
@@ -34,11 +39,29 @@ function remember(saved: Saved) {
 }
 
 const NO_ANSWER = "No answer came back. Please check your connection and try again."
-const KINDS = Object.keys(REQUESTS) as RequestKind[]
+/** The three requests, as short buttons in the message box. */
+const TOOLS: Record<RequestKind, { label: string; icon: React.ReactNode }> = {
+  meeting: { label: "Meet", icon: <path d="M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /> },
+  collaboration: { label: "Collaborate", icon: <path d="M12.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM20.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" /> },
+  message: { label: "Message", icon: <path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4Z" /> },
+}
+const KINDS = Object.keys(TOOLS) as RequestKind[]
 
-type Props = { name: string; greeting: string; email: string; starters: string[]; from: string | null; previewKey: string | null }
+const REDUCED = "(prefers-reduced-motion: reduce)"
+const useReducedMotion = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const query = matchMedia(REDUCED)
+      query.addEventListener("change", changed)
+      return () => query.removeEventListener("change", changed)
+    },
+    () => matchMedia(REDUCED).matches,
+    () => false,
+  )
 
-export function AskDesk({ name, greeting, email, starters, from, previewKey }: Props) {
+type Props = { name: string; headline: string; rest: string; email: string; from: string | null; previewKey: string | null }
+
+export function AskDesk({ name, headline, rest, email, from, previewKey }: Props) {
   const [{ chat, exchanges }, setSaved] = useState<Saved>(EMPTY)
   const [question, setQuestion] = useState("")
   const [asking, setAsking] = useState<string | null>(null)
@@ -50,6 +73,27 @@ export function AskDesk({ name, greeting, email, starters, from, previewKey }: P
   const field = useRef<HTMLTextAreaElement>(null)
   const latest = useRef<HTMLLIElement>(null)
   const busy = asking !== null
+  /** False on the opening screen; true once there is something to read. */
+  const talking = exchanges.length > 0 || busy || form !== null || thanks !== ""
+
+  const sky = useRef<HTMLCanvasElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const ballots = useRef<Field>(null)
+  const [tipped, setTipped] = useState(false)
+  const reduced = useReducedMotion()
+  const still = useMotionPaused() || reduced
+  useEffect(() => {
+    const running = startBallots({ canvas: sky.current!, places: () => ({ stage: stage.current, box: box.current }), still })
+    ballots.current = running
+    return () => running.stop()
+  }, [still])
+  useEffect(() => ballots.current?.refresh(), [talking])
+  useEffect(() => {
+    if (!tipped) return
+    const id = setTimeout(() => setTipped(false), 520)
+    return () => clearTimeout(id)
+  }, [tipped])
 
   // Read after the first paint: the server can't know what this tab holds.
   useEffect(() => {
@@ -59,6 +103,12 @@ export function AskDesk({ name, greeting, email, starters, from, previewKey }: P
   useEffect(() => {
     if (asking) latest.current?.scrollIntoView({ block: "nearest" })
   }, [asking])
+
+  /** Shows the whole answer, or its beginning when it is longer than the screen. */
+  function showLatest() {
+    const turn = latest.current
+    turn?.scrollIntoView({ block: turn.offsetHeight > innerHeight - 300 ? "start" : "nearest" })
+  }
 
   function keep(next: Saved) {
     setSaved(next)
@@ -85,25 +135,29 @@ export function AskDesk({ name, greeting, email, starters, from, previewKey }: P
     setProblem("")
     setThanks("")
     setAsking(q)
+    setQuestion("")
+    // A message that got no answer goes back into the box, unless another one is being written there.
+    const failed = (why: string) => {
+      setProblem(why)
+      setQuestion((now) => now || q)
+      setStatus("")
+    }
     setStatus(`${name} is looking that up`)
     try {
       const { ok, data } = await call("/api/ask", "POST", { question: q, chat, from })
       if (!ok || !data.answer) {
-        setProblem(typeof data.error === "string" ? data.error : NO_ANSWER)
-        setStatus("")
+        failed(typeof data.error === "string" ? data.error : NO_ANSWER)
         return
       }
       const answer = data.answer as Answer
       const turn = typeof data.turn === "number" ? data.turn : null
       keep({ chat: typeof data.chat === "string" ? data.chat : chat, exchanges: [...exchanges, { key: exchanges.length, question: q, answer, turn, closed: data.closed === true, sent: false }] })
-      setQuestion("")
       setStatus(`${name}: ${answer.paragraphs.map((p) => p.map((s) => s.t).join("")).join(" ")}`)
     } catch {
-      setProblem(NO_ANSWER)
-      setStatus("")
+      failed(NO_ANSWER)
     } finally {
       setAsking(null)
-      requestAnimationFrame(() => latest.current?.scrollIntoView({ block: "nearest" }))
+      requestAnimationFrame(showLatest)
     }
   }
 
@@ -134,29 +188,53 @@ export function AskDesk({ name, greeting, email, starters, from, previewKey }: P
   }
 
   return (
-    <div className="chat">
-      <ol className="chat-log" aria-label={`Conversation with ${name}`}>
-        <li className="chat-turn">
-          <p className="chat-who">{name}</p>
-          <p className="chat-greeting">{greeting}</p>
-        </li>
-        {exchanges.map((x, i) => (
-          <li key={x.key} className="chat-turn" ref={i === exchanges.length - 1 && !busy ? latest : undefined}>
-            <p className="chat-you">
-              <span className="sr">You: </span>
-              {x.question}
-            </p>
-            <Reply name={name} email={email} exchange={x} onOpen={open} onSend={() => void send(x)} />
-          </li>
-        ))}
-        {busy ? (
-          <li className="chat-turn" ref={latest} aria-hidden="true">
-            <p className="chat-you">{asking}</p>
-            <p className="chat-wait">One moment</p>
-          </li>
-        ) : null}
-      </ol>
+    <div className={`chat${talking ? " is-talking" : ""}${form ? " has-form" : ""}`}>
+      <canvas ref={sky} className="ask-sky" aria-hidden="true" />
 
+      <div className={talking ? "sr" : "ask-hero"}>
+        {talking ? null : (
+          <div ref={stage} className={`ask-stage${tipped ? " is-tipped" : ""}`}>
+            <Analyst />
+            <button
+              type="button"
+              aria-label={`${name}. Press to throw the ballots in the air`}
+              onClick={() => {
+                setTipped(true)
+                ballots.current?.toss()
+              }}
+            />
+          </div>
+        )}
+        <h1 id="ask-h">{headline}</h1>
+        <p>{rest}</p>
+      </div>
+
+      {exchanges.length || busy ? (
+        <ol className="chat-log" aria-label={`Conversation with ${name}`}>
+          {exchanges.map((x, i) => (
+            <li key={x.key} className="chat-turn" ref={i === exchanges.length - 1 && !busy ? latest : undefined}>
+              <p className="chat-you">
+                <span className="sr">You: </span>
+                {x.question}
+              </p>
+              <Reply name={name} email={email} exchange={x} onOpen={open} onSend={() => void send(x)} />
+            </li>
+          ))}
+          {busy ? (
+            <li className="chat-turn" ref={latest} aria-hidden="true">
+              <p className="chat-you">{asking}</p>
+              <div className="chat-wait">
+                <Analyst />
+                <Count />
+              </div>
+            </li>
+          ) : null}
+        </ol>
+      ) : null}
+
+      <p className={thanks ? "chat-thanks" : undefined} role="status">
+        {thanks}
+      </p>
       {form ? (
         <RequestForm
           key={form}
@@ -176,95 +254,85 @@ export function AskDesk({ name, greeting, email, starters, from, previewKey }: P
             field.current?.focus()
           }}
         />
-      ) : (
-        <>
-          <p className={thanks ? "chat-thanks" : undefined} role="status">
-            {thanks}
-          </p>
-          <ul className="chat-offers" aria-label={`What ${name} can pass on to Asif`}>
-            {KINDS.map((k) => (
-              <li key={k}>
-                <button type="button" onClick={() => open(k)}>
-                  {REQUESTS[k]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {!exchanges.length && !busy && !form && starters.length ? (
-        <section aria-labelledby="ask-start">
-          <h2 className="ask-side-h" id="ask-start">
-            Common questions
-          </h2>
-          <ul className="ask-starters">
-            {starters.map((s) => (
-              <li key={s}>
-                <button type="button" onClick={() => void ask(s)}>
-                  {s}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
 
-      <form
-        className="chat-write"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void ask(question)
-        }}
-      >
-        <label className="chat-label" htmlFor="ask-q">
-          Your message
-        </label>
-        <div className="chat-row">
-          <textarea
-            ref={field}
-            id="ask-q"
-            className="chat-field"
-            rows={2}
-            maxLength={MAX_QUESTION}
-            value={question}
-            aria-describedby="ask-notice"
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter sends, Shift+Enter starts a new line. Not while an input method is composing a word.
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                void ask(question)
-              }
-            }}
-          />
-          <button type="submit" className="btn btn-ink" aria-disabled={busy}>
-            Send
-          </button>
-        </div>
-        {problem ? (
-          <p className="chat-problem" role="alert">
-            {problem}
+      <div className="ask-dock">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void ask(question)
+          }}
+        >
+          {problem ? (
+            <p className="chat-problem" role="alert">
+              {problem}
+            </p>
+          ) : null}
+          <div ref={box} className="ask-box">
+            <label className="sr" htmlFor="ask-q">
+              Your message
+            </label>
+            <textarea
+              ref={field}
+              id="ask-q"
+              rows={1}
+              maxLength={MAX_QUESTION}
+              placeholder="Ask me about Asif’s work"
+              value={question}
+              aria-describedby="ask-notice"
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter sends, Shift+Enter starts a new line. Not while an input method is composing a word.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  void ask(question)
+                }
+              }}
+            />
+            <div className="ask-tools">
+              {KINDS.map((k) => (
+                <button key={k} type="button" title={REQUESTS[k]} onClick={() => open(k)}>
+                  <Icon>{TOOLS[k].icon}</Icon>
+                  {TOOLS[k].label}
+                </button>
+              ))}
+              <button type="submit" className="ask-send" aria-label="Send" aria-disabled={busy}>
+                <Icon>
+                  <path d="M12 19V5M6 11l6-6 6 6" />
+                </Icon>
+              </button>
+            </div>
+          </div>
+        </form>
+        {talking ? null : (
+          <p className="ask-how">
+            Ask about Asif’s papers, his datasets and the books he has read. Use the buttons to request a meeting, propose a collaboration or leave a message. For
+            essays, code or bigger research, please <a href={`mailto:${email}`}>email Asif</a>.
           </p>
-        ) : null}
-        <p className="chat-notice" id="ask-notice">
-          Chats are saved to improve this assistant. Please do not include personal details. <a href="#ask-privacy">Privacy note</a>
-        </p>
-      </form>
-      <p className="ask-disclaimer">AI assistant. It can make mistakes. Not a statement by Asif Khan.</p>
+        )}
+        <div className="ask-fine">
+          <p id="ask-notice">{name} can make mistakes. Chats are saved to improve it.</p>
+          <PrivacyDialog name={name} />
+          {exchanges.length ? (
+            <button type="button" className={`ask-link${confirming ? " is-danger" : ""}`} onClick={() => void forget()} onBlur={() => setConfirming(false)} disabled={busy}>
+              {confirming ? "Confirm: delete this chat" : "Delete this chat"}
+            </button>
+          ) : null}
+          <MotionToggle />
+        </div>
+      </div>
       <p className="sr" role="status">
         {status}
       </p>
-      {exchanges.length ? (
-        <p className="ask-forget">
-          <button type="button" className={confirming ? "is-danger" : undefined} onClick={() => void forget()} onBlur={() => setConfirming(false)} disabled={busy}>
-            {confirming ? "Confirm: delete this chat" : "Delete this chat"}
-          </button>
-        </p>
-      ) : null}
     </div>
   )
 }
+
+const Icon = ({ children }: { children: React.ReactNode }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {children}
+  </svg>
+)
 
 /** The answer with its sources, as plain text for someone else's page. */
 function copyWithSource(a: Answer): string {
@@ -282,7 +350,8 @@ function Reply({ name, email, exchange, onOpen, onSend }: ReplyProps) {
   const unknown = answer.stamps.includes("none") && exchange.turn !== null && !exchange.closed
   return (
     <div className="chat-reply">
-      <p className="chat-who">{name}</p>
+      <Analyst />
+      <span className="sr">{name}: </span>
       {answer.paragraphs.map((p, i) => (
         <p key={i}>
           {p.map((s, j) =>

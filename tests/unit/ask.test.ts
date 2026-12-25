@@ -10,7 +10,7 @@ import { addSpend, askDb, chatExists, deleteChat, findChats, newChatId, pastTurn
 import { askClaude, buildRequest } from "@/lib/ask/engine"
 import { LAUNCH_TESTS, problemsIn, withStatus } from "@/lib/ask/launch-tests"
 import { costOf, DAILY_QUESTIONS, forgetVisitors, monthlyCap, reserveSpend, take } from "@/lib/ask/limits"
-import { DEFAULT_GREETING, DEFAULT_NAME, greetingText, READING_LIST_ID, type LibraryEntry, type WrittenEntry } from "@/lib/ask/model"
+import { DEFAULT_GREETING, DEFAULT_NAME, greetingParts, greetingText, READING_LIST_ID, type LibraryEntry, type WrittenEntry } from "@/lib/ask/model"
 import { alwaysSent, matchingNotes, MAX_NOTES } from "@/lib/ask/pick"
 import { EMAIL, FIXED } from "@/lib/ask/prompt"
 import { readyReply } from "@/lib/ask/ready"
@@ -288,7 +288,7 @@ describe("answers that need no AI", () => {
     const a = ready(question)
     return a && answerText(a)
   }
-  it.each(["Hi", "Hello!", "good morning", "আসসালামু আলাইকুম"])("greets back: %s", (q) => expect(said(q)).toContain("I'm AK-47, the fully automated AI assistant of Asif Khan"))
+  it.each(["Hi", "Hello!", "good morning", "আসসালামু আলাইকুম"])("greets back: %s", (q) => expect(said(q)).toBe("Hey, there! I’m AK-47. An automated AI assistant, here on behalf of Asif Khan."))
   it.each([
     ["Can I book a meeting with Asif?", "meeting"],
     ["I'd like to schedule a call with him", "meeting"],
@@ -321,6 +321,11 @@ describe("requests for Asif", () => {
 })
 
 describe("name and greeting", () => {
+  it.each([
+    [DEFAULT_GREETING, "Hey, there! I’m AK-47.", "An automated AI assistant, here on behalf of Asif Khan."],
+    ["Hello, I'm [name], an assistant.", "AK-47", "Hello, I'm AK-47, an assistant."],
+    ["I'm [name]!", "I'm AK-47!", ""],
+  ])("splits %s", (greeting, headline, rest) => expect(greetingParts(greeting, DEFAULT_NAME)).toEqual({ headline, rest }))
   it("can be changed, and do not open the page", async () => {
     await saveSettings({ name: "  Atlas " })
     expect(await readSettings()).toEqual({ visibility: "me", name: "Atlas", greeting: DEFAULT_GREETING })

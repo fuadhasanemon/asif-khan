@@ -2,9 +2,13 @@
 export const ASK_TITLE = "Asif's AI assistant"
 /** Used until another name or greeting is saved at /admin/ask. [name] stands for the name. */
 export const DEFAULT_NAME = "AK-47"
-export const DEFAULT_GREETING =
-  "Hello, I'm [name], the fully automated AI assistant of Asif Khan. I can assist you with general FAQs, meeting requests, possible collaborations and more!"
+export const DEFAULT_GREETING = "Hey, there! I’m [name]. An automated AI assistant, here on behalf of Asif Khan."
 export const greetingText = (greeting: string, name: string) => greeting.replaceAll("[name]", name)
+/** The page shows the greeting as a headline, up to the end of the sentence that gives the name, and a line below it. */
+export function greetingParts(greeting: string, name: string): { headline: string; rest: string } {
+  const [, headline, rest] = /^(.*?\[name\][.!?]+)(?:\s+(.*))?$/s.exec(greeting) ?? []
+  return headline ? { headline: greetingText(headline, name), rest: greetingText(rest ?? "", name) } : { headline: name, rest: greetingText(greeting, name) }
+}
 export const ASK_PATH = "/ask"
 /** Longest question, and what a request to /api/ask is checked against. */
 export const MAX_QUESTION = 600
@@ -60,7 +64,7 @@ export type WrittenDetails = {
   publication: string | null
   /** Extra addresses an answer may link to. */
   links: string[]
-  /** Optional starter question offered on the page. */
+  /** Optional second wording of a ready answer's question. */
   starter: string
 }
 export type WrittenEntry = WrittenDetails & { id: string; state: "draft" | "approved"; updated: string; approved: string | null }

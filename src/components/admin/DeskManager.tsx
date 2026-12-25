@@ -143,7 +143,7 @@ export function NameAndGreeting({ name, greeting }: { name: string; greeting: st
         <label className="admin-field">
           <span className="admin-label">Greeting</span>
           <textarea name="greeting" className="admin-input" rows={3} required maxLength={400} defaultValue={greeting} />
-          <span className="admin-help">[name] is replaced by the name above.</span>
+          <span className="admin-help">[name] is replaced by the name above. The sentence with the name is the large headline on the page.</span>
         </label>
       </div>
       <div className="admin-row lib-actions">
