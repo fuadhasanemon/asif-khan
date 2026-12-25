@@ -306,6 +306,66 @@
     margin: 6px 0 0;
     padding-left: 18px;
   }
+  /* Talks & Events photos (/admin/gallery). */
+  .gal-who {
+    margin-inline: 0;
+  }
+  .gal-options {
+    display: flex;
+    gap: 24px;
+    margin: 8px 0;
+  }
+  .gal-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .gal-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-ledger);
+  }
+  .gal-who .admin-muted {
+    margin: 0;
+  }
+  .gal-two {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .gal-errors {
+    padding-left: 18px;
+  }
+  .gal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gal-item {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding: 24px 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .gal-item img {
+    width: 100%;
+    height: auto;
+    background: var(--color-tint);
+  }
+  .ev-preview .wrap {
+    padding: 0;
+  }
+  @media (max-width: 640px) {
+    .gal-item,
+    .gal-two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   /* Visitor statistics (/admin/stats). */
   .stats-ranges {
     display: flex;

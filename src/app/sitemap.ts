@@ -1,14 +1,19 @@
 import type { MetadataRoute } from "next"
+import { connection } from "next/server"
 
 import datasets from "@content/projects.json"
 
 import { absoluteUrl, publications } from "@/lib/content"
+import { GALLERY_PATH } from "@/lib/gallery/model"
+import { galleryIsPublic } from "@/lib/gallery/store"
 
-/** Home, the publication index, the dataset explorers, and every publication page. */
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Home, the publication index, Talks & Events when it is public, the dataset explorers, and every publication page. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection()
   return [
     { url: absoluteUrl("/"), changeFrequency: "monthly", priority: 1 },
     { url: absoluteUrl("/publications"), changeFrequency: "monthly", priority: 0.8 },
+    ...((await galleryIsPublic()) ? [{ url: absoluteUrl(GALLERY_PATH), changeFrequency: "monthly" as const, priority: 0.4 }] : []),
     ...datasets.map((d) => ({ url: absoluteUrl(d.explorer), changeFrequency: "yearly" as const, priority: 0.8 })),
     ...publications.map((p) => ({
       url: absoluteUrl(p.href),

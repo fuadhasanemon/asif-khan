@@ -106,6 +106,81 @@
     }
   }
 
+  /* Talks & Events: one entry per event, photos uncropped. */
+  .ev {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ev-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 56px;
+    padding: 40px 0 56px;
+    border-top: 1px solid var(--color-rule);
+  }
+  .ev-t {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--color-ledger);
+  }
+  .ev-m {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-muted-1);
+  }
+  .ev-photos,
+  .ev-row {
+    display: flex;
+    gap: 24px;
+  }
+  .ev-photos {
+    flex-direction: column;
+  }
+  .ev-row figure {
+    flex: var(--ratio) 1 0;
+    min-width: 0;
+    max-width: calc(var(--ratio) * 480px);
+    margin: 0;
+  }
+  .ev-row img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--color-tint);
+  }
+  .ev-row figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-muted-1);
+  }
+  .ev-wait {
+    min-height: 100vh;
+  }
+  @media (max-width: 760px) {
+    .ev-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 28px 0 40px;
+    }
+    .ev-row {
+      flex-direction: column;
+    }
+    .ev-row figure {
+      flex: none;
+      max-width: 100%;
+    }
+  }
+
   /* Sonner toasts, in the site's palette (unstyled mode). */
   .toast {
     display: flex;

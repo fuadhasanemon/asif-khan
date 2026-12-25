@@ -14,9 +14,9 @@ const secret = () => process.env.ADMIN_SECRET || createHash("sha256").update(`ad
 
 export const adminEnabled = () => password().length >= 8
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url")
+export const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url")
 
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   const ha = createHash("sha256").update(a).digest()
   const hb = createHash("sha256").update(b).digest()
   return timingSafeEqual(ha, hb)
