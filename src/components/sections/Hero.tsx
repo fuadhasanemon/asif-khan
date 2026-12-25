@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import Link from "next/link"
 
 import { apa } from "@/lib/citations"
@@ -40,12 +41,8 @@ export function Hero() {
           </span>
         </h1>
         <HeroMap />
-        <p className="hero-statement rise d3">
-          {site.heroStatement}
-        </p>
-        <p className="hero-sub rise d4">
-          {site.heroSub}
-        </p>
+        <TwoLines className="hero-statement rise d3" text={site.heroStatement} />
+        <TwoLines className="hero-sub rise d4" text={site.heroSub} />
         <div className="hero-actions rise d4">
           <Link className="btn btn-signal" href={SHOW_RESEARCH_EXPLORER ? "/#research" : "/#publications"}>
             {SHOW_RESEARCH_EXPLORER ? "Explore research" : "Publications"}
@@ -71,6 +68,35 @@ export function Hero() {
     </section>
   )
 }
+
+/**
+ * A text broken where its two lines come out most nearly equal. From tablets up
+ * the lines are kept whole, sized by the longer one, and the shorter is tracked
+ * out by the few characters it lacks, so both end together without gaps between
+ * words. Phones run them on as one paragraph.
+ */
+function TwoLines({ text, className }: { text: string; className: string }) {
+  const words = text.split(" ")
+  const lines = words
+    .slice(1)
+    .map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")])
+    .reduce((best, pair) => (spread(pair) < spread(best) ? pair : best), [text, ""])
+  const longest = Math.max(...lines.map((l) => l.length))
+  return (
+    <p className={className} style={{ "--chars": longest } as CSSProperties}>
+      {lines.map((line, i) => {
+        const lacking = (longest - line.length) / line.length
+        return (
+          <span key={i} style={{ "--fit": lacking < 0.05 ? lacking.toFixed(4) : 0 } as CSSProperties}>
+            {line}{" "}
+          </span>
+        )
+      })}
+    </p>
+  )
+}
+
+const spread = (pair: string[]) => Math.abs(pair[0]!.length - pair[1]!.length)
 
 /** The latest work as the site cites it, with its DOI. News that is not a publication runs as written. */
 function latestNews() {
