@@ -4,6 +4,7 @@ import { profiles, sections, site } from "@/lib/content"
 
 import { CopyButton } from "@/components/site/CopyButton"
 import { CurrentYear } from "@/components/site/CurrentYear"
+import { GalleryLink } from "@/components/site/GalleryLink"
 import { ThankYou } from "@/components/site/ThankYou"
 
 /** Contact block on Ledger with the site footer (prototype `#contact`). */
@@ -68,6 +69,7 @@ export function Contact() {
           </span>
           <span className="foot-tools">
             <ThankYou />
+            <GalleryLink />
             <Link href="/#top">Back to top</Link>
           </span>
         </footer>

@@ -79,6 +79,13 @@ GEOIP_DIR="$BASE/shared/geoip"
 mkdir -p "$VISITS_DIR" "$GEOIP_DIR"
 chmod 700 "$VISITS_DIR"
 printf 'VISITS_DIR=%s\nGEOIP_DIR=%s\n' "$VISITS_DIR" "$GEOIP_DIR" >> .env.production.local
+
+# Photos of the Talks & Events page. Kept outside each release and out of the
+# public repository, so hiding the gallery really hides them (see ADMIN.md).
+GALLERY_DIR="$BASE/shared/gallery"
+mkdir -p "$GALLERY_DIR"
+chmod 700 "$GALLERY_DIR"
+printf 'GALLERY_DIR=%s\n' "$GALLERY_DIR" >> .env.production.local
 chmod 600 .env.production.local
 
 fetch_geoip() {

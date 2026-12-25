@@ -45,6 +45,24 @@ On the VPS, follow DEPLOY.md (step 7 creates the environment file). On Vercel:
 - **CV**: on the admin home, upload a PDF (up to 8 MB).
 - Leaving a page with unsaved changes asks for confirmation.
 
+- **Talks & Events photos**: see below.
+
+## Talks & Events photos
+
+*Talks & Events photos* on the admin home manages the page /talks-and-events.
+
+- **Who can see it**: *Only me* (the default) or *Everyone*. The switch works
+  at once, without a deploy. On *Only me*, or with no photos, the page answers
+  "not found", nothing links to it, it is not in the sitemap, and the photo
+  files can't be opened either. *Preview* shows you the page meanwhile.
+- **How many**: 8 to 12 photos is a good size; the limit is 24. Each photo is
+  saved in three sizes and only loads when a visitor scrolls near it.
+- **Privacy**: photos are saved as new files without location or camera
+  details. The original upload is not kept.
+- **Where they are**: `/var/www/asifkhan/shared/gallery` on the server
+  (`GALLERY_DIR`, set by deploy.sh). Deploys don't touch it, but it is not in
+  GitHub, so keep your own originals.
+
 ## Security notes
 
 - Sessions last 8 hours in an httpOnly, SameSite=Strict cookie scoped to

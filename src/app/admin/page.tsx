@@ -49,6 +49,7 @@ async function AdminHome() {
           </li>
         ))}
       </ul>
+      <Link href="/admin/gallery" className="admin-file">Talks &amp; Events photos</Link>
       <Link href="/admin/cv-requests" className="admin-file">CV access requests</Link>
       <Link href="/admin/stats" className="admin-file">Visitor statistics</Link>
       <CvUpload />

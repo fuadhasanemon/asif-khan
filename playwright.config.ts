@@ -1,3 +1,4 @@
+import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { defineConfig, devices } from "@playwright/test"
@@ -16,7 +17,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /(mobile|motion|interactive)\.spec/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /(mobile|motion|interactive|gallery)\.spec/ },
     { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: /mobile\.spec/ },
     // Timing-sensitive (the 1.5 s motion claim window, the hero scene): runs after the others, without CPU contention.
     {
@@ -26,6 +27,8 @@ export default defineConfig({
       dependencies: ["desktop", "mobile"],
       fullyParallel: false,
     },
+    // Changes what the whole site links to (footer, sitemap), so it runs alone at the end (on its own: --project=gallery --no-deps).
+    { name: "gallery", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testMatch: /gallery\.spec/, dependencies: ["motion"] },
   ],
   webServer: {
     command: `pnpm start -p ${PORT}`,
@@ -34,6 +37,7 @@ export default defineConfig({
       ADMIN_PASSWORD: "e2e-admin-password",
       STATS_DIR: "tests/e2e/fixtures/stats",
       VISITS_DIR: join(tmpdir(), `asifkhan-e2e-visits-${PORT}`),
+      GALLERY_DIR: mkdtempSync(join(tmpdir(), "asifkhan-e2e-gallery-")),
       GEOIP_DIR: "tests/unit/fixtures/geoip",
     },
     port: PORT,
