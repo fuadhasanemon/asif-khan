@@ -32,6 +32,22 @@ test.describe("home page", () => {
     await expect(page.locator(".news-headline")).toBeVisible()
   })
 
+  test("the hero texts are two whole lines that end together, clear of the map", async ({ page }) => {
+    await gotoReady(page, "/")
+    for (const text of [".hero-statement", ".hero-sub"]) {
+      const ends = await page.locator(`${text} > span`).evaluateAll((lines) =>
+        lines.map((line) => {
+          const box = document.createRange()
+          box.selectNodeContents(line)
+          return box.getBoundingClientRect().right
+        })
+      )
+      expect(ends).toHaveLength(2)
+      expect(Math.abs(ends[0]! - ends[1]!)).toBeLessThan(2)
+      expect(ends[0]!).toBeLessThan((await page.locator("#hero-field").boundingBox())!.x + 100)
+    }
+  })
+
   test("publications restores search and citation tools without counts", async ({ page }) => {
     await gotoReady(page, "/")
     const section = page.locator("#publications")
