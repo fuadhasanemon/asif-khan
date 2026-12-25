@@ -1,5 +1,6 @@
 import { navItems, publications, site } from "@/lib/content"
 import { ME } from "@/lib/schemas"
+import { AskButton } from "@/components/ask/AskButton"
 import { BackToTop } from "@/components/site/BackToTop"
 import { CommandMenu } from "@/components/site/CommandMenu"
 import { SiteHeader } from "@/components/site/SiteHeader"
@@ -23,6 +24,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Contact />
+      <AskButton />
       <BackToTop />
       <CommandMenu
         sections={navItems}

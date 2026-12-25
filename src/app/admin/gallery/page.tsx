@@ -6,7 +6,7 @@ import { Suspense } from "react"
 import { LoginForm } from "@/components/admin/AdminForms"
 import { GalleryManager } from "@/components/admin/GalleryManager"
 import { isSignedIn } from "@/lib/admin/session"
-import { previewKey } from "@/lib/gallery/preview-key"
+import { previewKey } from "@/lib/admin/preview-key"
 import { galleryDir, readGallery } from "@/lib/gallery/store"
 
 export const metadata: Metadata = { title: "Talks & Events photos" }
@@ -29,7 +29,7 @@ async function Manage() {
       </p>
       <h1 className="admin-h1">Talks &amp; Events photos</h1>
       {galleryDir() ? (
-        <GalleryManager gallery={await readGallery()} previewKey={previewKey()} />
+        <GalleryManager gallery={await readGallery()} previewKey={previewKey("gallery")} />
       ) : (
         <p className="admin-note is-warn">Photo storage is not set up on this server. deploy/deploy.sh sets GALLERY_DIR on the next deploy.</p>
       )}

@@ -366,6 +366,89 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* The AI assistant (/admin/ask). */
+  .lib-meter {
+    width: 100%;
+    height: 8px;
+    appearance: none;
+    border: 0;
+    background: var(--color-tint);
+  }
+  .lib-meter::-webkit-progress-bar {
+    background: var(--color-tint);
+  }
+  .lib-meter::-webkit-progress-value {
+    background: var(--color-ledger);
+  }
+  .lib-meter::-moz-progress-bar {
+    background: var(--color-ledger);
+  }
+  .admin-card-item > details > .admin-fields {
+    padding: 8px 16px 16px;
+  }
+  .lib-summary {
+    min-height: 32px;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .lib-actions {
+    flex-wrap: wrap;
+  }
+  .lib-auto {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lib-auto li {
+    padding: 16px 0;
+    border-top: 1px solid var(--color-rule);
+    overflow-wrap: anywhere;
+  }
+  .lib-group {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .lib-draft {
+    padding: 12px 16px;
+    overflow-wrap: anywhere;
+  }
+  .lib-draft .admin-summary {
+    padding-inline: 0;
+  }
+  .lib-pick {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .lib-pick input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--color-ledger);
+  }
+  .lib-bar {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 0;
+    background: var(--color-card);
+  }
+  .lib-below {
+    margin: 12px 0 0;
+  }
+  .lib-turn {
+    margin-bottom: 16px;
+  }
+  .lib-answer {
+    margin: 6px 0;
+    white-space: pre-line;
+  }
+  .lib-auto-t {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
   /* Visitor statistics (/admin/stats). */
   .stats-ranges {
     display: flex;

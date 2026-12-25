@@ -67,6 +67,13 @@ On the VPS, follow DEPLOY.md (step 7 creates the environment file). On Vercel:
   (`GALLERY_DIR`, set by deploy.sh). Deploys don't touch it, but it is not in
   GitHub, so keep your own originals.
 
+## AI assistant
+
+*AI assistant* on the admin home manages the assistant at /ask: visitors'
+requests, who can see it, its name and greeting, the entries it may read, the
+money spent, the launch questions and the saved chats. New requests are counted
+on the admin home. See ASK.md.
+
 ## Security notes
 
 - Sessions last 8 hours in an httpOnly, SameSite=Strict cookie scoped to

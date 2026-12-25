@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}))
 vi.stubEnv("ADMIN_PASSWORD", "unit-test-password")
 
 import { byEvent, detailsProblem, MAX_PHOTOS } from "@/lib/gallery/model"
-import { previewKey, validPreviewKey } from "@/lib/gallery/preview-key"
+import { previewKey, validPreviewKey } from "@/lib/admin/preview-key"
 import { renderPhoto } from "@/lib/gallery/render"
 import { addPhoto, editPhoto, galleryIsPublic, readGallery, readPhoto, removePhoto, setVisibility } from "@/lib/gallery/store"
 
@@ -95,10 +95,11 @@ describe("gallery rules", () => {
     expect(groups.map((g) => g.photos.map((p) => p.id))).toEqual([["b"], ["a", "c"]])
   })
   it("accepts a preview key for an hour and nothing else", () => {
-    const key = previewKey(0)
-    expect(validPreviewKey(key, 1000)).toBe(true)
-    expect(validPreviewKey(key, 3600_001)).toBe(false)
-    expect(validPreviewKey(key.replace(/^\d+/, "99999999999999"), 1000)).toBe(false)
-    expect(validPreviewKey(null)).toBe(false)
+    const key = previewKey("gallery", 0)
+    expect(validPreviewKey("gallery", key, 1000)).toBe(true)
+    expect(validPreviewKey("gallery", key, 3600_001)).toBe(false)
+    expect(validPreviewKey("gallery", key.replace(/^\d+/, "99999999999999"), 1000)).toBe(false)
+    expect(validPreviewKey("gallery", null)).toBe(false)
+    expect(validPreviewKey("ask", key, 1000)).toBe(false)
   })
 })

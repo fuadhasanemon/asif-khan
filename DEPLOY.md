@@ -225,6 +225,7 @@ repository secret**, add:
 | `VPS_USER` | `deploy` |
 | `VPS_SSH_KEY` | the private key you copied |
 | `VPS_KNOWN_HOSTS` | the line from `ssh-keyscan` |
+| `ANTHROPIC_API_KEY` | optional: turns on the research assistant (see ASK.md) |
 
 Then delete the private key from the server: `rm ~/gha_key ~/gha_key.pub`.
 

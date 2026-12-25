@@ -6,7 +6,7 @@ import { Suspense } from "react"
 import { LoginForm } from "@/components/admin/AdminForms"
 import { TalksAndEvents } from "@/components/sections/TalksAndEvents"
 import { isSignedIn } from "@/lib/admin/session"
-import { previewKey } from "@/lib/gallery/preview-key"
+import { previewKey } from "@/lib/admin/preview-key"
 import { readGallery } from "@/lib/gallery/store"
 
 export const metadata: Metadata = { title: "Preview: Talks & Events" }
@@ -31,7 +31,7 @@ async function Preview() {
         <Link href="/admin/gallery">Back to the photos</Link>
       </p>
       <div className="ev-preview">
-        <TalksAndEvents photos={photos} previewKey={previewKey()} />
+        <TalksAndEvents photos={photos} previewKey={previewKey("gallery")} />
       </div>
     </>
   )
