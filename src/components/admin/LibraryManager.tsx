@@ -268,9 +268,9 @@ function EntryForm({ entry, publications, onSaved }: { entry?: WrittenEntry; pub
         <textarea name="links" className="admin-input" rows={2} defaultValue={entry?.links.join("\n")} />
       </label>
       <label className="admin-field">
-        <span className="admin-label">Starter question (optional)</span>
+        <span className="admin-label">Another way to ask it (optional)</span>
         <input name="starter" className="admin-input" maxLength={200} defaultValue={entry?.starter} />
-        <span className="admin-help">Up to four of these are offered on the page, from approved entries only.</span>
+        <span className="admin-help">For a ready answer: a visitor who asks this question gets the same answer.</span>
       </label>
       <div className="admin-row lib-actions">
         <button type="button" className="btn btn-ink" disabled={pending} onClick={() => submit(true)}>

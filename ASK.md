@@ -43,11 +43,11 @@ If any answer from `claude-haiku-5-5` breaks a rule, set `ASK_MODEL` to `claude-
 
 ## Name and greeting
 
-Change both at `/admin/ask`. `[name]` in the greeting stands for the name.
+Change both at `/admin/ask`. `[name]` in the greeting stands for the name. The page shows the sentence that ends with the name as its headline and the rest below it.
 
 ## Ready answers
 
-Greetings, requests for a meeting or a collaboration, requests to do work (an essay, code, a literature review) and questions about being an AI are answered by code, without the AI and at no cost (`src/lib/ask/ready.ts`). So is any question that matches the title or the starter question of an approved **Ready answer** entry. Everything else goes to the model.
+Greetings, requests for a meeting or a collaboration, requests to do work (an essay, code, a literature review) and questions about being an AI are answered by code, without the AI and at no cost (`src/lib/ask/ready.ts`). So is any question that matches the title, or the "Another way to ask it" line, of an approved **Ready answer** entry. Everything else goes to the model.
 
 ## Requests
 
