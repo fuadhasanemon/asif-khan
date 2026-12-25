@@ -102,7 +102,7 @@ export function RequestForm({ kind, call, draft, onClose, onSaved }: Props) {
           {problem}
         </p>
       ) : null}
-      <p className="chat-notice is-wide">Only Asif sees this. It is not sent to the AI, and it is deleted from this site after six months.</p>
+      <p className="chat-notice is-wide">This goes to Asif. It is not sent to the AI, and it is deleted from this site after six months.</p>
       <p className="chat-next is-wide">
         <button type="submit" className="btn btn-ink" aria-disabled={sending}>
           {sending ? "Sending…" : "Send to Asif"}

@@ -21,8 +21,8 @@ export function PrivacyDialog({ name }: { name: string }) {
             limit how much one visitor can send in a day, the site remembers a scrambled form of your address for less than 24 hours.
           </p>
           <p>
-            What you write in a form goes only to Asif. A copy may reach him by email through Resend, a mail service. It is kept apart from the chats, never sent to the
-            AI, and deleted from this site after six months. To have it deleted sooner, ask him directly.
+            What you write in a form goes to Asif. It is kept apart from the chats, never sent to the AI, and deleted from this site after six months. To have it deleted
+            sooner, ask him directly.
           </p>
           <p>“Delete this chat” removes it at once. Every chat is deleted after 12 months. Deleted chats and requests leave the backups within seven days.</p>
           <button type="button" className="btn btn-ink" onClick={() => dialog.current?.close()}>
