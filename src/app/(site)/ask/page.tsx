@@ -8,14 +8,13 @@ import { AskDesk } from "@/components/ask/AskDesk"
 import { validPreviewKey } from "@/lib/admin/preview-key"
 import { ASK_PATH, ASK_TITLE, greetingParts } from "@/lib/ask/model"
 import { askIsPublic, readSettings } from "@/lib/ask/settings"
-import { site } from "@/lib/content"
 
 /** A chat is long reading, so this page alone uses a proportional face. */
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" })
 
 export const metadata: Metadata = {
   title: ASK_TITLE,
-  description: "Ask about Asif's work, request a meeting, or propose a collaboration.",
+  description: "Ask about Asif's work, request a meeting, or ask him directly.",
   alternates: { canonical: ASK_PATH },
 }
 
@@ -43,7 +42,7 @@ async function Desk({ searchParams }: Pick<PageProps<"/ask">, "searchParams">) {
       {key ? (
         <p className="ask-preview">Preview. {isPublic ? "Everyone can see this page." : "Only you can see this page. This link works for an hour."}</p>
       ) : null}
-      <AskDesk name={name} {...greetingParts(greeting, name)} email={site.contact.email} from={typeof from === "string" ? from : null} previewKey={key} />
+      <AskDesk name={name} {...greetingParts(greeting, name)} from={typeof from === "string" ? from : null} previewKey={key} />
     </>
   )
 }

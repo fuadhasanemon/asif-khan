@@ -3,8 +3,10 @@
  * entries the reply cites; the model has no say in it. Everything here returns
  * plain text and known links, never HTML.
  */
+import site from "@content/site.json"
+
 import type { LibraryEntry, Offer, Stamp } from "./model"
-import { EMAIL, FIXED, NOT_ON_RECORD_PLAIN, OFFERS, type Fixed } from "./prompt"
+import { FIXED, NOT_ON_RECORD_PLAIN, OFFERS, type Fixed } from "./prompt"
 
 /** Part of an answer: plain text, perhaps a link. */
 export type Segment = { t: string; href?: string }
@@ -61,6 +63,7 @@ function linkify(text: string, allowed: Set<string>, base: string): Segment[] {
   return out
 }
 
+const EMAIL = site.contact.email
 /** Asif's own public address is the only one an answer may turn into a link. */
 const withEmail = (segments: Segment[]): Segment[] =>
   segments.flatMap((s) => (s.href || !s.t.includes(EMAIL) ? [s] : s.t.split(EMAIL).flatMap((t, i): Segment[] => [...(i ? [{ t: EMAIL, href: `mailto:${EMAIL}` }] : []), ...(t ? [{ t }] : [])])))
@@ -87,7 +90,8 @@ export function fixedReply(text: string): Fixed | null {
   return best
 }
 
-const SAYS_NOTHING_ON_RECORD = /\bnot on (the |his |asif's )?record\b|\bnothing on (the |his )?record\b|\brecord (holds|contains|has|lists) no\b/i
+const SAYS_NOTHING_ON_RECORD =
+  /\bnot on (the |his |asif's )?record\b|\bnothing on (the |his )?record\b|\brecord (holds|contains|has|lists) no\b|\bno record of\b|\bcan(?:no|'|’)t find\b|\brecord (?:does not|doesn['’]t) (?:say|show|hold|contain|include|list|mention)\b|\bhas not published (?:a|any) (?:position|view)\b/i
 
 const ORDER: Stamp[] = ["published", "dataset", "note", "status", "profile", "reading", "none"]
 

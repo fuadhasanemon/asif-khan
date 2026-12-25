@@ -51,9 +51,11 @@ Greetings, requests for a meeting or a collaboration, requests to do work (an es
 
 ## Requests
 
-A visitor can ask for a meeting, propose a collaboration or leave a message through a short form with a name and an email address. The site cannot send email: requests appear at `/admin/ask`, marked New, and you reply from your own mailbox. Nothing is ever booked or accepted by the assistant.
+A visitor can ask for a meeting, propose a collaboration or leave a message through a short form with a name and an email address. "Ask Asif Directly" needs only the question: the page asks for an email address or another contact so that you can reply. Requests appear at `/admin/ask`, marked New. Nothing is ever booked or accepted by the assistant.
 
-Requests are kept in their own table in `ASK_DIR/ask.db`, apart from the chats. They are never sent to the AI. Each is deleted after six months, or when you delete it, and leaves the backups within seven days. The form keeps working when the monthly money is used up.
+To get each one by email as well, open a free account at resend.com **with the address in `content/site.json`** (without a verified domain, Resend delivers only to the address its account was opened with), create an API key with sending access, save it as the repository secret `RESEND_API_KEY`, and run the Deploy workflow. A reply to that email goes to the visitor. If an email fails, the request is still at `/admin/ask`, and the reason is in the server log.
+
+Requests are kept in their own table in `ASK_DIR/ask.db`, apart from the chats. They are never sent to the AI. Each is deleted there after six months, or when you delete it, and leaves the backups within seven days. The form keeps working when the monthly money is used up.
 
 ## How an AI answer is made
 

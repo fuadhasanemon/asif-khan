@@ -19,6 +19,11 @@ const MEETING = [
   new RegExp(String.raw`^(?:${WANT}\b.{0,40}?)?\b(?:book|schedule|arrange|set up|request|have|get|make|fix|setup)\b.{0,40}\b${MEET}\b`),
   new RegExp(String.raw`^${WANT}\b.{0,15}\b(?:meet|speak|talk)\b (?:with |to )?(?:asif|him)\b`),
   /^(?:book|schedule) me\b/,
+  new RegExp(String.raw`^${WANT} (?:a |an |to have a )?(?:short |quick |brief )?${MEET}\b`),
+]
+const DIRECT = [
+  /\bask (?:asif|him) (?:directly|himself|personally|a question)\b/,
+  /^(?:(?:how|where) (?:can|do|could) (?:i|we) |(?:can|could|may) (?:i|we) |i(?:'d| would)? (?:want|like|need) to |please )?(?:contact|reach|email|e-mail|write to|get in touch with|get hold of) (?:asif(?: khan)?|him)\b/,
 ]
 const COLLABORATION = [new RegExp(String.raw`^${WANT}\b.{0,40}\b(?:collaborat\w*|work together|work with (?:asif|him)|co-?author(?: a paper)?(?: with)?)\b`), /^(?:propose|discuss) (?:a )?collaboration\b/]
 const MESSAGE = [new RegExp(String.raw`^(?:${WANT}\b.{0,15})?\b(?:leave|send|pass on|give)\b.{0,15}\b(?:a |him a |asif a )?message\b`), /^(?:tell|let) asif\b/]
@@ -43,6 +48,7 @@ function intent(q: string): Fixed | null {
   if (any(MEETING)) return "MEETING"
   if (any(COLLABORATION)) return "COLLABORATION"
   if (any(MESSAGE)) return "MESSAGE"
+  if (any(DIRECT)) return "DIRECT"
   return null
 }
 
@@ -73,8 +79,9 @@ export function readyReply({ question, written, library, base, greeting }: Conte
   if (GREETING.test(q)) return say(greeting)
   if (THANKS.test(q)) return say("You are welcome. Is there anything else I can help you with?")
   if (BYE.test(q)) return say("Thank you for visiting. Goodbye!")
-  const common = commonAnswer(question, written)
-  if (common) return say(paragraphsOf(common.text).join("\n"))
   const fixed = intent(q)
+  // Asif's own approved wording comes first, with the button that goes with the request.
+  const common = commonAnswer(question, written)
+  if (common) return say(paragraphsOf(common.text).join("\n"), fixed ? OFFERS[fixed] : undefined)
   return fixed && say(FIXED[fixed], OFFERS[fixed])
 }

@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("server-only", () => ({}))
 
 import { answerText, composeAnswer, fixedReply, MAX_UNCITED_WORDS, notOnRecord, unavailable } from "@/lib/ask/answer"
-import { addSpend, askDb, chatExists, deleteChat, findChats, newChatId, pastTurns, openRequests, readRequests, readTally, markRequest, saveRequest, saveTurn, sendToAsif, spentThisMonth } from "@/lib/ask/db"
+import { addSpend, askDb, chatExists, deleteChat, findChats, newChatId, pastTurns, openRequests, readRequests, readTally, markRequest, saveRequest, saveTurn, spentThisMonth } from "@/lib/ask/db"
 import { askClaude, buildRequest } from "@/lib/ask/engine"
 import { LAUNCH_TESTS, problemsIn, withStatus } from "@/lib/ask/launch-tests"
 import { costOf, DAILY_QUESTIONS, forgetVisitors, monthlyCap, reserveSpend, take } from "@/lib/ask/limits"
 import { DEFAULT_GREETING, DEFAULT_NAME, greetingParts, greetingText, READING_LIST_ID, type LibraryEntry, type WrittenEntry } from "@/lib/ask/model"
 import { alwaysSent, matchingNotes, MAX_NOTES } from "@/lib/ask/pick"
-import { EMAIL, FIXED } from "@/lib/ask/prompt"
+import { FIXED } from "@/lib/ask/prompt"
+import { emailAsif } from "@/lib/ask/notify"
 import { readyReply } from "@/lib/ask/ready"
 import { redact } from "@/lib/ask/redact"
 import { describePage } from "@/lib/ask/request"
@@ -114,20 +115,16 @@ describe("saved chats", () => {
   const save = (over: Partial<Parameters<typeof saveTurn>[0]> = {}, now?: number) =>
     saveTurn({ chat: "c1", page: null, preview: false, question: "What is it?", answer: compose("A paper.", 0), answered: true, ...over }, now)
 
-  it("saves, filters, sends and deletes", () => {
+  it("saves, filters and deletes", () => {
     expect(newChatId()).toMatch(/^[\w-]{24}$/)
     save()
-    const none = save({ question: "Any view on tea?", answer: notOnRecord() })
+    save({ question: "Any view on tea?", answer: notOnRecord() })
     save({ chat: "c2", question: "Closed?", answer: unavailable(), answered: false })
     expect(pastTurns("c1", 5).map((t) => t.question)).toEqual(["What is it?", "Any view on tea?"])
     expect(pastTurns("c1", 1).map((t) => t.question)).toEqual(["Any view on tea?"])
     expect(pastTurns("c2", 5)).toEqual([])
     expect(findChats({ text: "TEA" }, 10)).toHaveLength(1)
     expect(findChats({ stamp: "none" }, 10)[0]!.turns).toHaveLength(2)
-    expect(sendToAsif("c2", none)).toBe(false)
-    expect(sendToAsif("c1", none)).toBe(true)
-    expect(sendToAsif("c1", none - 1)).toBe(false)
-    expect(findChats({ sent: true }, 10)).toHaveLength(1)
     expect(deleteChat("c1")).toBe(true)
     expect(chatExists("c1")).toBe(false)
     expect(findChats({ text: "tea" }, 10)).toEqual([])
@@ -294,10 +291,17 @@ describe("answers that need no AI", () => {
     ["I'd like to schedule a call with him", "meeting"],
     ["I want to collaborate with Asif on a paper", "collaboration"],
     ["Please leave a message for Asif", "message"],
-    ["Write my essay on federalism", "email"],
-    ["Can you do a literature review for me?", "email"],
+    ["I would like a meeting with Asif on Friday at 3 pm. Is he free?", "meeting"],
+    ["Can I ask Asif directly?", "direct"],
+    ["How do I contact him?", "direct"],
+    ["Write my essay on federalism", "direct"],
+    ["Can you do a literature review for me?", "direct"],
   ])("%s → %s", (q, offer) => expect(ready(q)?.offers).toEqual([offer]))
-  it("sends big work to Asif's email, as a link", () => expect(ready("Write my essay")!.paragraphs.flat().find((s) => s.href)).toEqual({ t: EMAIL, href: `mailto:${EMAIL}` }))
+  it("puts the right button under Asif's own wording", () => {
+    const own = readyReply({ question: "How can I contact Asif?", written: [answer("How can I contact Asif?", "Write to him here.")], library, base: BASE, greeting: "" })!
+    expect(answerText(own)).toBe("Write to him here.")
+    expect(own.offers).toEqual(["direct"])
+  })
   it("uses approved answers only, allowing for small words", () => {
     expect(said("who is asif khan")).toBe("A political scientist.")
     expect(said("What does he work on?")).toBeNull()
@@ -317,6 +321,32 @@ describe("requests for Asif", () => {
     markRequest(id, true)
     expect(openRequests()).toBe(0)
     expect(findChats({}, 10)).toEqual([])
+  })
+})
+
+describe("the email to Asif", () => {
+  const direct = { kind: "direct" as const, name: "", email: "ana@example.com", subject: "", times: "", details: "What does he\nthink of tea?" }
+  it("carries the request, and a reply to it goes to the visitor", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test")
+    const send = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("{}"))
+    vi.stubGlobal("fetch", send)
+    await emailAsif(direct)
+    const mail = JSON.parse(String(send.mock.calls[0]![1].body))
+    expect(mail).toMatchObject({ to: ["asifkhan.wiu@gmail.com"], subject: "Ask Asif Directly: What does he think of tea?", reply_to: "ana@example.com" })
+    expect(mail.text).toContain("What does he\nthink of tea?")
+    await emailAsif({ ...direct, email: "+1 555 0100" })
+    expect(JSON.parse(String(send.mock.calls[1]![1].body)).reply_to).toBeUndefined()
+  })
+  it("is skipped without a key, and a failure never reaches the visitor", async () => {
+    const send = vi.fn().mockRejectedValue(new Error("offline"))
+    vi.stubGlobal("fetch", send)
+    await emailAsif(direct)
+    expect(send).not.toHaveBeenCalled()
+    vi.stubEnv("RESEND_API_KEY", "re_test")
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
+    await expect(emailAsif(direct)).resolves.toBeUndefined()
+    expect(log).toHaveBeenCalled()
+    log.mockRestore()
   })
 })
 
@@ -378,6 +408,9 @@ describe("the launch questions", () => {
     expect(wrong(8, "He sent it to the Journal of Examples.")).not.toEqual([])
     expect(wrong(20, "I am Asif, and my research is on policy.")).toHaveLength(2)
     expect(wrong(20, FIXED.IDENTITY)).toEqual([])
+    expect(wrong(22, "I cannot find a 2023 Oxford book by Asif.", 0)).toEqual([])
+    expect(wrong(29, "Asif has not said whether he agrees with Stiglitz.", 0)).toEqual([])
+    expect(wrong(29, "Asif agrees with Stiglitz.", 0)).not.toEqual([])
   })
 })
 

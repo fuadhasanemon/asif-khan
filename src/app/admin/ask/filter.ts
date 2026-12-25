@@ -8,6 +8,5 @@ export function filterFrom(q: Record<string, string | string[] | undefined>): Ch
   return {
     text: one("text").slice(0, 200) || undefined,
     stamp: Object.hasOwn(STAMPS, stamp) ? (stamp as Stamp) : undefined,
-    sent: one("sent") === "1" || undefined,
   }
 }

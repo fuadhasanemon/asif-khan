@@ -281,7 +281,6 @@
     opacity: 0.6;
     cursor: progress;
   }
-  .chat-sent,
   .chat-sources {
     font-size: 14px;
     line-height: 1.6;
@@ -393,6 +392,7 @@
   }
   .ask-tools {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
     margin-top: 18px;
@@ -530,6 +530,11 @@
     font-weight: 500;
     font-size: 20px;
     letter-spacing: -0.01em;
+  }
+  .ask-form-lead {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ask-soft);
   }
   .ask-form h2:focus {
     outline: none;
