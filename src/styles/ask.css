@@ -1,24 +1,52 @@
-/* AK-47, Asif's AI assistant (/ask): one full screen to talk in, with falling ballots behind it. */
+/* AK-47, Asif's AI assistant (/ask): one quiet screen with a message box. */
 @layer components {
+  body:has(.ask) {
+    --ask-sky: radial-gradient(70% 62% at 50% 40%, #1b5a50 0%, #103a34 45%, #0a231f 100%);
+    --ask-bg: #0a231f;
+    --ask-ink: #f1f7f4;
+    --ask-soft: #b8cec7;
+    --ask-line: rgb(255 255 255 / 16%);
+    --ask-fill: rgb(255 255 255 / 9%);
+    --ask-surface: #14403a;
+    --ask-accent: #84e6d6;
+    --ask-edge-strong: #7fa199;
+    --ask-alert: #ffb3a6;
+    --ask-shadow: 0 24px 60px -20px rgb(0 0 0 / 55%);
+    --ask-send: #62dcc9;
+    --ask-on-send: #0a231f;
+    --ask-cap: #62dcc9;
+    --ask-eye: #62dcc9;
+    --ask-frame: #f4faf7;
+    --ask-lens: #0a231f;
+    --ask-rain-1: #62dcc9;
+    --ask-rain-2: #f4faf7;
+    --ask-rain-3: #ff9d8a;
+    background: var(--ask-sky) no-repeat var(--ask-bg);
+    background-size: 100% 100dvh;
+  }
   .ask {
-    --ask-bg: #fafbf8;
-    --ask-head: 68px;
+    --ask-head: 64px;
     /* Room the message box takes at the foot of the screen. */
-    --ask-foot: 240px;
+    --ask-foot: 150px;
+    --font-sans: var(--font-geist), system-ui, sans-serif;
+    --font-serif: var(--font-sans);
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: calc(100dvh - var(--ask-head));
-    background: var(--ask-bg);
+    font-family: var(--font-sans);
+    color: var(--ask-ink);
+  }
+  .ask a:not(.btn) {
+    color: var(--ask-accent);
   }
   .ask-preview {
     position: relative;
-    z-index: 1;
     margin: 0;
-    padding: 8px 20px;
-    background: var(--color-tint);
-    font-size: 14px;
+    padding: 6px 20px;
+    font-size: 13px;
     text-align: center;
+    color: var(--ask-soft);
   }
   .chat {
     position: relative;
@@ -31,19 +59,19 @@
   .chat > * {
     position: relative;
     width: 100%;
-    max-width: 760px;
+    max-width: 720px;
     margin-inline: auto;
   }
   /* Stays behind the screen while a long conversation scrolls. */
   .chat > .ask-sky {
     position: sticky;
-    top: var(--ask-head);
+    top: 0;
     align-self: center;
     flex: none;
     width: 100vw;
     max-width: calc(100% + 32px);
-    height: calc(100dvh - var(--ask-head));
-    margin: 0 -16px calc(-100dvh + var(--ask-head));
+    height: 100dvh;
+    margin: calc(-1 * var(--ask-head)) -16px calc(-100dvh + var(--ask-head));
     pointer-events: none;
   }
   .chat > .sr {
@@ -52,23 +80,46 @@
     margin: 0;
   }
 
+  /* On this page the site steps back: its name leads home, and nothing else competes with the box. */
+  body:has(.ask) .nav {
+    background: none;
+    border-bottom: 0;
+  }
+  body:has(.ask) .navrow {
+    width: 100%;
+    max-width: none;
+    height: 64px;
+    padding-inline: 24px;
+  }
+  body:has(.ask) .brand {
+    font-size: 16px;
+    color: var(--ask-ink);
+  }
+  body:has(.ask) :is(.nav .progress, .navlinks, .nav-cv, .menu-btn, #contact, .totop) {
+    display: none;
+  }
+
+  body:has(.is-talking) {
+    background-image: none;
+  }
+  body:has(.is-talking) .nav {
+    background: var(--ask-bg);
+  }
+
   /* The opening screen. */
   .ask-hero {
-    margin-block: auto 0;
-    padding-top: 16px;
+    padding-top: clamp(12px, 5.5dvh, 90px);
     text-align: center;
   }
   .ask-stage {
     position: relative;
-    height: min(330px, 37dvh);
+    height: min(240px, 27dvh);
   }
-  .ask-stage .an {
+  .ask-stage .gs {
     position: absolute;
     left: 50%;
     bottom: 0;
-    width: auto;
-    height: calc(var(--seats, 300px) * 0.655);
-    overflow: visible;
+    height: 100%;
     transform: translateX(-50%);
   }
   .ask-stage button {
@@ -76,81 +127,102 @@
     inset: 0;
     width: 100%;
     border: 0;
-    border-radius: 20px;
+    border-radius: 24px;
     background: none;
     cursor: pointer;
   }
+
+  /* The face of the assistant is the mark of Guerrilla Solution. */
+  .gs {
+    display: block;
+    overflow: visible;
+  }
+  .gs-cap {
+    fill: var(--ask-cap);
+    transform-origin: 185px 60px;
+    transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .is-tipped .gs-cap {
+    transform: translateY(-30px) rotate(8deg);
+  }
+  .gs-eyes {
+    fill: var(--ask-eye);
+  }
+  .gs-frame {
+    fill: var(--ask-frame);
+  }
+  /* Nothing behind the face shows through its lenses. */
+  .gs-lens {
+    stroke: var(--ask-lens);
+    stroke-width: 124px;
+    stroke-linecap: round;
+  }
+  .gs circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .ask-stage .gs circle {
+    animation: ask-blink 5.2s infinite;
+  }
+  @keyframes ask-blink {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+  /* Looking something up: it reads along the line. */
+  .chat-wait .gs-eyes {
+    animation: ask-read 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes ask-read {
+    from {
+      transform: translate(-18px, 6px);
+    }
+    to {
+      transform: translate(18px, 6px);
+    }
+  }
   .ask-hero h1 {
-    margin: 14px 0 4px;
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: clamp(27px, 4vw, 40px);
-    line-height: 1.15;
-    letter-spacing: -0.05em;
-    color: var(--color-ledger);
+    margin: 16px 0 4px;
+    font-family: inherit;
+    font-weight: 500;
+    font-size: clamp(29px, 3.8vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--ask-ink);
   }
   .ask-hero > p {
-    margin: 0 auto 34px;
-    color: var(--color-muted-1);
+    margin: 0 auto 36px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ask-soft);
     text-wrap: balance;
   }
 
-  /* The analyst. */
-  .an {
-    display: block;
-  }
-  .an-ink {
-    fill: var(--color-ledger);
-  }
-  .an-bare {
-    fill: var(--ask-bg);
-  }
-  .an-tie {
-    fill: var(--color-docket);
-  }
-  .an-line {
-    fill: none;
-    stroke: var(--color-ledger);
-    stroke-width: 4;
-  }
-  .an-num {
-    font: 700 15px var(--font-serif);
-    fill: var(--color-ledger);
-  }
-  .an-hat {
-    transform-origin: 100px 60px;
-    transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  .is-tipped .an-hat {
-    transform: translate(4px, -12px) rotate(7deg);
-  }
-  .an-bars rect {
-    transform-box: fill-box;
-    transform-origin: bottom;
-    transition: transform 0.25s;
-  }
-
-  /* The conversation: visitors on the right, the analyst on the left. */
+  /* The conversation: visitors on the right, the assistant on the left. */
   .chat-log {
     display: grid;
-    gap: 30px;
-    margin-block: 32px 28px;
+    gap: 36px;
+    margin-block: 28px 32px;
     padding: 0;
     list-style: none;
   }
   .chat-turn {
     display: grid;
-    gap: 22px;
-    scroll-margin: 96px 0 var(--ask-foot);
+    gap: 26px;
+    scroll-margin: 88px 0 var(--ask-foot);
   }
   .chat-you {
     justify-self: end;
-    max-width: 82%;
+    max-width: 80%;
     margin: 0;
-    padding: 12px 18px;
-    background: var(--color-ledger);
-    color: var(--color-paper);
-    border-radius: 18px 18px 4px 18px;
+    padding: 10px 18px;
+    background: var(--ask-fill);
+    border-radius: 22px;
     font-size: 16px;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -159,23 +231,22 @@
   .chat-reply,
   .chat-wait {
     position: relative;
-    min-height: 52px;
-    padding-left: 68px;
+    min-height: 28px;
+    padding-left: 56px;
   }
   .chat-reply {
     display: grid;
-    gap: 12px;
+    gap: 14px;
     align-content: start;
     font-size: 16px;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
-  :is(.chat-reply, .chat-wait) > .an {
+  :is(.chat-reply, .chat-wait) > .gs {
     position: absolute;
     left: 0;
-    top: 0;
-    width: 52px;
-    height: 52px;
+    top: 1px;
+    width: 38px;
   }
   .chat-reply > p {
     margin: 0;
@@ -183,30 +254,28 @@
   .chat-reply :is(a, button) {
     scroll-margin-bottom: var(--ask-foot);
   }
-  /* An answer on its way: the 47 seats are counted, left to right. */
-  .chat-count {
-    display: block;
-    width: 150px;
-  }
-  .chat-count circle {
-    fill: #d5dcd5;
-    animation: ask-seat 1.5s infinite;
-  }
-  @keyframes ask-seat {
-    12%,
-    80% {
-      fill: var(--color-docket);
-    }
-  }
   .chat-next {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 14px;
+    gap: 10px;
     align-items: center;
     margin: 0;
   }
-  .chat .btn {
+  .ask .btn {
+    border: 1px solid var(--ask-edge-strong);
     border-radius: 24px;
+    background: none;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--ask-ink);
+  }
+  .ask .btn:hover {
+    background: var(--ask-fill);
+  }
+  .ask .btn-ink {
+    border-color: transparent;
+    background: var(--ask-send);
+    color: var(--ask-on-send);
   }
   .chat .btn[aria-disabled="true"] {
     opacity: 0.6;
@@ -216,7 +285,7 @@
   .chat-sources {
     font-size: 14px;
     line-height: 1.6;
-    color: var(--color-muted-1);
+    color: var(--ask-soft);
   }
   .chat-sources p {
     margin: 0;
@@ -224,31 +293,33 @@
   .chat-thanks {
     margin-block: 24px;
     padding: 16px 20px;
-    background: var(--color-tint);
+    background: var(--ask-fill);
     border-radius: 20px;
     line-height: 1.6;
   }
   .chat-problem {
     margin: 0 0 10px;
     font-size: 15px;
-    color: #a3261a;
+    color: var(--ask-alert);
   }
   .chat-notice {
     margin: 0;
     font-size: 14px;
     line-height: 1.6;
-    color: var(--color-muted-1);
+    color: var(--ask-soft);
   }
 
   /* The message box. */
   .ask-dock {
-    padding-bottom: 8px;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
   }
   .is-talking .ask-dock {
     position: sticky;
     bottom: 0;
+    flex: none;
     margin-top: auto;
-    padding-top: 14px;
     background: var(--ask-bg);
   }
   /* Beside an open form it would cover the fields. */
@@ -256,59 +327,40 @@
     position: relative;
   }
   .ask-box {
-    padding: 12px 12px 10px 20px;
-    background: #fff;
-    border: 2px solid var(--color-ledger);
-    border-radius: 20px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px 8px 8px 24px;
+    background: var(--ask-surface);
+    border: 1px solid var(--ask-line);
+    border-radius: 30px;
+    box-shadow: var(--ask-shadow);
+    transition: border-color 0.15s;
   }
   .ask-box:focus-within {
-    border-color: var(--color-docket);
+    border-color: var(--ask-edge-strong);
   }
   .ask-box textarea {
-    display: block;
+    flex: 1;
     field-sizing: content;
-    width: 100%;
-    min-height: 38px;
-    max-height: 160px;
-    padding: 4px 0 8px;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 180px;
+    padding: 10px 0;
     border: 0;
     background: none;
     font: inherit;
-    font-size: 17px;
-    line-height: 1.5;
-    color: var(--color-graphite);
+    font-size: 16px;
+    line-height: 24px;
+    color: inherit;
     resize: none;
     outline: none;
   }
   .ask-box textarea::placeholder {
-    color: #5a655f;
+    color: var(--ask-soft);
     opacity: 1;
   }
-  .ask-tools {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: -9px;
-  }
-  .ask-tools button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-ledger);
-    cursor: pointer;
-  }
-  .ask-tools button:hover {
-    background: var(--color-tint);
-  }
-  .ask-tools svg {
+  .ask-dock svg {
     width: 18px;
     height: 18px;
     fill: none;
@@ -317,49 +369,87 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .ask-tools .ask-send {
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    margin-left: auto;
+  .ask-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
     padding: 0;
+    border: 0;
     border-radius: 50%;
-    background: var(--color-ledger);
-    color: #fff;
+    background: var(--ask-send);
+    color: var(--ask-on-send);
+    cursor: pointer;
+    transition: background-color 0.15s;
   }
-  .ask-tools .ask-send:hover {
-    background: var(--color-docket);
+  .ask-send:hover {
+    filter: brightness(1.12);
   }
-  .ask-tools .ask-send[aria-disabled="true"] {
-    opacity: 0.6;
-    cursor: progress;
+  .ask-send[aria-disabled="true"] {
+    background: var(--ask-fill);
+    color: var(--ask-soft);
+    cursor: default;
+  }
+  .ask-tools {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .ask-tools button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ask-soft);
+    cursor: pointer;
+  }
+  .ask-tools button:hover {
+    background: var(--ask-fill);
+    color: var(--ask-ink);
   }
   .chat :focus-visible:not(textarea) {
-    outline: 2px solid var(--color-docket);
-    outline-offset: 3px;
+    outline: 2px solid var(--ask-accent);
+    outline-offset: 2px;
   }
   .ask-how {
-    max-width: 72ch;
-    margin: 16px auto 0;
+    margin: 10px 0 0;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.55;
     text-align: center;
     text-wrap: balance;
-    color: var(--color-muted-1);
+    color: var(--ask-soft);
   }
   .ask-fine {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0 14px;
-    margin: 4px -44px 0;
+    gap: 0 12px;
+    margin-top: auto;
+    padding: 4px 0;
     font-size: 13px;
     text-align: center;
-    color: #59645f;
+    color: var(--ask-soft);
   }
   .ask-fine p {
     margin: 0;
+  }
+  /* The opening screen spreads its small print along the foot of the page. */
+  .chat:not(.is-talking) .ask-fine {
+    width: min(1180px, 100vw - 48px);
+    margin-inline: 50%;
+    translate: -50%;
+  }
+  .ask-credit {
+    margin-right: auto !important;
   }
   .ask-link,
   .chat-copy {
@@ -373,17 +463,24 @@
     color: inherit;
     cursor: pointer;
   }
-  .chat-copy {
-    color: var(--color-docket);
-  }
   .ask-link.is-danger {
-    color: #a3261a;
+    color: var(--ask-alert);
   }
-  .ask-fine .motion-toggle,
-  .ask-fine .motion-toggle:is(:hover, [aria-pressed="true"]) {
+  /* Only its two bars are drawn; the name stays for screen readers. */
+  .ask-fine .motion-toggle {
+    justify-content: center;
+    gap: 0;
+    width: 44px;
     padding: 0;
-    font-size: 13px;
-    color: inherit;
+    font-size: 0;
+  }
+  .ask-fine .motion-toggle:is(*, :hover, [aria-pressed="true"]) {
+    color: var(--ask-soft);
+  }
+  .ask-fine .mt-icon {
+    width: 8px;
+    height: 9px;
+    border-width: 0 2px;
   }
   .ask-dialog {
     max-width: min(560px, 100vw - 32px);
@@ -391,24 +488,23 @@
     margin: auto;
     padding: 0;
     border: 0;
-    border-radius: 20px;
-    background: #fff;
+    border-radius: 24px;
+    background: var(--ask-surface);
     font-size: 15px;
     line-height: 1.65;
-    color: var(--color-graphite);
+    color: var(--ask-ink);
   }
   .ask-dialog > div {
     padding: 26px 28px;
   }
   .ask-dialog::backdrop {
-    background: rgb(18 49 44 / 45%);
+    background: rgb(29 35 33 / 40%);
   }
   .ask-dialog h2 {
     margin: 0;
-    font-family: var(--font-serif);
-    font-weight: 600;
+    font-family: inherit;
+    font-weight: 500;
     font-size: 20px;
-    color: var(--color-ledger);
   }
   .ask-dialog p {
     margin: 14px 0;
@@ -421,19 +517,19 @@
     scroll-margin-top: 92px;
     gap: 18px 20px;
     padding: 26px 28px;
-    background: #fff;
-    border: 2px solid var(--color-ledger);
-    border-radius: 20px;
+    background: var(--ask-surface);
+    border: 1px solid var(--ask-line);
+    border-radius: 24px;
   }
   .ask-form :is(h2, .is-wide) {
     grid-column: 1 / -1;
     margin: 0;
   }
   .ask-form h2 {
-    font-family: var(--font-serif);
+    font-family: inherit;
     font-weight: 500;
     font-size: 20px;
-    color: var(--color-ledger);
+    letter-spacing: -0.01em;
   }
   .ask-form h2:focus {
     outline: none;
@@ -444,10 +540,10 @@
     align-content: start;
     min-width: 0;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
   .ask-form ::placeholder {
-    color: var(--color-muted-1);
+    color: var(--ask-soft);
     opacity: 1;
   }
   .ask-form .ask-form-trap {
@@ -459,14 +555,14 @@
     width: 100%;
     min-width: 0;
     padding: 11px 14px;
-    background: #fff;
-    border: 1px solid #7d8781;
-    border-radius: 10px;
+    background: var(--ask-surface);
+    border: 1px solid var(--ask-edge-strong);
+    border-radius: 12px;
     font: inherit;
     font-size: 16px;
     font-weight: 400;
     line-height: 1.5;
-    color: var(--color-graphite);
+    color: inherit;
     resize: vertical;
   }
 
@@ -492,49 +588,57 @@
     border-color: var(--color-ledger);
   }
 
-  /* The message box sits where this button would be. */
-  body:has(.ask) .totop {
-    display: none;
-  }
-
-  @media (max-width: 880px) {
-    .ask-fine {
-      margin-inline: 0;
-    }
-  }
   @media (max-width: 760px) {
-    .ask {
-      --ask-head: 60px;
+    .ask-hero {
+      margin-block: auto;
+      padding-block: 8px 24px;
     }
     .ask-stage {
-      height: min(230px, 28dvh);
+      height: min(190px, 25dvh);
     }
     .ask-hero > p {
-      margin-bottom: 26px;
+      margin-bottom: 0;
       font-size: 15px;
     }
-    .ask-how {
-      margin-top: 12px;
-      font-size: 13px;
-      line-height: 1.5;
+    .ask-dock {
+      flex: none;
+    }
+    .ask-box {
+      padding-left: 20px;
     }
     .ask-tools {
       gap: 0;
+      margin-top: 6px;
     }
     .ask-tools button {
-      padding: 0 9px;
+      padding: 0 12px;
+      font-size: 14px;
     }
-    .ask-tools button:not(.ask-send) svg {
-      display: none;
+    .ask-how {
+      margin-top: 2px;
+      font-size: 13px;
+    }
+    .ask-fine {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .chat:not(.is-talking) .ask-fine {
+      width: auto;
+      margin-inline: 0;
+      translate: none;
+    }
+    .ask-credit {
+      order: 9;
+      flex-basis: 100%;
+      margin: -4px 0 8px !important;
+      text-wrap: balance;
     }
     .chat-reply,
     .chat-wait {
-      min-height: 40px;
-      padding-left: 52px;
+      padding-left: 46px;
     }
-    :is(.chat-reply, .chat-wait) > .an {
-      width: 40px;
-      height: 40px;
+    :is(.chat-reply, .chat-wait) > .gs {
+      width: 34px;
     }
     .ask-form {
       grid-template-columns: minmax(0, 1fr);
@@ -546,20 +650,21 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .chat-count circle {
-      animation: none;
-      fill: var(--color-docket);
+    .gs :is(circle, .gs-eyes) {
+      animation: none !important;
     }
-    .an :is(.an-hat, rect) {
+    .gs-cap {
+      transition: none;
+    }
+    .ask :is(.ask-box, .ask-send) {
       transition: none;
     }
     .ask-fine .motion-toggle {
       display: none;
     }
   }
-  html[data-motion-paused] .chat-count circle {
+  html[data-motion-paused] :is(.gs circle, .gs-eyes) {
     animation: none;
-    fill: var(--color-docket);
   }
 }
 @media print {

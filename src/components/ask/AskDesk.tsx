@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import { MotionToggle, useMotionPaused } from "@/components/motion/MotionToggle"
 import { CopyButton } from "@/components/site/CopyButton"
+import { CurrentYear } from "@/components/site/CurrentYear"
 import type { Answer } from "@/lib/ask/answer"
 import { ASK_PATH, MAX_QUESTION, REQUESTS, type RequestKind } from "@/lib/ask/model"
 
-import { Analyst } from "./Analyst"
-import { startBallots, type Field } from "./ballots"
-import { Count } from "./Count"
+import { Avatar } from "./Mark"
 import { PrivacyDialog } from "./PrivacyDialog"
+import { startRain, type Rain } from "./rain"
 import { RequestForm } from "./RequestForm"
 
 type Call = (path: string, method: string, body: unknown) => Promise<{ ok: boolean; data: Record<string, unknown> }>
@@ -39,7 +39,7 @@ function remember(saved: Saved) {
 }
 
 const NO_ANSWER = "No answer came back. Please check your connection and try again."
-/** The three requests, as short buttons in the message box. */
+/** The three requests, as short buttons under the message box. */
 const TOOLS: Record<RequestKind, { label: string; icon: React.ReactNode }> = {
   meeting: { label: "Meet", icon: <path d="M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /> },
   collaboration: { label: "Collaborate", icon: <path d="M12.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM20.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" /> },
@@ -79,16 +79,16 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
   const sky = useRef<HTMLCanvasElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const box = useRef<HTMLDivElement>(null)
-  const ballots = useRef<Field>(null)
+  const rain = useRef<Rain>(null)
   const [tipped, setTipped] = useState(false)
   const reduced = useReducedMotion()
   const still = useMotionPaused() || reduced
   useEffect(() => {
-    const running = startBallots({ canvas: sky.current!, places: () => ({ stage: stage.current, box: box.current }), still })
-    ballots.current = running
+    const running = startRain({ canvas: sky.current!, places: () => ({ stage: stage.current, box: box.current }), still })
+    rain.current = running
     return () => running.stop()
   }, [still])
-  useEffect(() => ballots.current?.refresh(), [talking])
+  useEffect(() => rain.current?.refresh(), [talking])
   useEffect(() => {
     if (!tipped) return
     const id = setTimeout(() => setTipped(false), 520)
@@ -194,13 +194,13 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
       <div className={talking ? "sr" : "ask-hero"}>
         {talking ? null : (
           <div ref={stage} className={`ask-stage${tipped ? " is-tipped" : ""}`}>
-            <Analyst />
+            <Avatar />
             <button
               type="button"
-              aria-label={`${name}. Press to throw the ballots in the air`}
+              aria-label={`${name}. Press to throw the symbols in the air`}
               onClick={() => {
                 setTipped(true)
-                ballots.current?.toss()
+                rain.current?.toss()
               }}
             />
           </div>
@@ -224,8 +224,7 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
             <li className="chat-turn" ref={latest} aria-hidden="true">
               <p className="chat-you">{asking}</p>
               <div className="chat-wait">
-                <Analyst />
-                <Count />
+                <Avatar />
               </div>
             </li>
           ) : null}
@@ -277,7 +276,7 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
               id="ask-q"
               rows={1}
               maxLength={MAX_QUESTION}
-              placeholder="Ask me about Asif’s work"
+              placeholder="Ask about Asif’s work"
               value={question}
               aria-describedby="ask-notice"
               onChange={(e) => setQuestion(e.target.value)}
@@ -289,6 +288,15 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
                 }
               }}
             />
+            <button type="submit" className="ask-send" aria-label="Send" aria-disabled={busy || !question.trim()}>
+              <Icon>
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </Icon>
+            </button>
+          </div>
+        </form>
+        {talking ? null : (
+          <>
             <div className="ask-tools">
               {KINDS.map((k) => (
                 <button key={k} type="button" title={REQUESTS[k]} onClick={() => open(k)}>
@@ -296,21 +304,18 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
                   {TOOLS[k].label}
                 </button>
               ))}
-              <button type="submit" className="ask-send" aria-label="Send" aria-disabled={busy}>
-                <Icon>
-                  <path d="M12 19V5M6 11l6-6 6 6" />
-                </Icon>
-              </button>
             </div>
-          </div>
-        </form>
-        {talking ? null : (
-          <p className="ask-how">
-            Ask about Asif’s papers, his datasets and the books he has read. Use the buttons to request a meeting, propose a collaboration or leave a message. For
-            essays, code or bigger research, please <a href={`mailto:${email}`}>email Asif</a>.
-          </p>
+            <p className="ask-how">
+              Ask about Asif’s papers, datasets and books. For essays, code or bigger research, please <a href={`mailto:${email}`}>email Asif</a>.
+            </p>
+          </>
         )}
         <div className="ask-fine">
+          {talking ? null : (
+            <p className="ask-credit">
+              Engineered and powered by Guerrilla Solution. © <CurrentYear /> All rights reserved.
+            </p>
+          )}
           <p id="ask-notice">{name} can make mistakes. Chats are saved to improve it.</p>
           <PrivacyDialog name={name} />
           {exchanges.length ? (
@@ -350,7 +355,7 @@ function Reply({ name, email, exchange, onOpen, onSend }: ReplyProps) {
   const unknown = answer.stamps.includes("none") && exchange.turn !== null && !exchange.closed
   return (
     <div className="chat-reply">
-      <Analyst />
+      <Avatar />
       <span className="sr">{name}: </span>
       {answer.paragraphs.map((p, i) => (
         <p key={i}>
