@@ -58,6 +58,18 @@ test.describe("404, sitemap, robots", () => {
     await expect(page.locator(".nav")).toBeVisible()
   })
 
+  test("missing publications and the hidden gallery answer 404 behind the HTTPS proxy too", async ({ request }) => {
+    // The headers Nginx sends (deploy/nginx/nextjs-proxy.conf).
+    const headers = { "X-Forwarded-Proto": "https", "X-Forwarded-Host": "asifkhan.net" }
+    for (const path of ["/publications/no-such-paper", "/publications/no-such-paper/bib", "/talks-and-events"]) {
+      for (const h of [{}, headers]) {
+        const res = await request.get(path, { headers: h })
+        expect(res.status(), path).toBe(404)
+        expect(await res.text()).toContain("Page not found")
+      }
+    }
+  })
+
   test("sitemap lists home, the index, both dataset explorers and every publication; robots points to it", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text()
     expect(sitemap.match(/<loc>/g)).toHaveLength(4 + publications.length)

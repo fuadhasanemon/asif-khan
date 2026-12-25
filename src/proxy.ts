@@ -18,13 +18,23 @@ import { galleryIsPublic } from "@/lib/gallery/store"
  */
 const SLUGS = new Set(publications.map((p) => p.slug))
 
+/**
+ * Behind Nginx the request URL says https, but this server itself speaks http.
+ * A rewrite to https counts as another website, and fetching it fails (500).
+ */
+function notFoundPage(request: NextRequest) {
+  const url = new URL("/_not-here", request.url)
+  url.protocol = "http:"
+  return NextResponse.rewrite(url)
+}
+
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === GALLERY_PATH) {
-    return (await galleryIsPublic()) ? NextResponse.next() : NextResponse.rewrite(new URL("/_hidden-gallery", request.url))
+    return (await galleryIsPublic()) ? NextResponse.next() : notFoundPage(request)
   }
   const slug = request.nextUrl.pathname.split("/")[2] ?? ""
   if (SLUGS.has(decodeURIComponent(slug))) return NextResponse.next()
-  return NextResponse.rewrite(new URL("/_unknown-publication", request.url))
+  return notFoundPage(request)
 }
 
 export const config = {
