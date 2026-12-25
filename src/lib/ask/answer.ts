@@ -109,6 +109,15 @@ const cardKey = (e: LibraryEntry) => (e.stamp === "note" || e.stamp === "profile
 
 export const answerText = (a: Answer) => a.paragraphs.map((p) => p.map((s) => s.t).join("")).join("\n\n")
 
+/** A long reply that cites nothing can't be checked, so visitors never see it. A fixed reply is short, or safe at any length. */
+const unsupported = (text: string, fixed: Fixed | null) => words(text).length > MAX_UNCITED_WORDS && fixed !== "DISTRESS" && !/\b988\b/.test(text)
+
+/** True when the reply would be replaced for want of a source, so that the question is worth asking once more. */
+export function lacksSources(blocks: ReplyBlock[]): boolean {
+  const text = blocks.map((b) => b.text).join("")
+  return !blocks.some((b) => b.citations?.length) && unsupported(text, fixedReply(text))
+}
+
 /** Returns null when the reply holds no text at all. */
 export function composeAnswer(blocks: ReplyBlock[], library: LibraryEntry[], base: string): Answer | null {
   const allowed = libraryLinks(library, base)
@@ -142,7 +151,7 @@ export function composeAnswer(blocks: ReplyBlock[], library: LibraryEntry[], bas
   if (fixed && OFFERS[fixed]) answer.offers = OFFERS[fixed]
 
   if (!cited.length) {
-    if (words(text).length > MAX_UNCITED_WORDS && fixed !== "DISTRESS" && !/\b988\b/.test(text)) return notOnRecord()
+    if (unsupported(text, fixed)) return notOnRecord()
     answer.stamps = fixed && fixed !== "NOT_ON_RECORD" ? [] : ["none"]
     return answer
   }
