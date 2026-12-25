@@ -24,10 +24,11 @@ export function CvViewer({ pages, version }: { pages: number; version: string })
     onContextMenu={event => event.preventDefault()}
     onCopy={event => event.preventDefault()}
     onDragStart={event => event.preventDefault()}>
-    {Array.from({ length: pages }, (_, i) => <div className="cv-sheet" key={i}>
+    {Array.from({ length: pages }, (_, i) => <figure className="cv-sheet" key={i}>
       {/* The public reading copy is an image. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/cv/pages/${i + 1}?v=${version}`} alt={`CV page ${i + 1}`} draggable={false} />
-    </div>)}
+      <img src={`/cv/pages/${i + 1}?v=${version}`} alt={`CV page ${i + 1}`} width={1224} height={1584} loading={i ? "lazy" : "eager"} draggable={false} />
+      <figcaption>Page {i + 1} of {pages}</figcaption>
+    </figure>)}
   </div>
 }

@@ -16,6 +16,6 @@ execFileSync(process.execPath, [resolve("scripts/render-cv.mjs"), join(dest, "cv
 const pages = (await readdir(dest)).filter(f => /^page-\d+\.png$/.test(f)).length
 if (!pages) throw new Error("No pages rendered.")
 const tmp = join(root, randomUUID() + ".tmp")
-await writeFile(tmp, JSON.stringify({ version, pages }), { mode: 0o600 })
+await writeFile(tmp, JSON.stringify({ version, pages, updated: new Date().toISOString() }), { mode: 0o600 })
 await rename(tmp, join(root, "current.json"))
 console.log(`CV installed with ${pages} pages.`)
