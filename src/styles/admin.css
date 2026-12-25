@@ -326,6 +326,9 @@
     border-color: var(--color-ledger);
     color: var(--color-paper);
   }
+  .stats-more {
+    margin: 16px 0 0;
+  }
   .stats-tiles {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -446,6 +449,7 @@
     padding-left: 12px;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .stats-scroll .stats-table {
     min-width: 860px;

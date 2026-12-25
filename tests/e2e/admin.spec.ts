@@ -31,9 +31,11 @@ test.describe("admin panel", () => {
   })
 
   test("statistics count a real page view and need a session", async ({ page, browser, request }) => {
-    for (const path of ["/stats", "/stats/asifkhan.net/", "/admin/stats"]) {
+    for (const path of ["/stats", "/stats/asifkhan.net/", "/admin/stats", "/admin/stats/server"]) {
       const html = await (await request.get(path)).text()
+      expect(html).toContain("Sign in")
       expect(html).not.toContain("Latest visitors")
+      expect(html).not.toContain("1,234")
     }
     expect((await request.get("/admin/stats/asifkhan.net")).url()).toMatch(/\/admin$/)
 
@@ -55,7 +57,14 @@ test.describe("admin panel", () => {
     await page.getByRole("link", { name: "24 hours" }).click()
     await expect(page.getByRole("heading", { name: "Unique visitors per hour" })).toBeVisible()
 
-    await page.getByRole("link", { name: "server log report" }).click()
+    // The GoAccess numbers: a summary here, the detail on their own page, and the full report.
+    await expect(page.locator(".stats-more")).toContainText("1,234 requests, 321 unique visitors, 1.34 GB sent")
+    await page.getByRole("link", { name: "See all traffic and bots" }).click()
+    await expect(page.getByRole("heading", { name: "All traffic and bots" })).toBeVisible()
+    await expect(page.locator(".stats-tiles:visible")).toContainText("known bots121")
+    await expect(page.getByRole("row", { name: /bingbot/ })).toContainText("81")
+    await expect(page.getByRole("row", { name: /Bangladesh/ })).toContainText("7")
+    await page.getByRole("link", { name: "Open the full GoAccess report" }).click()
     await expect(page.getByRole("heading", { name: "Sample visitor report" })).toBeVisible()
     const report = await page.reload()
     expect(report?.headers()["content-security-policy"]).toContain("sandbox")

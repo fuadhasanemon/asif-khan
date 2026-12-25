@@ -5,8 +5,9 @@ import { Suspense } from "react"
 
 import { LoginForm } from "@/components/admin/AdminForms"
 import { AutoRefresh } from "@/components/admin/AutoRefresh"
+import { Bars, number, Ranking, size, StatsTabs, Tile } from "@/components/admin/StatsParts"
+import { serverTraffic } from "@/lib/admin/goaccess"
 import { adminEnabled, isSignedIn } from "@/lib/admin/session"
-import { DEFAULT_STATS_SITE, hasStatsReport } from "@/lib/admin/stats"
 import { locationReady } from "@/lib/stats/location"
 import { HOUR, RANGES, rangeFor, rangeStart, summarize, type Range, type Row } from "@/lib/stats/summary"
 import { KEEP_DAYS, readVisits, visitsDir } from "@/lib/stats/visits"
@@ -21,7 +22,8 @@ export default function StatsPage({ searchParams }: PageProps<"/admin/stats">) {
   )
 }
 
-const number = (n: number) => n.toLocaleString("en")
+const rows = (list: Row[]) => list.map((r) => ({ name: r.name, visitors: r.visitors, more: [number(r.views)] }))
+const plural = (n: number, word: string) => `${number(n)} ${word}${n === 1 ? "" : "s"}`
 
 function ago(t: number, now: number) {
   const minutes = Math.floor((now - t) / 60_000)
@@ -44,7 +46,7 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
 
   const range = rangeFor((await searchParams).range)
   const now = new Date().getTime()
-  const [visits, located, oldReport] = await Promise.all([readVisits(rangeStart(range, now)), locationReady(), hasStatsReport(DEFAULT_STATS_SITE)])
+  const [visits, located, traffic] = await Promise.all([readVisits(rangeStart(range, now)), locationReady(), serverTraffic()])
   const s = summarize(visits, range, now)
 
   return (
@@ -54,7 +56,8 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
         <Link href="/admin">Admin</Link>
       </p>
       <h1 className="admin-h1">Visitor statistics</h1>
-      <p className="admin-muted">Updates by itself every 30 seconds. Known bots are left out.</p>
+      <StatsTabs current="people" />
+      <p className="admin-muted">People who opened this website, counted since December 25, 2026. Updates by itself every 30 seconds. Known bots are left out.</p>
       {!visitsDir() ? <p className="admin-note is-warn">Visits are not being recorded: VISITS_DIR is not set on this server. See ANALYTICS.md.</p> : null}
       {!located ? <p className="admin-note is-warn">Locations are off: the location database is missing on this server. See ANALYTICS.md.</p> : null}
 
@@ -73,9 +76,19 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
         <Tile label="Active in the last 5 minutes" value={s.activeNow} />
       </dl>
 
-      <Bars bars={s.bars} range={range} />
+      {traffic ? (
+        <p className="admin-note stats-more">
+          All server traffic, bots included, {traffic.from} to {traffic.to}: {number(traffic.requests)} requests, {number(traffic.visitors)} unique visitors, {size(traffic.bytes)} sent.{" "}
+          <Link href="/admin/stats/server">See all traffic and bots</Link>
+        </p>
+      ) : null}
 
-      <Ranking title="Where visitors are" column="Location" rows={s.places} empty="No visits in this period yet." />
+      <Bars
+        title={`Unique visitors per ${range.step === HOUR ? "hour" : range.key === "52w" ? "week" : "day"}`}
+        bars={s.bars.map((b) => ({ key: b.t, label: barLabel(b.t, range), value: b.visitors, tip: `${plural(b.visitors, "visitor")}, ${plural(b.views, "view")}` }))}
+      />
+
+      <Ranking title="Where visitors are" columns={["Location", "Visitors", "Views"]} rows={rows(s.places)} empty="No visits in this period yet." />
 
       <section className="stats-block">
         <h2 className="admin-h2">Latest visitors</h2>
@@ -118,93 +131,14 @@ async function Stats({ searchParams }: Pick<PageProps<"/admin/stats">, "searchPa
         {s.latest.length > 25 ? <p className="admin-help">Showing the latest 25 of {number(s.latest.length)}.</p> : null}
       </section>
 
-      <Ranking title="Pages" column="Page" rows={s.pages} empty="No visits in this period yet." />
-      <Ranking title="Networks" column="Internet provider or organization" rows={s.networks} empty="No networks known in this period yet." />
-      <Ranking title="Came from" column="Website" rows={s.sources} empty="No links from other websites in this period yet." />
+      <Ranking title="Pages" columns={["Page", "Visitors", "Views"]} rows={rows(s.pages)} empty="No visits in this period yet." />
+      <Ranking title="Networks" columns={["Internet provider or organization", "Visitors", "Views"]} rows={rows(s.networks)} empty="No networks known in this period yet." />
+      <Ranking title="Came from" columns={["Website", "Visitors", "Views"]} rows={rows(s.sources)} empty="No links from other websites in this period yet." />
 
       <p className="admin-help stats-foot">
         Locations are estimates from the internet address and can be wrong, most of all for phones and VPNs. The address itself is not stored.
         Visits are kept for {KEEP_DAYS} days. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.
-        {oldReport ? (
-          <>
-            {" "}
-            Earlier visits are in the <a href={`/admin/stats/${DEFAULT_STATS_SITE}`}>server log report</a>.
-          </>
-        ) : null}
       </p>
     </>
-  )
-}
-
-function Tile({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{number(value)}</dd>
-    </div>
-  )
-}
-
-function Bars({ bars, range }: { bars: { t: number; visitors: number; views: number }[]; range: Range }) {
-  const top = Math.max(1, ...bars.map((b) => b.visitors))
-  const unit = range.step === HOUR ? "hour" : range.key === "52w" ? "week" : "day"
-  return (
-    <section className="stats-block">
-      <h2 className="admin-h2">Unique visitors per {unit}</h2>
-      <div className="stats-plot">
-        <span className="stats-top">{number(top)}</span>
-        <ol className="stats-bars" aria-label={`Unique visitors per ${unit}`}>
-          {bars.map((b, i) => {
-            const text = `${barLabel(b.t, range)}: ${number(b.visitors)} ${b.visitors === 1 ? "visitor" : "visitors"}, ${number(b.views)} ${b.views === 1 ? "view" : "views"}`
-            return (
-              <li key={b.t} className={i > bars.length / 2 ? "is-right" : undefined}>
-                <span className="stats-bar" style={{ height: `${(b.visitors / top) * 100}%` }} />
-                <span className="stats-tip">{text}</span>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-      <p className="stats-axis" aria-hidden>
-        <span>{barLabel(bars[0]!.t, range)}</span>
-        <span>{barLabel(bars[bars.length - 1]!.t, range)}</span>
-      </p>
-    </section>
-  )
-}
-
-function Ranking({ title, column, rows, empty }: { title: string; column: string; rows: Row[]; empty: string }) {
-  const shown = rows.slice(0, 20)
-  const top = shown[0]?.visitors ?? 1
-  return (
-    <section className="stats-block">
-      <h2 className="admin-h2">{title}</h2>
-      {shown.length ? (
-        <table className="stats-table">
-          <thead>
-            <tr>
-              <th scope="col">{column}</th>
-              <th scope="col" className="num">Visitors</th>
-              <th scope="col" className="num">Views</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r) => (
-              <tr key={r.name}>
-                <td>
-                  {r.name}
-                  <span className="stats-share" style={{ width: `${(r.visitors / top) * 100}%` }} />
-                </td>
-                <td className="num">{number(r.visitors)}</td>
-                <td className="num">{number(r.views)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="admin-muted">{empty}</p>
-      )}
-      {rows.length > shown.length ? <p className="admin-help">Showing the top {shown.length} of {number(rows.length)}.</p> : null}
-    </section>
   )
 }

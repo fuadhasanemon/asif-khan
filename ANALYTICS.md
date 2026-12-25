@@ -36,8 +36,17 @@ sets. If every visitor shows as one, or none are counted, check that line in
 
 # Server log report (GoAccess)
 
-A second, older report, built from the Nginx logs every night. It covers visits
-from before the statistics page existed, and includes bots.
+A second set of numbers, built from the Nginx logs every night. It covers every
+request, bots included, and visits from before the statistics page existed. The
+tab *All traffic and bots* at https://asifkhan.net/admin/stats/server shows it
+with known bots on their own, and links to the full GoAccess report.
+
+**It covers every website on the server** while they share
+`/var/log/nginx/access.log`; that log does not say which site a request was for.
+To count asifkhan.net alone from then on, add
+`access_log /var/log/nginx/asifkhan.net.access.log;` to its HTTPS `server` block
+and reload Nginx. The report then starts again from that day, so keep a copy of
+`/var/www/stats/asifkhan.net/index.html` first.
 
 ## Install (once per server)
 
@@ -48,8 +57,7 @@ sudo bash scripts/setup-analytics.sh
 
 ## Reading the report
 
-When `/var/www/stats/asifkhan.net/index.html` exists, the statistics page links
-to it at the bottom. It is served at
+The site reads `/var/www/stats/asifkhan.net/index.html`. The full report is at
 https://asifkhan.net/admin/stats/asifkhan.net, behind the same sign-in.
 
 Older setups used a `location /stats/` block in Nginx with its own login. If
