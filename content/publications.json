@@ -197,7 +197,7 @@
     "area": "count",
     "methods": [],
     "related": [],
-    "abstract": null
+    "abstract": "The governments of Bangladesh and Pakistan disagree about the dead of the war of 1971. This interactive visual dataset records where each state gives a figure for the dead and where it speaks without one. It covers the official documents of the two states in Bangla, Urdu and English, the fifty-five judgments of the International Crimes Tribunals from 2013 to 2024, the national-day messages of Bangladesh’s heads of state and government from 2003 to 2026, the statements the two governments made to or about each other on 1971 from 1974 to 2025, and Bangladesh’s statements in the general debate of the UN General Assembly from 2009 to 2025. Each figure is shown as the source states it, with the voice in which it is stated and the source that holds it. The dataset does not estimate the number of the dead, and no figure on this page is presented as the correct one."
   },
   {
     "id": "p21",
@@ -221,7 +221,7 @@
     "area": "count",
     "methods": [],
     "related": [],
-    "abstract": null
+    "abstract": "This interactive visual dataset records who served on the Election Commission of Bangladesh, from the appointment of the first Chief Election Commissioner in July 1972 to December 2026, and documents what the sources report about each of the fourteen parliamentary election records that the Commission oversaw, including the election called for January 2007 and cancelled. From 1990 onward, the records are also coded into variables. Every value shown is drawn from the published release files and linked to the source that reports it. Where sources disagree, or where a fact could not be found, the disagreement or the gap is shown rather than resolved."
   },
   {
     "id": "p8",

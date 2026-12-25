@@ -1,3 +1,4 @@
+import publications from "../../content/publications.json" with { type: "json" }
 import { expect, test } from "@playwright/test"
 
 import { gotoReady } from "./ready"
@@ -57,9 +58,9 @@ test.describe("404, sitemap, robots", () => {
     await expect(page.locator(".nav")).toBeVisible()
   })
 
-  test("sitemap lists home, the index and all 18 publications; robots points to it", async ({ request }) => {
+  test("sitemap lists home, the index, both dataset explorers and every publication; robots points to it", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text()
-    expect(sitemap.match(/<loc>/g)).toHaveLength(20)
+    expect(sitemap.match(/<loc>/g)).toHaveLength(4 + publications.length)
     expect(sitemap).toContain("<loc>https://asifkhan.net/publications/an-appraisal-of-the-economic-imperatives-of</loc>")
     const robots = await (await request.get("/robots.txt")).text()
     expect(robots).toContain("Sitemap: https://asifkhan.net/sitemap.xml")

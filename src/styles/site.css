@@ -514,15 +514,6 @@ html[data-motion-paused] .thank-you-text{animation:none}
 @media(max-width:1100px){.scholar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.scholar-grid,.methods-cards{grid-template-columns:1fr}.scholar-card{min-height:180px}.scholar-name{margin-top:24px}.chart-bar.is-year-only .chart-fill{top:8px}}
 
-.insights{background:var(--color-tint)}
-.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:840px}
-.insight-card{margin:0;min-width:0}
-.insight-card img{display:block;width:100%;height:auto;box-shadow:0 14px 30px rgba(18,49,44,.16);transition:transform .25s ease}
-.insight-card:hover img{transform:translateY(-4px)}
-.insight-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 0;font-family:var(--font-serif);font-size:20px;color:var(--color-ledger)}
-.insight-status{font-family:var(--font-sans);font-size:12px;white-space:nowrap;color:var(--color-docket)}
-@media(max-width:640px){.insights-grid{grid-template-columns:1fr;max-width:400px}.insight-meta{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){.insight-card img{transition:none}}
 
 /* Research resources */
 button.thank-you{background:transparent;font:inherit;cursor:pointer}
@@ -558,12 +549,15 @@ button.thank-you:focus-visible,.project-links a:focus-visible{outline:2px solid 
 @media(max-width:900px){.pub-tools{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:480px){.composition-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.composition-filter{font-size:12px;padding:8px}}
 /* Justify reading text across public pages while keeping headings and controls aligned. */
-.site-content :is(.sec-intro,.hero-sub,.hero-statement,.body p,.thread p,.earlier p,.tl-detail li,.tl-note,.edu-note,.dt-abstract,.project-card > p:not(.project-meta),.rstage p,.m-panel p),.contact-statement{
+.site-content :is(.sec-intro,.body p,.thread p,.earlier p,.tl-detail li,.tl-note,.edu-note,.project-card > p:not(.project-meta),.rstage p,.m-panel p),.contact-statement{
   text-align:justify;
   text-align-last:auto;
   hyphens:manual;
   overflow-wrap:break-word;
 }
+/* The hero text and abstracts are justified on wide screens only: short phone lines would leave wide gaps between words. */
+.site-content :is(.hero-statement,.hero-sub,.dt-abstract){overflow-wrap:break-word}
+@media(min-width:641px){.site-content :is(.hero-statement,.hero-sub,.dt-abstract){text-align:justify}}
 
 @media(min-width:901px) and (max-width:1150px){.composition-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.composition-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}

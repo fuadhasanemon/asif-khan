@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto"
-import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
+import { readFileSync, readdirSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { inflateRawSync } from "node:zlib"
+
+import { addDatasetHead } from "./dataset-head.mjs"
 
 function unpackRelease(archivePath, expected, prefix, destination) {
 // The release is pinned so a changed archive requires an explicit review.
@@ -43,3 +45,19 @@ for (let i = 0; i < entries; i++) {
 }
 unpackRelease("deploy/bangladesh_elections_release.zip", "5b391e1788d00900cc771441a74d8b0ddbbb0c8070ba1494feb03c4c2f065300", "site/project/bangladesh_elections/", "public/project/bangladesh_elections")
 unpackRelease("deploy/numbering_the_dead_1971_release.zip", "09f7dda56dc42a28d55198c7868ee3b2eb48763ade2744bb3b24d1b868c436c8", "site/project/numbering_the_dead_1971/", "public/project/numbering_the_dead_1971")
+
+// The explorers are finished static pages; their search and sharing tags are added here.
+const readContent = (file) => JSON.parse(readFileSync(join("content", file), "utf8"))
+const site = readContent("site.json")
+const publications = readContent("publications.json")
+for (const dataset of readContent("projects.json")) {
+  const publication = publications.find((p) => p.id === dataset.publication)
+  if (!publication) throw new Error(`projects.json: ${dataset.id} names an unknown publication`)
+  const folder = join("public", dataset.explorer)
+  const files = readdirSync(join(folder, "data"), { recursive: true })
+    .map((f) => f.split("\\").join("/"))
+    .filter((f) => f.startsWith(`${dataset.doi.split("/").pop()}/`) && f.endsWith(".csv"))
+    .sort()
+  const page = join(folder, "index.html")
+  writeFileSync(page, addDatasetHead(readFileSync(page, "utf8"), { site, dataset, publication, files }))
+}

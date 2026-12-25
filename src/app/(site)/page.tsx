@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/site/JsonLd"
 import { About } from "@/components/sections/About"
 import { Experience } from "@/components/sections/Experience"
 import { Hero } from "@/components/sections/Hero"
-import { Insights } from "@/components/sections/Insights"
 import { Methods } from "@/components/sections/Methods"
 import { Projects } from "@/components/sections/Projects"
 import { Publications } from "@/components/sections/Publications"
@@ -39,7 +38,6 @@ export default function HomePage() {
         const Section = HOME_SECTIONS[id]
         return <Section key={id} />
       })}
-      <Insights />
     </>
   )
 }

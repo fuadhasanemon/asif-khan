@@ -2,8 +2,11 @@
  * schema.org JSON-LD: `Person` on the home page, `ScholarlyArticle` on each
  * publication page. Built only from content/*.json.
  */
+import datasets from "@content/projects.json"
+
 import { absoluteUrl, profiles, site, type PublicationView } from "./content"
 import { ME } from "./schemas"
+import { licenseUrl } from "../../scripts/dataset-head.mjs"
 
 const ORCID = profiles.find((p) => p.label === "ORCID" && !p.todo)?.href
 
@@ -76,6 +79,19 @@ export function scholarlyArticleLd(p: PublicationView) {
   } else if (p.type === "dataset") {
     ld.includedInDataCatalog = { "@type": "DataCatalog", name: p.venue }
     if (p.volume) ld.version = p.volume
+    // Google Dataset Search needs a description; the explorer page carries the file downloads.
+    if (p.abstract) ld.description = p.abstract
+    ld.creator = authors
+    ld.isAccessibleForFree = true
+    const dataset = datasets.find((d) => d.publication === p.id)
+    if (dataset) {
+      ld.license = licenseUrl(dataset.license)
+      ld.datePublished = dataset.datePublished
+      ld.temporalCoverage = dataset.temporalCoverage
+      ld.spatialCoverage = dataset.spatialCoverage
+      ld.keywords = dataset.keywords
+      ld.subjectOf = { "@type": "WebPage", url: absoluteUrl(dataset.explorer) }
+    }
   } else if (p.type === "talk") {
     ld.publication = { "@type": "PublicationEvent", name: p.venue, location: { "@type": "Place", name: p.place } }
   }
