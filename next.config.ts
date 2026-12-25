@@ -10,6 +10,13 @@ checkContent(join(process.cwd(), "content"))
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   cacheComponents: true,
+  // Visitor statistics live behind the admin sign-in (see ANALYTICS.md).
+  async redirects() {
+    return [
+      { source: "/stats", destination: "/admin/stats", permanent: false },
+      { source: "/stats/asifkhan.net", destination: "/admin/stats", permanent: false },
+    ]
+  },
   async rewrites() {
     return ["bangladesh_elections", "numbering_the_dead_1971"].map((slug) => ({ source: `/project/${slug}`, destination: `/project/${slug}/index.html` }))
   },

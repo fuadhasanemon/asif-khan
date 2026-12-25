@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { defineConfig, devices } from "@playwright/test"
 
 const PORT = Number(process.env.E2E_PORT ?? 3100)
@@ -28,7 +30,12 @@ export default defineConfig({
   webServer: {
     command: `pnpm start -p ${PORT}`,
     // Throwaway admin password for the admin e2e test (no storage is configured, so nothing can be saved).
-    env: { ADMIN_PASSWORD: "e2e-admin-password" },
+    env: {
+      ADMIN_PASSWORD: "e2e-admin-password",
+      STATS_DIR: "tests/e2e/fixtures/stats",
+      VISITS_DIR: join(tmpdir(), `asifkhan-e2e-visits-${PORT}`),
+      GEOIP_DIR: "tests/unit/fixtures/geoip",
+    },
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

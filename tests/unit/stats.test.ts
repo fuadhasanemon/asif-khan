@@ -1,0 +1,112 @@
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("server-only", () => ({}))
+
+import { isStatsSite } from "@/lib/admin/stats"
+import { locate } from "@/lib/stats/location"
+import { addressBytes } from "@/lib/stats/mmdb"
+import { DAY, HOUR, RANGES, rangeFor, summarize, type Visit } from "@/lib/stats/summary"
+import { isBot, readVisits, recordVisit } from "@/lib/stats/visits"
+
+// Sample databases from https://github.com/maxmind/MaxMind-DB/tree/main/test-data
+vi.stubEnv("GEOIP_DIR", join(__dirname, "fixtures/geoip"))
+
+const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0 Safari/537.36"
+const NOW = Date.parse("2026-12-25T12:30:00Z")
+
+describe("location lookup", () => {
+  it("parses addresses", () => {
+    expect(addressBytes("1.2.3.4")).toEqual([1, 2, 3, 4])
+    expect(addressBytes("::ffff:1.2.3.4")).toEqual([1, 2, 3, 4])
+    expect(addressBytes("2001:db8::1")).toEqual([0x20, 1, 0xd, 0xb8, ...Array(11).fill(0), 1])
+    expect(addressBytes("::")).toEqual(Array(16).fill(0))
+    expect(addressBytes("nope")).toBeNull()
+  })
+  it("finds the place and network", async () => {
+    expect(await locate("81.2.69.142")).toMatchObject({ country: "GB", region: "England", city: "London" })
+    expect(await locate("1.128.0.0")).toMatchObject({ network: "Telstra Pty Ltd" })
+    expect(await locate("127.0.0.1")).toEqual({})
+  })
+})
+
+describe("recording visits", () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "visits-"))
+    vi.stubEnv("VISITS_DIR", dir)
+  })
+  afterEach(() => rm(dir, { recursive: true, force: true }))
+
+  it("stores no address, keeps visitors apart, removes old files", async () => {
+    await writeFile(join(dir, "2024-01-01.jsonl"), "{}\n")
+    const view = { ip: "81.2.69.142", agent: CHROME, path: "/" }
+    expect(await recordVisit(view, NOW)).toBe(true)
+    await recordVisit({ ...view, path: "/publications" }, NOW + 1000)
+    await recordVisit({ ...view, ip: "81.2.69.143" }, NOW + 2000)
+    expect((await readdir(dir)).sort()).toEqual(["2026-12-25.jsonl", "key"])
+    const raw = await readFile(join(dir, "2026-12-25.jsonl"), "utf8")
+    expect(raw).not.toContain("81.2.69")
+    expect(raw).not.toContain("Windows")
+
+    await writeFile(join(dir, "2026-12-25.jsonl"), raw + '{"t":17')
+    const visits = await readVisits(NOW - DAY)
+    expect(visits).toHaveLength(3)
+    expect(new Set(visits.map((v) => v.v)).size).toBe(2)
+    expect(visits[0]).toMatchObject({ city: "London", device: "Computer" })
+  })
+  it("skips bots, missing addresses and floods", async () => {
+    expect(isBot("Mozilla/5.0 (compatible; Googlebot/2.1)")).toBe(true)
+    expect(await recordVisit({ ip: "81.2.69.142", agent: "", path: "/" }, NOW)).toBe(false)
+    expect(await recordVisit({ ip: "", agent: CHROME, path: "/" }, NOW)).toBe(false)
+    const flood = []
+    for (let i = 0; i < 70; i++) flood.push(await recordVisit({ ip: "2.125.160.216", agent: `${CHROME} ${i}`, path: "/" }, NOW + 5 * DAY))
+    expect(flood.filter(Boolean)).toHaveLength(60)
+  })
+  it("records nothing without a folder", async () => {
+    vi.stubEnv("VISITS_DIR", "")
+    expect(await recordVisit({ ip: "81.2.69.142", agent: CHROME, path: "/" }, NOW)).toBe(false)
+    expect(await readVisits(0)).toEqual([])
+  })
+})
+
+describe("summary", () => {
+  const visit = (v: string, t: number, more: Partial<Visit> = {}): Visit => ({ v, t, path: "/", device: "Phone", ...more })
+  const dhaka = { city: "Dhaka", region: "Dhaka Division", country: "BD" }
+
+  it("counts people once and views every time", () => {
+    const s = summarize(
+      [
+        visit("a", NOW - 2 * DAY, { ...dhaka, from: "scholar.google.com" }),
+        visit("a", NOW - 60_000, { ...dhaka, path: "/cv" }),
+        visit("b", NOW - HOUR, { country: "US" }),
+        visit("c", NOW - 10 * DAY),
+      ],
+      rangeFor("7d"),
+      NOW,
+    )
+    expect(s).toMatchObject({ visitors: 2, views: 3, activeNow: 1, countries: 2 })
+    expect(s.places).toEqual([
+      { name: "Dhaka, Dhaka Division, Bangladesh", visitors: 1, views: 2 },
+      { name: "United States", visitors: 1, views: 1 },
+    ])
+    expect(s.latest[0]).toMatchObject({ id: "a", from: "scholar.google.com", pages: ["/", "/cv"], views: 2 })
+    expect(s.bars.map((b) => b.visitors)).toEqual([0, 0, 0, 0, 1, 0, 2])
+  })
+  it("puts a view from this moment in the last bar of every range", () => {
+    for (const range of RANGES) {
+      const { bars } = summarize([visit("a", NOW)], range, NOW)
+      expect(bars).toHaveLength(range.steps)
+      expect(bars.at(-1)!.visitors).toBe(1)
+    }
+  })
+})
+
+describe("server log report names", () => {
+  it("accepts domains only", () => {
+    expect(isStatsSite("asifkhan.net")).toBe(true)
+    for (const bad of ["", "..", "../x.net", "a/b.net", ".net", "a..net", "asifkhan.net/..", "/etc/x.y"]) expect(isStatsSite(bad)).toBe(false)
+  })
+})

@@ -4,11 +4,12 @@ import { useActionState } from "react"
 
 import { login, logout, uploadCv, type LoginState, type UploadState } from "@/app/admin/actions"
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: "stats" }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {})
   return (
     <form action={action} className="admin-card admin-login">
       <h1 className="admin-h1">Sign in</h1>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <label htmlFor="admin-pw" className="admin-label">
         Password
       </label>
