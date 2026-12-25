@@ -93,7 +93,9 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   await visitor.keyboard.press("Escape")
   await expect(visitor.getByRole("dialog")).toHaveCount(0)
 
-  // The assistant tips its beret and throws the ballots; "Pause motion" stops them.
+  await expect(visitor.getByText(/Guerrilla Solution\. © \d{4} All rights reserved\./)).toBeVisible()
+
+  // The assistant tips its cap and throws the symbols; "Pause motion" stops them.
   await visitor.getByRole("button", { name: /^AK-47\. Press to throw/ }).click()
   await expect(visitor.locator(".is-tipped")).toHaveCount(1)
   const drawing = () => visitor.locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL())
@@ -206,17 +208,17 @@ test("small phone, keyboard and reduced motion", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce", hasTouch: true, extraHTTPHeaders: { "x-real-ip": "198.51.100.5" } })
   const page = await context.newPage()
   await page.goto("/ask")
-  await page.getByLabel("Your message").focus()
-  await page.keyboard.type("What is the slow Belt and Road article about?")
-  await page.keyboard.press("Enter")
-  await expect(page.locator(".chat-wait")).toBeVisible()
-  await expect(last(page)).toContainText("In this article")
-  expect(await page.locator(".chat").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
   await page.getByRole("button", { name: "Collaborate" }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([])
   await page.getByRole("button", { name: "Cancel" }).click()
   await expect(page.getByLabel("Your message")).toBeFocused()
+  await page.keyboard.type("What is the slow Belt and Road article about?")
+  await page.keyboard.press("Enter")
+  await expect(page.locator(".chat-wait")).toBeVisible()
+  await expect(last(page)).toContainText("In this article")
+  expect(await page.locator(".chat").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await context.close()
 })
 

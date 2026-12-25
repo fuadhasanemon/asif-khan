@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Geist } from "next/font/google"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense } from "react"
@@ -9,6 +10,9 @@ import { ASK_PATH, ASK_TITLE, greetingParts } from "@/lib/ask/model"
 import { askIsPublic, readSettings } from "@/lib/ask/settings"
 import { site } from "@/lib/content"
 
+/** A chat is long reading, so this page alone uses a proportional face. */
+const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" })
+
 export const metadata: Metadata = {
   title: ASK_TITLE,
   description: "Ask about Asif's work, request a meeting, or propose a collaboration.",
@@ -17,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function AskPage({ searchParams }: PageProps<"/ask">) {
   return (
-    <section className="ask" aria-labelledby="ask-h">
+    <section className={`ask ${geist.variable}`} aria-labelledby="ask-h">
       <Suspense>
         <Desk searchParams={searchParams} />
       </Suspense>
