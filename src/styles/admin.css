@@ -386,6 +386,12 @@
     border-color: var(--color-ledger);
     color: var(--color-paper);
   }
+  /* The public page, /traffic. */
+  .traffic-note {
+    max-width: 72ch;
+    margin: 0 0 20px;
+    color: var(--color-muted-1);
+  }
   .stats-more {
     margin: 16px 0 0;
   }

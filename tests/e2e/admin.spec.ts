@@ -87,6 +87,15 @@ test.describe("admin panel", () => {
     expect(await recorded()).not.toContain("Boxford")
   })
 
+  test("the public traffic page shows server totals and nothing from the statistics page", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("link", { name: "All Traffic and Visitors" }).click()
+    await expect(page.getByRole("heading", { name: "All Traffic and Visitors", level: 1 })).toBeVisible()
+    await expect(page.locator(".traffic .stats-tiles")).toContainText("1,234")
+    await expect(page.getByRole("row", { name: /Google/ })).toContainText("300")
+    await expect(page.locator("#traffic")).not.toContainText(/London|Bangladesh|DigitalOcean|example\.org|Latest visitors/)
+  })
+
   test("is not indexed", async ({ request }) => {
     const robots = await (await request.get("/robots.txt")).text()
     expect(robots).toContain("Disallow: /admin")

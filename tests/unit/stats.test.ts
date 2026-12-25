@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -10,6 +10,7 @@ import { isStatsSite } from "@/lib/admin/stats"
 import { locate } from "@/lib/stats/location"
 import { addressBytes } from "@/lib/stats/mmdb"
 import { DAY, HOUR, RANGES, rangeFor, summarize, type Visit } from "@/lib/stats/summary"
+import { publicTraffic, weekStart } from "@/lib/stats/traffic"
 import { isBot, readVisits, recordVisit } from "@/lib/stats/visits"
 
 // Sample databases from https://github.com/maxmind/MaxMind-DB/tree/main/test-data
@@ -126,5 +127,46 @@ describe("server log report names", () => {
   it("accepts domains only", () => {
     expect(isStatsSite("asifkhan.net")).toBe(true)
     for (const bad of ["", "..", "../x.net", "a/b.net", ".net", "a..net", "asifkhan.net/..", "/etc/x.y"]) expect(isStatsSite(bad)).toBe(false)
+  })
+})
+
+describe("public traffic totals", () => {
+  const FIXTURE = join(__dirname, "../e2e/fixtures/stats/asifkhan.net/index.html")
+  it("holds totals and well-known crawlers only", async () => {
+    const t = parseGoAccess(await readFile(FIXTURE, "utf8"))!
+    t.botNames.push({ name: "visit-my-shop.example/1.0", visitors: 9, requests: 999, bytes: 0 })
+    const p = publicTraffic(t)
+    expect(p).toMatchObject({ requests: 1234, visitors: 321, botRequests: 334, bytes: 1433710264 })
+    expect(p.crawlers).toEqual([{ name: "Google", requests: 300 }, { name: "Microsoft Bing", requests: 34 }])
+    // The last day of a report is not complete.
+    expect(p.days).toEqual([{ t: Date.UTC(2026, 11, 6), requests: 234 }])
+    expect(JSON.stringify(p)).not.toMatch(/Bangladesh|DigitalOcean|example/)
+  })
+  it("turns the week every seven days", () => {
+    const first = Date.UTC(2026, 11, 25, 3)
+    expect(weekStart(NOW)).toBe(first)
+    expect(weekStart(first + 7 * DAY - 1)).toBe(first)
+    expect(weekStart(first + 7 * DAY)).toBe(first + 7 * DAY)
+  })
+  it("keeps the figures for a week, across restarts, and when the report is gone", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "traffic-"))
+    const report = join(dir, "asifkhan.net/index.html")
+    vi.stubEnv("VISITS_DIR", dir)
+    vi.stubEnv("STATS_DIR", dir)
+    await mkdir(join(dir, "asifkhan.net"))
+    const html = await readFile(FIXTURE, "utf8")
+    const at = async (now: number) => {
+      vi.resetModules()
+      return (await (await import("@/lib/stats/traffic")).weeklyTraffic(now))?.requests
+    }
+    await writeFile(report, html)
+    expect(await at(NOW)).toBe(1234)
+    await writeFile(report, html.replace('"total_requests":1234', '"total_requests":5678'))
+    await utimes(report, new Date(), new Date(NOW + DAY))
+    expect(await at(NOW + DAY)).toBe(1234)
+    expect(await at(NOW + 7 * DAY)).toBe(5678)
+    await rm(report)
+    expect(await at(NOW + 14 * DAY)).toBe(5678)
+    await rm(dir, { recursive: true })
   })
 })
