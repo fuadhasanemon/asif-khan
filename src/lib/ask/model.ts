@@ -30,10 +30,11 @@ export const REQUESTS = {
   meeting: "Request a meeting",
   collaboration: "Propose a collaboration",
   message: "Leave a message",
+  direct: "Ask Asif Directly",
 } as const
 export type RequestKind = keyof typeof REQUESTS
-/** What an answer offers next: one of the forms, or an email to Asif. */
-export type Offer = RequestKind | "email"
+/** What an answer offers next. */
+export type Offer = RequestKind
 export const REQUEST_LIMITS = { name: 100, email: 200, subject: 200, times: 400, details: 1500 }
 
 /** The part of the library sent with every question has a hard size limit. Of the reading notes, only a list of titles counts. */

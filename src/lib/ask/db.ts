@@ -110,16 +110,12 @@ export function readTally(): Tally {
   return { asked: n("asked"), answered: n("answered"), none: n("none") }
 }
 
-/** Puts a "Not on record" question on Asif's list. The chat id proves it is the visitor's own. */
-export const sendToAsif = (chat: string, turn: number) =>
-  Number(askDb().prepare(`UPDATE turns SET sent = 1 WHERE id = ? AND chat = ? AND stamps LIKE '%"none"%'`).run(turn, chat).changes) > 0
-
 export const deleteChat = (id: string) => Number(askDb().prepare("DELETE FROM chats WHERE id = ?").run(id).changes) > 0
 export const deleteOldChats = (now = Date.now()) => Number(askDb().prepare("DELETE FROM chats WHERE started < ?").run(now - KEEP_CHATS_MS).changes)
 
-export type SavedTurn = { id: number; at: number; question: string; answer: string; stamps: Stamp[]; sources: string[]; answered: boolean; sent: boolean }
+export type SavedTurn = { id: number; at: number; question: string; answer: string; stamps: Stamp[]; sources: string[]; answered: boolean }
 export type SavedChat = { id: string; started: number; page: string | null; preview: boolean; turns: SavedTurn[] }
-export type ChatFilter = { text?: string; stamp?: Stamp; sent?: boolean }
+export type ChatFilter = { text?: string; stamp?: Stamp }
 
 /** Chats with a matching turn, newest first, each with all of its turns. */
 export function findChats(f: ChatFilter, limit: number): SavedChat[] {
@@ -133,7 +129,6 @@ export function findChats(f: ChatFilter, limit: number): SavedChat[] {
     where.push("instr(stamps, ?) > 0")
     args.push(JSON.stringify(f.stamp))
   }
-  if (f.sent) where.push("sent = 1")
   const db = askDb()
   const chats = db
     .prepare(`SELECT * FROM chats WHERE id IN (SELECT chat FROM turns ${where.length ? `WHERE ${where.join(" AND ")}` : ""}) ORDER BY started DESC LIMIT ?`)
@@ -152,14 +147,13 @@ export function findChats(f: ChatFilter, limit: number): SavedChat[] {
       stamps: JSON.parse(String(t.stamps)) as Stamp[],
       sources: (JSON.parse(String(t.sources)) as { title: string }[]).map((s) => s.title),
       answered: t.answered === 1,
-      sent: t.sent === 1,
     })),
   }))
 }
 
 /* ── Requests for Asif ─────────────────────────────────────────────────── */
 
-/** Names and emails live here only: never in a chat, and never sent to the model. */
+/** Names and emails live here only: never in a chat, and never sent to the model. A direct question may come without them. */
 export type NewRequest = { kind: RequestKind; name: string; email: string; subject: string; times: string; details: string }
 export type SavedRequest = NewRequest & { id: number; at: number; done: boolean }
 export const KEEP_REQUESTS_MS = 183 * 24 * 3600_000

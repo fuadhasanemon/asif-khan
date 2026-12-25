@@ -12,6 +12,7 @@ import { askModel, hasApiKey } from "@/lib/ask/engine"
 import { readReport, testsRunning } from "@/lib/ask/launch-run"
 import { LAUNCH_TESTS } from "@/lib/ask/launch-tests"
 import { monthlyCap } from "@/lib/ask/limits"
+import { canEmail } from "@/lib/ask/notify"
 import { ASK_PATH, ASK_TITLE, REQUESTS, STAMPS } from "@/lib/ask/model"
 import { readSettings } from "@/lib/ask/settings"
 import { askDir, readWritten } from "@/lib/ask/store"
@@ -61,7 +62,7 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
   const requests = readRequests()
   const waiting = requests.filter((r) => !r.done).length
   const report = await readReport()
-  const query = new URLSearchParams(Object.entries({ text: filter.text ?? "", stamp: filter.stamp ?? "", sent: filter.sent ? "1" : "" }).filter(([, v]) => v))
+  const query = new URLSearchParams(Object.entries({ text: filter.text ?? "", stamp: filter.stamp ?? "" }).filter(([, v]) => v))
   const filtered = query.size > 0
 
   return (
@@ -87,7 +88,10 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
 
       <section className="admin-card">
         <h2 className="admin-h2">Requests{waiting ? ` (${waiting} new)` : ""}</h2>
-        <p className="admin-muted">The site can&apos;t send email. Reply from your own mailbox, then mark the request as done. Each one is deleted after six months.</p>
+        <p className="admin-muted">
+          {canEmail() ? "Each new request is also emailed to you; reply to that email." : "Email alerts are off, so look here for new ones. Reply from your own mailbox."} Then mark
+          the request as done. Each one is deleted after six months.
+        </p>
         {requests.length ? (
           <ul className="lib-auto">
             {requests.map((r) => (
@@ -163,10 +167,6 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
               ))}
             </select>
           </label>
-          <label className="gal-option">
-            <input type="checkbox" name="sent" value="1" defaultChecked={filter.sent} />
-            Only questions sent to me
-          </label>
           <div className="admin-row lib-actions">
             <button type="submit" className="btn btn-line">
               Show
@@ -191,17 +191,18 @@ async function DeskAdmin({ searchParams }: Pick<PageProps<"/admin/ask">, "search
 }
 
 function RequestItem({ request: r }: { request: SavedRequest }) {
-  const reply = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(`Re: ${r.subject}`)}`
+  const reply = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(r.subject ? `Re: ${r.subject}` : "Your question on asifkhan.net")}`
   return (
     <li>
       <p className="admin-muted">
         {r.done ? "Done" : <strong>New</strong>}, {when(r.at)}
       </p>
       <h3 className="lib-auto-t">
-        {REQUESTS[r.kind]}: {r.subject}
+        {REQUESTS[r.kind]}
+        {r.subject ? `: ${r.subject}` : ""}
       </h3>
       <p className="lib-answer">
-        {r.name}, <a href={reply}>{r.email}</a>
+        {r.name || "No name given"}, {!r.email ? "no contact details" : r.email.includes("@") ? <a href={reply}>{r.email}</a> : r.email}
       </p>
       {r.times ? <p className="lib-answer">Times: {r.times}</p> : null}
       {r.details ? <p className="lib-answer">{r.details}</p> : null}
@@ -223,7 +224,6 @@ function ChatItem({ chat }: { chat: SavedChat }) {
           <h3 className="lib-auto-t">{t.question}</h3>
           <p className="admin-help">
             {t.answered ? t.stamps.map((s) => STAMPS[s]).join(", ") || "No stamp" : "Could not answer"}
-            {t.sent ? ". Sent to you" : ""}
           </p>
           <p className="lib-answer">{t.answer}</p>
           {t.sources.length ? <p className="admin-help">Sources: {t.sources.join("; ")}</p> : null}

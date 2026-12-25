@@ -14,7 +14,7 @@ import { startRain, type Rain } from "./rain"
 import { RequestForm } from "./RequestForm"
 
 type Call = (path: string, method: string, body: unknown) => Promise<{ ok: boolean; data: Record<string, unknown> }>
-type Exchange = { key: number; question: string; answer: Answer; turn: number | null; closed: boolean; sent: boolean }
+type Exchange = { key: number; question: string; answer: Answer; closed: boolean }
 type Saved = { chat: string | null; exchanges: Exchange[] }
 
 /** Kept for this tab only, so a visitor who follows a source can come back to the answer and still delete the chat. */
@@ -39,11 +39,12 @@ function remember(saved: Saved) {
 }
 
 const NO_ANSWER = "No answer came back. Please check your connection and try again."
-/** The three requests, as short buttons under the message box. */
+/** What a visitor can send Asif, as short buttons under the message box. */
 const TOOLS: Record<RequestKind, { label: string; icon: React.ReactNode }> = {
   meeting: { label: "Meet", icon: <path d="M3.5 10h17M8 3v4M16 3v4M5.5 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /> },
   collaboration: { label: "Collaborate", icon: <path d="M12.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM20.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" /> },
   message: { label: "Message", icon: <path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4Z" /> },
+  direct: { label: REQUESTS.direct, icon: <path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 20a7 7 0 0 1 14 0" /> },
 }
 const KINDS = Object.keys(TOOLS) as RequestKind[]
 
@@ -59,13 +60,13 @@ const useReducedMotion = () =>
     () => false,
   )
 
-type Props = { name: string; headline: string; rest: string; email: string; from: string | null; previewKey: string | null }
+type Props = { name: string; headline: string; rest: string; from: string | null; previewKey: string | null }
 
-export function AskDesk({ name, headline, rest, email, from, previewKey }: Props) {
+export function AskDesk({ name, headline, rest, from, previewKey }: Props) {
   const [{ chat, exchanges }, setSaved] = useState<Saved>(EMPTY)
   const [question, setQuestion] = useState("")
   const [asking, setAsking] = useState<string | null>(null)
-  const [form, setForm] = useState<RequestKind | null>(null)
+  const [form, setForm] = useState<{ kind: RequestKind; draft?: string } | null>(null)
   const [thanks, setThanks] = useState("")
   const [problem, setProblem] = useState("")
   const [status, setStatus] = useState("")
@@ -150,8 +151,7 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
         return
       }
       const answer = data.answer as Answer
-      const turn = typeof data.turn === "number" ? data.turn : null
-      keep({ chat: typeof data.chat === "string" ? data.chat : chat, exchanges: [...exchanges, { key: exchanges.length, question: q, answer, turn, closed: data.closed === true, sent: false }] })
+      keep({ chat: typeof data.chat === "string" ? data.chat : chat, exchanges: [...exchanges, { key: exchanges.length, question: q, answer, closed: data.closed === true }] })
       setStatus(`${name}: ${answer.paragraphs.map((p) => p.map((s) => s.t).join("")).join(" ")}`)
     } catch {
       failed(NO_ANSWER)
@@ -159,14 +159,6 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
       setAsking(null)
       requestAnimationFrame(showLatest)
     }
-  }
-
-  async function send(exchange: Exchange) {
-    setProblem("")
-    const { ok } = await call("/api/ask/send", "POST", { chat, turn: exchange.turn }).catch(() => ({ ok: false }))
-    if (!ok) return setProblem("The question could not be sent. Please try again.")
-    keep({ chat, exchanges: exchanges.map((x) => (x.key === exchange.key ? { ...x, sent: true } : x)) })
-    setStatus("Your question was sent to Asif.")
   }
 
   async function forget() {
@@ -182,9 +174,9 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
     field.current?.focus()
   }
 
-  function open(kind: RequestKind) {
+  function open(kind: RequestKind, draft?: string) {
     setThanks("")
-    setForm(kind)
+    setForm({ kind, draft })
   }
 
   return (
@@ -217,7 +209,7 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
                 <span className="sr">You: </span>
                 {x.question}
               </p>
-              <Reply name={name} email={email} exchange={x} onOpen={open} onSend={() => void send(x)} />
+              <Reply name={name} exchange={x} onOpen={open} />
             </li>
           ))}
           {busy ? (
@@ -236,19 +228,23 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
       </p>
       {form ? (
         <RequestForm
-          key={form}
-          kind={form}
+          key={`${form.kind} ${form.draft ?? ""}`}
+          {...form}
           call={call}
           onClose={() => {
             setForm(null)
             field.current?.focus()
           }}
-          onSaved={() => {
+          onSaved={(contact) => {
             setForm(null)
             setThanks(
-              form === "meeting"
+              form.kind === "meeting"
                 ? "Thank you. Your request has reached Asif, who will reply by email if the meeting can go ahead. Nothing is booked yet."
-                : "Thank you. This has reached Asif, who will reply by email if a reply is needed.",
+                : form.kind !== "direct"
+                  ? "Thank you. This has reached Asif, who will reply by email if a reply is needed."
+                  : contact
+                    ? `Thank you. Your question has reached Asif. He will get back to you at ${contact}.`
+                    : "Thank you. Your question has reached Asif. You left no contact details, so to get his reply, please ask again with an email address.",
             )
             field.current?.focus()
           }}
@@ -306,7 +302,7 @@ export function AskDesk({ name, headline, rest, email, from, previewKey }: Props
               ))}
             </div>
             <p className="ask-how">
-              Ask about Asif’s papers, datasets and books. For essays, code or bigger research, please <a href={`mailto:${email}`}>email Asif</a>.
+              Ask about Asif’s papers, datasets and books. For essays, code or bigger research, ask Asif directly.
             </p>
           </>
         )}
@@ -347,12 +343,12 @@ function copyWithSource(a: Answer): string {
   return [text, `Sources:\n${sources.join("\n")}`, page].join("\n\n")
 }
 
-type ReplyProps = { name: string; email: string; exchange: Exchange; onOpen: (kind: RequestKind) => void; onSend: () => void }
+type ReplyProps = { name: string; exchange: Exchange; onOpen: (kind: RequestKind, draft?: string) => void }
 
-function Reply({ name, email, exchange, onOpen, onSend }: ReplyProps) {
+function Reply({ name, exchange, onOpen }: ReplyProps) {
   const { answer } = exchange
-  const offers = answer.offers ?? []
-  const unknown = answer.stamps.includes("none") && exchange.turn !== null && !exchange.closed
+  const offers = new Set(answer.offers)
+  if (answer.stamps.includes("none") && !exchange.closed) offers.add("direct")
   return (
     <div className="chat-reply">
       <Avatar />
@@ -370,28 +366,13 @@ function Reply({ name, email, exchange, onOpen, onSend }: ReplyProps) {
           )}
         </p>
       ))}
-      {offers.length || unknown ? (
+      {offers.size ? (
         <p className="chat-next">
-          {offers.map((o) =>
-            o === "email" ? (
-              <a key={o} href={`mailto:${email}`} className="btn btn-line">
-                Email Asif
-              </a>
-            ) : (
-              <button key={o} type="button" className="btn btn-line" onClick={() => onOpen(o)}>
-                {REQUESTS[o]}
-              </button>
-            ),
-          )}
-          {unknown ? (
-            exchange.sent ? (
-              <span className="chat-sent">Sent to Asif</span>
-            ) : (
-              <button type="button" className="btn btn-line" onClick={onSend}>
-                Send this question to Asif
-              </button>
-            )
-          ) : null}
+          {[...offers].map((o) => (
+            <button key={o} type="button" className="btn btn-line" onClick={() => onOpen(o, o === "direct" ? exchange.question : undefined)}>
+              {REQUESTS[o]}
+            </button>
+          ))}
         </p>
       ) : null}
       {answer.sources.length ? (

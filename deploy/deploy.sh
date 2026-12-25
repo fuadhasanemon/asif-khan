@@ -106,6 +106,7 @@ ask_setting() {
   fi
 }
 ask_setting ANTHROPIC_API_KEY "${ANTHROPIC_API_KEY:-}" '^[A-Za-z0-9_-]+$'
+ask_setting RESEND_API_KEY "${RESEND_API_KEY:-}" '^[A-Za-z0-9_-]+$'
 ask_setting ASK_MODEL "${ASK_MODEL:-}" '^[a-z0-9.-]+$'
 ask_setting ASK_MONTHLY_USD "${ASK_MONTHLY_USD:-}" '^[0-9]+([.][0-9]+)?$'
 

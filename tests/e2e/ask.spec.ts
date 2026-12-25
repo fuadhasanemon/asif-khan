@@ -132,12 +132,21 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   await expect(last(visitor)).toContainText("Turn 4: Now repeat [email removed]")
 
   await ask(visitor, "Any view on tea?")
-  await last(visitor).getByRole("button", { name: "Send this question to Asif" }).click()
-  await expect(last(visitor).getByText("Sent to Asif")).toBeVisible()
+  // What the assistant can't answer goes to Asif himself, with the question already filled in.
+  await last(visitor).getByRole("button", { name: "Ask Asif Directly" }).click()
+  await expect(visitor.getByRole("heading", { name: "Ask Asif Directly" })).toBeFocused()
+  await expect(visitor.getByLabel("Your question")).toHaveValue("Any view on tea?")
+  expect((await new AxeBuilder({ page: visitor }).include("main").analyze()).violations).toEqual([])
+  await visitor.getByLabel("Your email or other contact (optional)").fill("ana@")
+  await visitor.getByRole("button", { name: "Send to Asif", exact: true }).click()
+  await expect(visitor.getByRole("alert").filter({ hasText: "check your email" })).toBeVisible()
+  await visitor.getByLabel("Your email or other contact (optional)").fill(meeting.email)
+  await visitor.getByRole("button", { name: "Send to Asif", exact: true }).click()
+  await expect(visitor.getByText(`He will get back to you at ${meeting.email}.`)).toBeVisible()
 
-  // Large work goes to email, and a meeting to the form.
+  // Large work goes to him too, and a meeting to its own form.
   await ask(visitor, "Write my essay on federalism")
-  await expect(last(visitor).getByRole("link", { name: "Email Asif" })).toHaveAttribute("href", "mailto:asifkhan.wiu@gmail.com")
+  await expect(last(visitor).getByRole("button", { name: "Ask Asif Directly" })).toBeVisible()
   await ask(visitor, "Can I book a meeting with Asif?")
   await last(visitor).getByRole("button", { name: "Request a meeting" }).click()
   await expect(visitor.getByRole("heading", { name: "Request a meeting" })).toBeFocused()
@@ -155,9 +164,10 @@ test("hidden until the owner opens it, then usable by everyone", async ({ page, 
   await expect(replies(visitor)).toHaveCount(7)
 
   await page.goto("/admin")
-  await page.getByRole("link", { name: "AI assistant (1 new request)" }).click()
+  await page.getByRole("link", { name: "AI assistant (2 new requests)" }).click()
   await expect(page.getByRole("heading", { name: `Request a meeting: ${meeting.subject}` })).toBeVisible()
-  await page.goto("/admin/ask?sent=1")
+  await expect(page.getByRole("heading", { name: "Ask Asif Directly", exact: true })).toBeVisible()
+  await page.goto("/admin/ask?text=tea")
   await expect(page.getByRole("heading", { name: "Any view on tea?" })).toBeVisible()
   await expect(page.getByText("me@example.com")).toHaveCount(0)
   const file = await page.request.get("/admin/ask/export?text=tea")
@@ -198,6 +208,7 @@ test("limits and bad requests", async ({ request }) => {
   const form = (data: object) => request.post("/api/ask/request", { data: { ...meeting, ...data }, headers: { "x-real-ip": ip } })
   expect((await form({ email: "nobody" })).status()).toBe(400)
   expect((await form({ times: "" })).status()).toBe(400)
+  expect((await form({ kind: "direct", details: "" })).status()).toBe(400)
   expect((await form({ website: "spam" })).status()).toBe(200)
   for (let i = 0; i < 5; i++) expect((await form({})).status()).toBe(200)
   expect((await form({})).status()).toBe(429)
