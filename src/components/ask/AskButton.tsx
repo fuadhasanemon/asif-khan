@@ -2,13 +2,18 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { ASK_PATH } from "@/lib/ask/model"
 
+import { startCatch, type Catch } from "./catch"
+import { Avatar } from "./Mark"
+import { useStill } from "./still"
+
 /**
- * One quiet way to the assistant, shown only while it is open to visitors. It says
- * which page it was pressed on, so "this paper" can be understood there.
+ * The way to the assistant, shown only while it is open to visitors: its face in
+ * a round window, catching what falls. The link says which page it was pressed on,
+ * so "this paper" can be understood there.
  */
 export function AskButton() {
   const pathname = usePathname()
@@ -34,7 +39,31 @@ export function AskButton() {
   if (!name || covered || pathname === ASK_PATH) return null
   return (
     <Link href={`${ASK_PATH}?from=${encodeURIComponent(pathname)}`} className="ask-button" prefetch={false}>
-      Ask {name}
+      <Game />
+      <span className="ask-tag">Ask {name}</span>
     </Link>
+  )
+}
+
+function Game() {
+  const scene = useRef<HTMLSpanElement>(null)
+  const game = useRef<Catch>(null)
+  const still = useStill()
+  useEffect(() => {
+    const running = startCatch(scene.current!, still)
+    game.current = running
+    return () => running.stop()
+  }, [still])
+  return (
+    <span ref={scene} className="ask-window" aria-hidden="true" onPointerEnter={() => game.current?.toss()}>
+      <svg className="ask-falling" viewBox="0 0 100 100">
+        <path />
+        <path />
+        <path />
+      </svg>
+      <span className="ask-face">
+        <Avatar />
+      </span>
+    </span>
   )
 }

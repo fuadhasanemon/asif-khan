@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState } from "react"
 
-import { MotionToggle, useMotionPaused } from "@/components/motion/MotionToggle"
+import { MotionToggle } from "@/components/motion/MotionToggle"
 import { CopyButton } from "@/components/site/CopyButton"
 import { CurrentYear } from "@/components/site/CurrentYear"
 import type { Answer, SourceCard } from "@/lib/ask/answer"
@@ -12,6 +12,7 @@ import { Avatar } from "./Mark"
 import { PrivacyDialog } from "./PrivacyDialog"
 import { startRain, type Rain } from "./rain"
 import { RequestForm } from "./RequestForm"
+import { useStill } from "./still"
 
 type Call = (path: string, method: string, body: unknown) => Promise<{ ok: boolean; data: Record<string, unknown> }>
 type Exchange = { key: number; question: string; answer: Answer; closed: boolean }
@@ -48,18 +49,6 @@ const TOOLS: Record<RequestKind, { label: string; icon: React.ReactNode }> = {
 }
 const KINDS = Object.keys(TOOLS) as RequestKind[]
 
-const REDUCED = "(prefers-reduced-motion: reduce)"
-const useReducedMotion = () =>
-  useSyncExternalStore(
-    (changed) => {
-      const query = matchMedia(REDUCED)
-      query.addEventListener("change", changed)
-      return () => query.removeEventListener("change", changed)
-    },
-    () => matchMedia(REDUCED).matches,
-    () => false,
-  )
-
 type Props = { name: string; headline: string; rest: string; from: string | null; previewKey: string | null }
 
 export function AskDesk({ name, headline, rest, from, previewKey }: Props) {
@@ -82,8 +71,7 @@ export function AskDesk({ name, headline, rest, from, previewKey }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const rain = useRef<Rain>(null)
   const [tipped, setTipped] = useState(false)
-  const reduced = useReducedMotion()
-  const still = useMotionPaused() || reduced
+  const still = useStill()
   useEffect(() => {
     const running = startRain({ canvas: sky.current!, places: () => ({ stage: stage.current, box: box.current }), still })
     rain.current = running

@@ -10,7 +10,7 @@ import { POST } from "@/app/api/library/route"
 import { previewKey } from "@/lib/admin/preview-key"
 import { answerText, composeAnswer, faultIn, MAX_GENERAL_WORDS, type ReplyBlock } from "@/lib/ask/answer"
 import { askClaude, buildRequest } from "@/lib/ask/engine"
-import { pageRange, type LibraryEntry } from "@/lib/ask/model"
+import { pageRange, READING_LIST_ID, type LibraryEntry } from "@/lib/ask/model"
 import { FIXED } from "@/lib/ask/prompt"
 import { readSearches } from "@/lib/ask/searches"
 import { entryProblem } from "@/lib/ask/store"
@@ -149,13 +149,28 @@ describe("answers from the full texts", () => {
   it("lose stray asterisks", () => expect(answerText(compose(block("In *Backsliding*, she counts 2 * 3 cases (*new*).", 1)))).toBe("In Backsliding, she counts 2 * 3 cases (new)."))
   it("never copy a long run of words from a book", () => {
     const copied = [block(`She writes: ${text.replace("small", "small,")}.`, 1)]
-    expect(faultIn(copied, library)).toBe("copied")
+    expect(faultIn(copied, library)?.kind).toBe("copied")
     expect(answerText(composeAnswer(copied, library, BASE)!)).toBe(FIXED.COPYRIGHT)
     expect(faultIn([block(`She writes of “${text.split(" ").slice(0, 9).join(" ")}”.`, 1)], library)).toBeNull()
   })
 })
 
+describe("answers close to a source", () => {
+  const close = [block(`She holds that ${text.split(" ").slice(0, 15).join(" ")}.`, 1)]
+  it("are asked for again, naming the words, but can still be shown", () => {
+    expect(faultIn(close, library)).toEqual({ kind: "copied", run: text.toLowerCase().split(" ").slice(0, 13).join(" ") })
+    expect(composeAnswer(close, library, BASE)!.sources).toHaveLength(1)
+  })
+  it("may repeat the title list", () => expect(faultIn(close, [at({ id: READING_LIST_ID, pages: undefined })])).toBeNull())
+})
+
 describe("answers from general knowledge", () => {
+  it("are recognised without their mark, and lose the sentence that explains it", () => {
+    const a = compose(block("The capital of France is Paris. This question is not about Asif, so the answer comes from general knowledge."))
+    expect(answerText(a)).toBe("The capital of France is Paris.")
+    expect(a.stamps).toEqual(["general"])
+    expect(answerText(compose(block(FIXED.RULES)))).toBe(FIXED.RULES)
+  })
   it("lose their mark and get their own label", () => {
     const a = compose(block("[GENERAL] Paris is the capital of France."))
     expect(answerText(a)).toBe("Paris is the capital of France.")
@@ -163,7 +178,7 @@ describe("answers from general knowledge", () => {
   })
   it("are asked for again when they are long or about Asif", () => {
     const long = `[GENERAL] ${"word ".repeat(MAX_GENERAL_WORDS + 1)}`
-    expect(faultIn([block(long)], library)).toBe("sources")
+    expect(faultIn([block(long)], library)?.kind).toBe("sources")
     expect(compose(block(long)).stamps).toEqual(["none"])
     expect(compose(block("[GENERAL] Asif likes tea.")).stamps).toEqual(["none"])
     expect(faultIn([block(`[GENERAL] ${"word ".repeat(MAX_GENERAL_WORDS - 1)}`)], library)).toBeNull()
@@ -215,6 +230,14 @@ describe("asking with full texts", () => {
     const out = await askClaude(q)
     expect(out.ok && answerText(out.answer)).toBe("They act step by step.")
     expect(sent[2]!.messages[0]!.content.at(-1)!.text).toContain("own words")
+  })
+  it("keeps a reply that only came close when the second try is worse", async () => {
+    const near = "She says that Elected executives weaken institutions one step at a time. Open coups"
+    loadPart("c", 1, 1, lines(work(1, "Bermeo", "Backsliding"), passage(1, 1, 1, "Elected executives weaken institutions one step at a time. Open coups have become rare since then.")))
+    const sent = stand(() => message([{ type: "text", text: '{"searches":["coups"]}' }]), [block(`${near} have become rare.`, 2)], [block("word ".repeat(80))])
+    const out = await askClaude(q)
+    expect(sent).toHaveLength(3)
+    expect(out.ok && answerText(out.answer)).toContain(near)
   })
   it("lists every work in the cached part", () => {
     const { sent } = buildRequest({ ...q, library: [at({ pages: undefined })] }, { searches: [], passages: [], labels: ["Rose, Realism (1998)"] })
