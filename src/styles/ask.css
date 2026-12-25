@@ -277,6 +277,9 @@
     background: var(--ask-send);
     color: var(--ask-on-send);
   }
+  .ask .btn-ink:hover {
+    background: color-mix(in srgb, var(--ask-send) 85%, white);
+  }
   .chat .btn[aria-disabled="true"] {
     opacity: 0.6;
     cursor: progress;

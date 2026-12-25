@@ -56,7 +56,7 @@ export function buildRequest({ question, past, page, library, name, now = new Da
       model: askModel(),
       max_tokens: MAX_TOKENS,
       system: systemPrompt(name),
-      output_config: { effort: "low" },
+      output_config: { effort: "medium" },
       messages,
     },
   }
