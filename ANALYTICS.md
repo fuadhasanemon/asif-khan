@@ -48,6 +48,15 @@ To count asifkhan.net alone from then on, add
 and reload Nginx. The report then starts again from that day, so keep a copy of
 `/var/www/stats/asifkhan.net/index.html` first.
 
+**Public page.** https://asifkhan.net/traffic, *All Traffic and Visitors*, shows
+anyone the totals of this report: requests, visitors, known bots, data sent,
+requests per day, and well-known crawlers. It leaves out addresses, locations,
+networks, requested pages and the names of the other websites. It takes new
+figures every seven days, on Fridays, and keeps them in
+`/var/www/asifkhan/shared/visits/public-traffic.json`. Delete that file and
+restart the site to refresh them at once. The statistics page above stays
+behind the sign-in.
+
 ## Install (once per server)
 
 ```bash

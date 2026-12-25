@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl("/"), changeFrequency: "monthly", priority: 1 },
     { url: absoluteUrl("/publications"), changeFrequency: "monthly", priority: 0.8 },
+    { url: absoluteUrl("/traffic"), changeFrequency: "weekly", priority: 0.2 },
     ...((await galleryIsPublic()) ? [{ url: absoluteUrl(GALLERY_PATH), changeFrequency: "monthly" as const, priority: 0.4 }] : []),
     ...datasets.map((d) => ({ url: absoluteUrl(d.explorer), changeFrequency: "yearly" as const, priority: 0.8 })),
     ...publications.map((p) => ({

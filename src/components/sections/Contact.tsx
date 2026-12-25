@@ -70,6 +70,7 @@ export function Contact() {
           <span className="foot-tools">
             <ThankYou />
             <GalleryLink />
+            <Link href="/traffic">All Traffic and Visitors</Link>
             <Link href="/#top">Back to top</Link>
           </span>
         </footer>
