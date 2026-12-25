@@ -43,21 +43,18 @@
   }
   .hero-name {
     font-weight: 500;
-    font-size: clamp(42px, 7vw, 100px);
+    font-size: clamp(56px, 8.4vw, 124px);
     line-height: 1;
     letter-spacing: -0.045em;
     /* A monospace space is a full character wide; tighten the gaps between words. */
     word-spacing: -0.3em;
   }
   @media (max-width: 760px) {
-    /* Phones: "Md. Asif" over "Khan", so the name can be large instead of shrinking to fit one line. */
+    /* Phones: the name on one line, as wide as the screen allows. */
     .hero-name {
-      font-size: clamp(44px, 15vw, 68px);
+      font-size: clamp(48px, 17.6vw, 104px);
+      letter-spacing: -0.055em;
       line-height: 1.02;
-    }
-    .hero-name .mask {
-      display: block;
-      width: fit-content;
     }
   }
   /* The rise mask clipped the tops of tall glyphs (the "f" in "Asif"); give it room above and below. */
@@ -67,17 +64,12 @@
   }
   .hero-statement {
     font-weight: 400;
-    font-size: clamp(19px, 2.1vw, 27px);
-    line-height: 1.45;
+    font-size: clamp(20px, 2.1vw, 30px);
+    line-height: 1.38;
     letter-spacing: -0.02em;
-    max-width: 44ch;
   }
   .hero-sub {
-    font-size: 14px;
-    max-width: 62ch;
-  }
-  .hero-foot {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   /* ── Sections ───────────────────────────────────────── */

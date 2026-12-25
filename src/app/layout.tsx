@@ -4,6 +4,7 @@ import { JetBrains_Mono } from "next/font/google"
 
 import { motionBootScript } from "@/lib/motion-boot"
 import { site } from "@/lib/content"
+import { THEME_CHROME, themeBootScript } from "@/lib/theme"
 import { Toaster } from "@/components/ui/sonner"
 import { MotionProvider } from "@/components/motion/MotionProvider"
 import { MotionRuntime } from "@/components/motion/MotionRuntime"
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#12312C",
+  themeColor: THEME_CHROME.day,
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript + ";" + motionBootScript }} />
       </head>
       <body>
         <MotionProvider>{children}</MotionProvider>

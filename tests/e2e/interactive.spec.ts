@@ -2,25 +2,35 @@ import { expect, test } from "@playwright/test"
 
 import { gotoReady } from "./ready"
 
-test.describe("hero scroll scene (desktop)", () => {
-  test("pins without shifting the page and walks through the three beats", async ({ page }) => {
+test.describe("day and night", () => {
+  test("follows the device, then the visitor's choice, on every page", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" })
     await gotoReady(page, "/")
-    await expect(page.locator("html")).toHaveAttribute("data-scene-pinned", "")
-    const aboutTop = () => page.evaluate(() => document.getElementById("about")!.getBoundingClientRect().top + window.scrollY)
-    const before = await aboutTop()
-    const vh = await page.evaluate(() => window.innerHeight)
-    const caption = (i: number) => page.locator(".scene-caption [data-beat]").nth(i)
+    const html = page.locator("html")
+    await expect(html).toHaveAttribute("data-theme", "night")
+    const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    const night = await ground()
 
-    await page.evaluate((y) => window.scrollTo(0, y), vh * 0.3)
-    await expect.poll(() => caption(0).evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
-    await expect(page.locator("#hero-name")).toBeInViewport() // hero is held in place
+    await page.locator(".theme-toggle").getByRole("button", { name: "Day" }).click()
+    await expect(html).toHaveAttribute("data-theme", "day")
+    expect(await ground()).not.toBe(night)
 
-    await page.evaluate((y) => window.scrollTo(0, y), vh * 0.98)
-    await expect.poll(() => caption(2).evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
-    await expect.poll(() => page.locator("[data-gate]").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9)
+    await page.goto("/publications")
+    await expect(html).toHaveAttribute("data-theme", "day")
+    await expect(page.locator(".theme-toggle").getByRole("button", { name: "Day" })).toHaveAttribute("aria-pressed", "true")
+  })
+})
 
-    // The pin swapped in equal spacing: About did not move.
-    expect(Math.abs((await aboutTop()) - before)).toBeLessThan(2)
+test.describe("hero map", () => {
+  test("names the corridor under the pointer", async ({ page }) => {
+    await gotoReady(page, "/")
+    const map = page.locator("#hero-field")
+    await expect(map).toHaveAttribute("data-drawn", "", { timeout: 6000 })
+    const box = (await map.boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.266, box.y + box.height * 0.658)
+    await expect(page.locator(".hero-map figcaption")).toContainText("From Venezuela to Peru: 1.6 million people")
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.95)
+    await expect(page.locator(".hero-map figcaption")).toContainText("40 largest migration corridors")
   })
 })
 

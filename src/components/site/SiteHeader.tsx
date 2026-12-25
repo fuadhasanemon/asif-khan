@@ -3,9 +3,10 @@ import { navItems, site } from "@/lib/content"
 
 import { MobileMenu } from "./MobileMenu"
 import { NavLinks } from "./NavLinks"
+import { ThemeToggle } from "./ThemeToggle"
 
 /**
- * Sticky Ledger bar (prototype `.nav`). Scroll spy lives in NavLinks;
+ * Sticky bar (prototype `.nav`). Scroll spy lives in NavLinks;
  * the reading-progress scrub is wired in the motion step.
  */
 export function SiteHeader() {
@@ -18,6 +19,7 @@ export function SiteHeader() {
           {site.name}
         </Link>
         <NavLinks items={nav} />
+        <ThemeToggle />
         <a className="btn btn-outline-light nav-cv" href="/cv">
           View my CV
         </a>

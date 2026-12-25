@@ -69,7 +69,7 @@ export function MobileMenu({ brand, items }: { brand: string; items: Item[] }) {
                 {n.label}
               </Link>
             ))}
-            <a className="btn btn-brass mm-cv" href="/cv">
+            <a className="btn btn-signal mm-cv" href="/cv">
               View my CV
             </a>
           </nav>

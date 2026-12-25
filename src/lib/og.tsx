@@ -15,8 +15,8 @@ export const OG_SIZE = { width: 1200, height: 630 }
 const C = {
   ledger: "#12312C",
   paper: "#F3F4F0",
-  brass: "#C9A44C",
-  brassLight: "#E2C779",
+  signal: "#C3343C",
+  glow: "#8FDCB8",
   muted: "#BACAC4",
   rule: "rgba(243,244,240,0.16)",
 }
@@ -50,7 +50,7 @@ async function fonts() {
 }
 
 /**
- * Site icon: "AK" in the heading face on the ledger green, with the brass rule
+ * Site icon: "AK" in the heading face on the ledger green, with the signal rule
  * from the cards. Used for the favicon (32 px) and the Apple touch icon (180 px).
  */
 export async function siteIcon(size: number, opts: { rounded: boolean }) {
@@ -71,7 +71,7 @@ export async function siteIcon(size: number, opts: { rounded: boolean }) {
         }}
       >
         <div style={{ display: "flex", fontSize: s(17), fontWeight: 600, lineHeight: 1, letterSpacing: "-0.06em", color: C.paper }}>AK</div>
-        <div style={{ width: s(16), height: Math.max(2, s(2.5)), marginTop: s(3), background: C.brass }} />
+        <div style={{ width: s(16), height: Math.max(2, s(2.5)), marginTop: s(3), background: C.signal }} />
       </div>
     ),
     { width: size, height: size, fonts: await fonts() },
@@ -113,7 +113,7 @@ function Frame({ domain, children }: { domain: string; children: React.ReactNode
         }}
       >
         <span>{domain}</span>
-        <span style={{ width: 64, height: 3, background: C.brass, alignSelf: "center" }} />
+        <span style={{ width: 64, height: 3, background: C.signal, alignSelf: "center" }} />
       </div>
     </div>
   )
@@ -123,7 +123,7 @@ export async function personCard(input: { name: string; role: string; statement:
   return new ImageResponse(
     (
       <Frame domain={input.domain}>
-        <div style={{ fontSize: 28, color: C.brassLight, marginBottom: 20 }}>{input.role}</div>
+        <div style={{ fontSize: 28, color: C.glow, marginBottom: 20 }}>{input.role}</div>
         <div style={{ fontFamily: "JetBrains Mono", fontWeight: 500, fontSize: 96, lineHeight: 1, letterSpacing: "-0.05em", marginBottom: 34 }}>
           {input.name}
         </div>
@@ -153,7 +153,7 @@ export async function publicationCard(input: {
   return new ImageResponse(
     (
       <Frame domain={input.domain}>
-        <div style={{ display: "flex", fontSize: 24, color: C.brassLight, marginBottom: 26 }}>{meta}</div>
+        <div style={{ display: "flex", fontSize: 24, color: C.glow, marginBottom: 26 }}>{meta}</div>
         <div
           style={{
             fontFamily: "JetBrains Mono",

@@ -15,9 +15,9 @@ const opacityOf = (page: Page, sel: string) =>
 async function fieldDraws(page: Page): Promise<boolean> {
   const hero = page.locator("#top")
   const withField = await hero.screenshot({ animations: "allow" })
-  await page.locator(".particles").evaluate((el) => ((el as HTMLElement).style.display = "none"))
+  await page.locator(".hero-map-field").evaluate((el) => ((el as HTMLElement).style.display = "none"))
   const without = await hero.screenshot({ animations: "allow" })
-  await page.locator(".particles").evaluate((el) => ((el as HTMLElement).style.display = ""))
+  await page.locator(".hero-map-field").evaluate((el) => ((el as HTMLElement).style.display = ""))
   return !withField.equals(without)
 }
 
@@ -51,7 +51,7 @@ test.describe("motion on (default)", () => {
     await page.waitForTimeout(2800) // past the field's 2.4 s fade-in
     expect(await fieldDraws(page)).toBe(true)
     // The canvas never intercepts the pointer.
-    expect(await page.locator(".particles").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none")
+    expect(await page.locator(".hero-map-field").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none")
   })
 
   test("reading-progress line tracks scroll", async ({ page }) => {
@@ -99,9 +99,9 @@ test.describe("reduced motion", () => {
     await expect
       .poll(
         async () => {
-          const a = await page.locator(".particles").screenshot({ animations: "allow" })
+          const a = await page.locator(".hero-map-field").screenshot({ animations: "allow" })
           await page.waitForTimeout(700)
-          const b = await page.locator(".particles").screenshot({ animations: "allow" })
+          const b = await page.locator(".hero-map-field").screenshot({ animations: "allow" })
           return a.equals(b)
         },
         { timeout: 8000 },

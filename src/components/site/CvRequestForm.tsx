@@ -13,6 +13,6 @@ export function CvRequestForm() {
     <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
     <p>Your information will be used to review this request.</p>
     {state.error && <p role="alert">{state.error}</p>}
-    <button className="btn btn-brass" disabled={pending}>{pending ? "Submitting…" : "Submit request"}</button>
+    <button className="btn btn-signal" disabled={pending}>{pending ? "Submitting…" : "Submit request"}</button>
   </form>
 }

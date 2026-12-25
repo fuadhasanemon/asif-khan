@@ -2,9 +2,9 @@
   "name": "Md. Asif Khan",
   "shortName": "Asif Khan",
   "domain": "https://asifkhan.net",
-  "role": "Political scientist and policy analyst",
-  "heroStatement": "I study how states count, classify, and admit people, and who answers for those decisions.",
-  "heroSub": "M.A. in Political Science, Western Illinois University, 2026. Research on immigration policy, GovTech, and AI in public administration.",
+  "role": "Researcher in political science and public policy",
+  "heroStatement": "I study migration, public institutions, and technology in government.",
+  "heroSub": "M.A. in Political Science, Western Illinois University, 2026. My work spans comparative politics, international relations, and public policy.",
   "announcement": {
     "label": "Recent",
     "text": "Numbering the Dead of 1971: State Records and Bilateral Statements from Bangladesh and Pakistan — published on Harvard Dataverse.",
@@ -12,7 +12,7 @@
     "href": "/publications/numbering-the-dead-of-1971-state-records"
   },
   "about": {
-    "lead": "My research asks how public institutions decide who is counted, how people are classified, and who is held accountable when those decisions go wrong.",
+    "lead": "My research looks at how public institutions make decisions, and how those decisions affect people.",
     "paragraphs": [
       "I completed an M.A. in Political Science at Western Illinois University in 2026 with a 4.00 GPA, after a B.S.S. in International Relations at the University of Dhaka. At Western Illinois I worked as a teaching support assistant in the Department of Political Science and as a pre-college instructor in the Rural Postsecondary and Economic Development (RPED) Program.",
       "My interests sit where immigration policy, GovTech, and AI in public administration meet. I work with survey and interview data, comparative case studies, and quantitative tools in R, Python, and SPSS.",

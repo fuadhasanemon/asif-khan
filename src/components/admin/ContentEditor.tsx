@@ -96,7 +96,7 @@ export function ContentEditor({ fileKey, title, description, initial, areas, can
         <button type="button" className="btn btn-line" disabled={!dirty || pending} onClick={() => setValue(JSON.parse(saved) as Json)}>
           Discard changes
         </button>
-        <button type="button" className="btn btn-brass" disabled={!dirty || pending || !canSave} onClick={save}>
+        <button type="button" className="btn btn-signal" disabled={!dirty || pending || !canSave} onClick={save}>
           {pending ? "Saving…" : "Save"}
         </button>
       </div>

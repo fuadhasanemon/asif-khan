@@ -6,41 +6,49 @@
 @import "../styles/admin.css";
 @import "../styles/ask.css";
 
-/* The site has no dark theme. `.on-ledger` marks Ledger-background regions instead. */
-@custom-variant dark (&:where(.__no-dark-theme, .__no-dark-theme *));
+/* Tailwind's dark: follows the site's own switch. `.on-ledger` marks regions drawn on the ledger colour. */
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 
 /*
  * Design tokens (CLAUDE_CODE_PROMPT.md §2). Exposed both as CSS variables
- * (var(--color-ledger)) and as Tailwind theme values (bg-ledger, text-brass…).
+ * (var(--color-ledger)) and as Tailwind theme values (bg-ledger, text-signal…).
  */
 @theme {
   --color-ledger: #12312c;
   --color-ledger-hover: #1c4740;
+  --color-on-ledger: #f3f4f0;
+  --color-on-ledger-2: #bacac4;
+  --color-ink: #12312c;
+  --color-shade: #12312c;
+  --color-mark: #12312c;
+  --color-edge: #98a69d;
   --color-paper: #f3f4f0;
-  --color-graphite: #1e2422;
-  --color-docket: #2a52be;
-  --color-docket-hover: #1c3a8f;
-  --color-brass: #c9a44c;
-  --color-brass-hover: #ddbb66;
-  --color-brass-light: #e2c779;
+  --color-graphite: #1e2b27;
+  --color-docket: #00704c;
+  --color-docket-hover: #004f36;
+  --color-signal: #c3343c;
+  --color-signal-hover: #a82a32;
+  --color-on-signal: #ffffff;
+  --color-glow: #8fdcb8;
+  --color-glow-ink: #00a06c;
   --color-rule: #cdd2cb;
   --color-rule-soft: #dce0d8;
-  --color-muted-1: #4a5450;
-  --color-muted-2: #3a433f;
-  --color-muted-3: #545d59;
+  --color-muted-1: #465650;
+  --color-muted-2: #374640;
+  --color-muted-3: #51605a;
   --color-card: #fbfbf8;
   --color-tint: #e8ebe4;
-  --color-tint-hover: #e6e9e2;
-  --color-st-accepted-bg: #dcebe4;
+  --color-tint-hover: #e2e7df;
+  --color-st-accepted-bg: #d6ebe0;
   --color-st-accepted-fg: #17463a;
-  --color-st-review-bg: #e2e8f7;
-  --color-st-review-fg: #22408f;
+  --color-st-review-bg: #dcebee;
+  --color-st-review-fg: #1d4d5c;
   --color-st-revised-bg: #ece4f3;
   --color-st-revised-fg: #55317a;
-  --color-st-prep-bg: #f1e9d2;
-  --color-st-prep-fg: #5e4a12;
-  --color-ph-bg: #f5ecd2;
-  --color-ph-fg: #7a4e00;
+  --color-st-prep-bg: #e3e7e4;
+  --color-st-prep-fg: #3d4a45;
+  --color-ph-bg: #f6e3e2;
+  --color-ph-fg: #8a2027;
 
   /* Names kept for the ported prototype CSS: --font-serif = headings, --font-sans = paragraphs and UI. */
   --font-serif: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
@@ -83,31 +91,47 @@
   /* Plain CSS fallbacks keep the design tokens available in both build pipelines. */
   --color-ledger: #12312c;
   --color-ledger-hover: #1c4740;
+  --color-on-ledger: #f3f4f0;
+  --color-on-ledger-2: #bacac4;
+  --color-ink: #12312c;
+  --color-shade: #12312c;
+  --color-mark: #12312c;
+  --color-edge: #98a69d;
   --color-paper: #f3f4f0;
-  --color-graphite: #1e2422;
-  --color-docket: #2a52be;
-  --color-docket-hover: #1c3a8f;
-  --color-brass: #c9a44c;
-  --color-brass-hover: #ddbb66;
-  --color-brass-light: #e2c779;
+  --color-graphite: #1e2b27;
+  --color-docket: #00704c;
+  --color-docket-hover: #004f36;
+  --color-signal: #c3343c;
+  --color-signal-hover: #a82a32;
+  --color-on-signal: #ffffff;
+  --color-glow: #8fdcb8;
+  --color-glow-ink: #00a06c;
   --color-rule: #cdd2cb;
   --color-rule-soft: #dce0d8;
-  --color-muted-1: #4a5450;
-  --color-muted-2: #3a433f;
-  --color-muted-3: #545d59;
+  --color-muted-1: #465650;
+  --color-muted-2: #374640;
+  --color-muted-3: #51605a;
   --color-card: #fbfbf8;
   --color-tint: #e8ebe4;
-  --color-tint-hover: #e6e9e2;
-  --color-st-accepted-bg: #dcebe4;
+  --color-tint-hover: #e2e7df;
+  --color-st-accepted-bg: #d6ebe0;
   --color-st-accepted-fg: #17463a;
-  --color-st-review-bg: #e2e8f7;
-  --color-st-review-fg: #22408f;
+  --color-st-review-bg: #dcebee;
+  --color-st-review-fg: #1d4d5c;
   --color-st-revised-bg: #ece4f3;
   --color-st-revised-fg: #55317a;
-  --color-st-prep-bg: #f1e9d2;
-  --color-st-prep-fg: #5e4a12;
-  --color-ph-bg: #f5ecd2;
-  --color-ph-fg: #7a4e00;
+  --color-st-prep-bg: #e3e7e4;
+  --color-st-prep-fg: #3d4a45;
+  --color-ph-bg: #f6e3e2;
+  --color-ph-fg: #8a2027;
+  --kind-journal: #12312c;
+  --kind-conference: #2b7a8c;
+  --kind-dataset: #5fa389;
+  --kind-talk: #c3343c;
+  --kind-review: #9cc3cc;
+  --kind-prep: #b5bfb8;
+  --kind-conference-bg: #1f6475;
+  color-scheme: light;
   --font-serif: var(--font-jetbrains), ui-monospace, Menlo, Consolas, monospace;
   --font-sans: "SF Mono", SFMono-Regular, ui-monospace, var(--font-jetbrains), Menlo, Consolas, monospace;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -126,9 +150,72 @@
   --accent-foreground: var(--color-graphite);
   --destructive: #a3261a;
   --border: var(--color-rule);
-  --input: #9aa39c;
+  --input: var(--color-edge);
   --ring: var(--color-docket);
   --radius: 3px;
+}
+
+/*
+ * Night. The pre-paint script (lib/theme.ts) puts data-theme on <html>. Screen
+ * only, so pages always print in the day palette. The two palettes are the ones
+ * the dataset explorers use, so the whole site changes in step.
+ */
+@media screen {
+  html[data-theme="night"] {
+    --color-ledger: #0d3a2b;
+    --color-ledger-hover: #14503c;
+    --color-on-ledger: #eef2ea;
+    --color-on-ledger-2: #bccabf;
+    --color-ink: #eef2ea;
+    --color-shade: #000000;
+    --color-mark: #4fbf8f;
+    --color-edge: #4b7262;
+    --color-paper: #06231a;
+    --color-graphite: #dbe5dc;
+    --color-docket: #6fd6a8;
+    --color-docket-hover: #a5ecca;
+    --color-signal: #c3343c;
+    --color-signal-hover: #d8444c;
+    --color-on-signal: #ffffff;
+    --color-glow: #8fdcb8;
+    --color-glow-ink: #3db67e;
+    --color-rule: #1d4536;
+    --color-rule-soft: #163b2d;
+    --color-muted-1: #a9bcae;
+    --color-muted-2: #bccabf;
+    --color-muted-3: #9db3a5;
+    --color-card: #0a2e21;
+    --color-tint: #0c3224;
+    --color-tint-hover: #114030;
+    --color-st-accepted-bg: #14503c;
+    --color-st-accepted-fg: #b9f0d6;
+    --color-st-review-bg: #123f4a;
+    --color-st-review-fg: #b5e2ee;
+    --color-st-revised-bg: #3a2b4d;
+    --color-st-revised-fg: #dfcdf2;
+    --color-st-prep-bg: #21433a;
+    --color-st-prep-fg: #c6d6cc;
+    --color-ph-bg: #4a1d20;
+    --color-ph-fg: #ffc4c4;
+    --kind-journal: #eef2ea;
+    --kind-conference: #58b3c6;
+    --kind-dataset: #3db67e;
+    --kind-talk: #e5636a;
+    --kind-review: #2f6f7e;
+    --kind-prep: #4b7262;
+    --destructive: #ff9a90;
+    color-scheme: dark;
+  }
+  /* By day the header and the hero are paper; the contact block stays deep green. */
+  html:not([data-theme="night"]) :is(.nav, .hero) {
+    --color-ledger: #f3f4f0;
+    --color-on-ledger: #12312c;
+    --color-on-ledger-2: #465650;
+    --color-glow: #00704c;
+  }
+  html[data-theme="night"] :is(.nav, .hero) {
+    --color-ledger: #06231a;
+  }
 }
 
 @layer base {

@@ -59,18 +59,18 @@ export function ThreadDiagram({ thread, label, animate = false }: { thread: Thre
 }
 
 const COUNTS = [
-  { y: 36, w: 330, fill: "#12312C", opacity: undefined, delay: ".1s" },
-  { y: 72, w: 214, fill: "#12312C", opacity: "0.55", delay: ".25s" },
-  { y: 108, w: 430, fill: "#2A52BE", opacity: undefined, delay: ".4s" },
-  { y: 144, w: 138, fill: "#12312C", opacity: "0.35", delay: ".55s" },
-  { y: 180, w: 286, fill: "#C9A44C", opacity: undefined, delay: ".7s" },
+  { y: 36, w: 330, fill: "var(--color-mark)", opacity: undefined, delay: ".1s" },
+  { y: 72, w: 214, fill: "var(--color-mark)", opacity: "0.55", delay: ".25s" },
+  { y: 108, w: 430, fill: "var(--color-docket)", opacity: undefined, delay: ".4s" },
+  { y: 144, w: 138, fill: "var(--color-mark)", opacity: "0.35", delay: ".55s" },
+  { y: 180, w: 286, fill: "var(--color-signal)", opacity: undefined, delay: ".7s" },
 ]
 
 function CountArt({ pt }: { pt: Pt }) {
   const marker = pt ? Math.min(500, Math.max(60, pt.x)) : 290
   return (
     <>
-      <line x1="40" y1="20" x2="40" y2="220" stroke="#1E2422" strokeWidth="1.5" />
+      <line x1="40" y1="20" x2="40" y2="220" stroke="var(--color-graphite)" strokeWidth="1.5" />
       {COUNTS.map((c) => (
         <rect
           key={c.y}
@@ -84,7 +84,7 @@ function CountArt({ pt }: { pt: Pt }) {
           style={{ animationDelay: c.delay }}
         />
       ))}
-      <line className="a-fade" x1={marker} y1="20" x2={marker} y2="220" stroke="#1E2422" strokeWidth="1" strokeDasharray="4 5" />
+      <line className="a-fade" x1={marker} y1="20" x2={marker} y2="220" stroke="var(--color-graphite)" strokeWidth="1" strokeDasharray="4 5" />
     </>
   )
 }
@@ -98,27 +98,27 @@ function MigrationArt({ pt }: { pt: Pt }) {
   const cls = (route: string) => `a-draw${near ? (near === route ? " d-hot" : " d-dim") : ""}`
   return (
     <>
-      <path className={cls("upper")} pathLength={1} d={UPPER} fill="none" stroke="#12312C" strokeWidth="1.5" opacity="0.45" />
-      <path className={cls("direct")} pathLength={1} d={DIRECT} fill="none" stroke="#2A52BE" strokeWidth="3" style={{ animationDelay: ".2s" }} />
-      <path className={cls("lower")} pathLength={1} d={LOWER} fill="none" stroke="#12312C" strokeWidth="1.5" opacity="0.45" style={{ animationDelay: ".4s" }} />
-      <line x1="260" y1="30" x2="260" y2="104" stroke="#1E2422" strokeWidth="4" />
-      <line x1="260" y1="136" x2="260" y2="212" stroke="#1E2422" strokeWidth="4" />
-      <circle cx="80" cy="120" r="22" fill="#F3F4F0" stroke="#12312C" strokeWidth="2" />
-      <circle cx="440" cy="120" r="22" fill="#F3F4F0" stroke="#12312C" strokeWidth="2" />
+      <path className={cls("upper")} pathLength={1} d={UPPER} fill="none" stroke="var(--color-mark)" strokeWidth="1.5" opacity="0.45" />
+      <path className={cls("direct")} pathLength={1} d={DIRECT} fill="none" stroke="var(--color-docket)" strokeWidth="3" style={{ animationDelay: ".2s" }} />
+      <path className={cls("lower")} pathLength={1} d={LOWER} fill="none" stroke="var(--color-mark)" strokeWidth="1.5" opacity="0.45" style={{ animationDelay: ".4s" }} />
+      <line x1="260" y1="30" x2="260" y2="104" stroke="var(--color-graphite)" strokeWidth="4" />
+      <line x1="260" y1="136" x2="260" y2="212" stroke="var(--color-graphite)" strokeWidth="4" />
+      <circle cx="80" cy="120" r="22" fill="var(--color-paper)" stroke="var(--color-mark)" strokeWidth="2" />
+      <circle cx="440" cy="120" r="22" fill="var(--color-paper)" stroke="var(--color-mark)" strokeWidth="2" />
       <g className="loop-only">
-        <circle r="5" fill="#C9A44C" visibility="hidden">
+        <circle r="5" fill="var(--color-signal)" visibility="hidden">
           <set attributeName="visibility" to="visible" begin="1.4s" />
           <animateMotion dur="4.5s" begin="1.4s" repeatCount="indefinite" path={DIRECT} />
         </circle>
-        <circle r="5" fill="#C9A44C" visibility="hidden">
+        <circle r="5" fill="var(--color-signal)" visibility="hidden">
           <set attributeName="visibility" to="visible" begin="3.6s" />
           <animateMotion dur="4.5s" begin="3.6s" repeatCount="indefinite" path={DIRECT} />
         </circle>
-        <circle r="4" fill="#12312C" opacity="0.6" visibility="hidden">
+        <circle r="4" fill="var(--color-mark)" opacity="0.6" visibility="hidden">
           <set attributeName="visibility" to="visible" begin="1.6s" />
           <animateMotion dur="5s" begin="1.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.47;0.47" keyTimes="0;0.6;1" path={UPPER} />
         </circle>
-        <circle r="4" fill="#12312C" opacity="0.6" visibility="hidden">
+        <circle r="4" fill="var(--color-mark)" opacity="0.6" visibility="hidden">
           <set attributeName="visibility" to="visible" begin="2.4s" />
           <animateMotion dur="5s" begin="2.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.47;0.47" keyTimes="0;0.6;1" path={LOWER} />
         </circle>
@@ -130,19 +130,19 @@ function MigrationArt({ pt }: { pt: Pt }) {
 function AiArt() {
   return (
     <>
-      <line x1="20" y1="120" x2="500" y2="120" stroke="#1E2422" strokeWidth="1.5" />
+      <line x1="20" y1="120" x2="500" y2="120" stroke="var(--color-graphite)" strokeWidth="1.5" />
       <g className="loop-only">
         <rect className="a-flow" x="20" y="108" width="24" height="24" style={{ animationDelay: "0s" }} />
         <rect className="a-flow" x="20" y="108" width="24" height="24" style={{ animationDelay: "-2.5s" }} />
         <rect className="a-flow" x="20" y="108" width="24" height="24" style={{ animationDelay: "-5s" }} />
       </g>
       <g className="still-only">
-        <rect x="60" y="108" width="24" height="24" fill="#12312C" />
-        <rect x="400" y="108" width="24" height="24" fill="#C9A44C" />
+        <rect x="60" y="108" width="24" height="24" fill="var(--color-mark)" />
+        <rect x="400" y="108" width="24" height="24" fill="var(--color-signal)" />
       </g>
-      <circle className="a-pulse d-check" cx="260" cy="120" r="56" fill="#E8EBE4" stroke="#2A52BE" strokeWidth="2.5" />
-      <circle cx="260" cy="104" r="11" fill="none" stroke="#2A52BE" strokeWidth="2.5" />
-      <path d="M238 142 C 243 124, 277 124, 282 142" fill="none" stroke="#2A52BE" strokeWidth="2.5" />
+      <circle className="a-pulse d-check" cx="260" cy="120" r="56" fill="var(--color-tint)" stroke="var(--color-docket)" strokeWidth="2.5" />
+      <circle cx="260" cy="104" r="11" fill="none" stroke="var(--color-docket)" strokeWidth="2.5" />
+      <path d="M238 142 C 243 124, 277 124, 282 142" fill="none" stroke="var(--color-docket)" strokeWidth="2.5" />
     </>
   )
 }
