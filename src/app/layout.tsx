@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import { Suspense } from "react"
 import { JetBrains_Mono } from "next/font/google"
 
 import { motionBootScript } from "@/lib/motion-boot"
@@ -7,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { MotionProvider } from "@/components/motion/MotionProvider"
 import { MotionRuntime } from "@/components/motion/MotionRuntime"
 import { SiteAnalytics } from "@/components/site/SiteAnalytics"
+import { VisitCounter } from "@/components/site/VisitCounter"
 import "./globals.css"
 
 /**
@@ -47,6 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionRuntime />
         <Toaster />
         <SiteAnalytics />
+        <Suspense fallback={null}>
+          <VisitCounter />
+        </Suspense>
       </body>
     </html>
   )

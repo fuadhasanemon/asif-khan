@@ -69,7 +69,42 @@ if [ ! -f "$CV_DIR/current.json" ]; then
   fi
 fi
 printf 'CV_DATA_DIR=%s\n' "$CV_DIR" > .env.production.local
+
+# Visitor statistics (see ANALYTICS.md). Visits are kept outside each release.
+# Locations need the free DB-IP databases: use the server's copy if there is
+# one, else keep our own and refresh it when it is over a month old. A failed
+# download never stops the deploy; the page then says locations are off.
+VISITS_DIR="$BASE/shared/visits"
+GEOIP_DIR="$BASE/shared/geoip"
+mkdir -p "$VISITS_DIR" "$GEOIP_DIR"
+chmod 700 "$VISITS_DIR"
+printf 'VISITS_DIR=%s\nGEOIP_DIR=%s\n' "$VISITS_DIR" "$GEOIP_DIR" >> .env.production.local
 chmod 600 .env.production.local
+
+fetch_geoip() {
+  local db="$1" month
+  for month in "$(date +%Y-%m)" "$(date -d "$(date +%Y-%m-01) -1 day" +%Y-%m)"; do
+    if curl -fsSL --max-time 300 -o "$GEOIP_DIR/$db.gz" "https://download.db-ip.com/free/dbip-$db-lite-$month.mmdb.gz" &&
+      gunzip -c "$GEOIP_DIR/$db.gz" > "$GEOIP_DIR/$db.new"; then
+      mv "$GEOIP_DIR/$db.new" "$GEOIP_DIR/$db.mmdb"
+      rm -f "$GEOIP_DIR/$db.gz"
+      return 0
+    fi
+  done
+  rm -f "$GEOIP_DIR/$db.gz" "$GEOIP_DIR/$db.new"
+  return 1
+}
+for db in city asn; do
+  if [ -r "/usr/local/share/geoip/$db.mmdb" ]; then
+    log "Location database $db: using the server's copy"
+  elif [ -n "$(find "$GEOIP_DIR" -name "$db.mmdb" -mtime -35)" ]; then
+    log "Location database $db: up to date"
+  elif fetch_geoip "$db"; then
+    log "Location database $db: downloaded"
+  else
+    log "Warning: location database $db could not be downloaded"
+  fi
+done
 
 log "Building"
 NODE_OPTIONS="--max-old-space-size=$BUILD_MEMORY_MB" pnpm build || fail "build"
