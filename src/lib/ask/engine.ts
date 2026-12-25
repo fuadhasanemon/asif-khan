@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk"
 
 import { site } from "@/lib/content"
 
-import { composeAnswer, type Answer } from "./answer"
+import { composeAnswer, lacksSources, type Answer } from "./answer"
 import type { PastTurn } from "./db"
 import { costOf, reserveSpend } from "./limits"
 import { libraryTokens, type LibraryEntry } from "./model"
@@ -14,8 +14,9 @@ import { systemPrompt } from "./prompt"
 export const MAX_TURNS = 6
 /** Thinking counts toward this, so it is well above the length of an answer. */
 const MAX_TOKENS = 3000
-/** Nginx gives up after 60 seconds. */
+/** For both tries together: Nginx gives up after 60 seconds. */
 const TIMEOUT_MS = 50_000
+const CITE_AGAIN = "Cite the entry behind each factual claim. If no entry supports an answer, say so in one or two sentences."
 
 export const askModel = () => process.env.ASK_MODEL?.trim() || "claude-haiku-5-5"
 export const hasApiKey = () => !!process.env.ANTHROPIC_API_KEY?.trim()
@@ -62,34 +63,43 @@ export function buildRequest({ question, past, page, library, name, now = new Da
   }
 }
 
+/** The same question with a reminder after it. Everything before the question stays the same, so the cache still holds. */
+function withReminder(request: Anthropic.MessageCreateParamsNonStreaming): Anthropic.MessageCreateParamsNonStreaming {
+  const content = request.messages.at(-1)!.content as Anthropic.ContentBlockParam[]
+  return { ...request, messages: [...request.messages.slice(0, -1), { role: "user", content: [...content, { type: "text", text: CITE_AGAIN }] }] }
+}
+
 export type Outcome = { ok: true; answer: Answer; usd: number } | { ok: false; reason: string; usd: number }
 
-/** Asks Claude once and checks the reply. Never throws: any failure comes back as a reason for the log. */
+/** Asks Claude, once more if a reply comes without sources, and checks what comes back. Never throws: any failure comes back as a reason for the log. */
 export async function askClaude(q: Question): Promise<Outcome> {
   if (!hasApiKey()) return { ok: false, reason: "no API key", usd: 0 }
   const { request, sent } = buildRequest(q)
-  const worstCase = costOf(request.model, {
+  const oneTry = costOf(request.model, {
     input_tokens: 4000,
     cache_creation_input_tokens: libraryTokens(sent),
     output_tokens: MAX_TOKENS,
   })
-  const settle = reserveSpend(worstCase)
+  const settle = reserveSpend(oneTry * 2)
   if (!settle) return { ok: false, reason: "monthly spending cap reached", usd: 0 }
   let usd = 0
   try {
     const client = new Anthropic({ maxRetries: 1, timeout: TIMEOUT_MS })
-    const reply = await client.messages.create(request, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-    usd = costOf(request.model, reply.usage)
-    if (reply.stop_reason !== "end_turn") return { ok: false, reason: `stopped early: ${reply.stop_reason}`, usd }
-    const answer = composeAnswer(
-      reply.content.filter((b) => b.type === "text"),
-      sent,
-      site.domain,
-    )
+    const signal = AbortSignal.timeout(TIMEOUT_MS)
+    const ask = async (r: typeof request) => {
+      const reply = await client.messages.create(r, { signal })
+      usd += costOf(r.model, reply.usage)
+      return { stop: reply.stop_reason, blocks: reply.content.filter((b) => b.type === "text") }
+    }
+    let reply = await ask(request)
+    // Now and then a sound reply comes back without its citations. One more try usually brings them.
+    if (reply.stop === "end_turn" && lacksSources(reply.blocks)) reply = await ask(withReminder(request))
+    if (reply.stop !== "end_turn") return { ok: false, reason: `stopped early: ${reply.stop}`, usd }
+    const answer = composeAnswer(reply.blocks, sent, site.domain)
     return answer ? { ok: true, answer, usd } : { ok: false, reason: "empty reply", usd }
   } catch (e) {
     // A request that was cut off may still be billed, and its size is unknown: count the most it can cost.
-    if (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionError) usd = worstCase
+    if (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionError) usd += oneTry
     return { ok: false, reason: e instanceof Anthropic.APIError ? `API error ${e.status ?? ""} ${e.type ?? "no connection"}` : (e as Error).message, usd }
   } finally {
     settle(usd)
