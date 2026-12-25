@@ -3,29 +3,29 @@ import Anthropic from "@anthropic-ai/sdk"
 
 import { absoluteUrl, site } from "@/lib/content"
 
-import { composeAnswer, faultIn, type Answer } from "./answer"
+import { composeAnswer, faultIn, type Answer, type Fault } from "./answer"
 import type { PastTurn } from "./db"
 import { costOf, reserveSpend } from "./limits"
 import { libraryTokens, sentTitle, type LibraryEntry } from "./model"
 import { alwaysSent, matchingNotes } from "./pick"
-import { systemPrompt } from "./prompt"
+import { GENERAL_MARK, systemPrompt } from "./prompt"
 import { readSearches, SEARCH_MAX_TOKENS, SEARCH_MODEL, searchRequest } from "./searches"
 import { findPassages, hasTexts, MAX_PASSAGES, textLabels } from "./texts"
 
 /** This question and the five before it. */
 export const MAX_TURNS = 6
-/** Thinking counts toward this, so it is well above the length of an answer. */
-const MAX_TOKENS = 3000
+/** Thinking counts toward this, and Bengali takes several times the tokens of English, so it is well above the length of an answer. */
+const MAX_TOKENS = 6000
 /** For the search and both tries together: Nginx gives up after 60 seconds. */
 const TIMEOUT_MS = 50_000
 const SEARCH_TIMEOUT_MS = 8_000
 /** Tokens the passages of one question can take, on the high side. */
 const PASSAGE_ROOM = MAX_PASSAGES * 650
-/** Said when a reply can't be shown as it is and the question is asked once more. */
-const REMINDERS = {
-  sources: "Cite the entry behind each factual claim. If no entry supports an answer, say so in one or two sentences.",
-  copied: "Say this in your own words. Do not repeat a source's sentences. Quote ten words at most, and cite as before.",
-}
+/** Said when a reply falls short and the question is asked once more. */
+const reminder = (fault: Fault) =>
+  fault.kind === "sources"
+    ? `Cite the entry behind each factual claim. If no entry supports an answer, say so in one or two sentences. If the answer is general knowledge, begin it with ${GENERAL_MARK}.`
+    : `Answer in your own words. An earlier try repeated a source word for word: "${fault.run}". Reword that and every sentence like it, quote ten words at most, and cite as before.`
 
 /** The model chosen at /admin/ask comes first, then the server's setting. */
 export const askModel = (chosen?: string | null) => chosen || process.env.ASK_MODEL?.trim() || "claude-haiku-5-5"
@@ -76,9 +76,9 @@ export function buildRequest({ question, past, page, library, name, model, now =
 }
 
 /** The same question with a reminder after it. Everything before the question stays the same, so the cache still holds. */
-function withReminder(request: Anthropic.MessageCreateParamsNonStreaming, reminder: string): Anthropic.MessageCreateParamsNonStreaming {
+function withReminder(request: Anthropic.MessageCreateParamsNonStreaming, text: string): Anthropic.MessageCreateParamsNonStreaming {
   const content = request.messages.at(-1)!.content as Anthropic.ContentBlockParam[]
-  return { ...request, messages: [...request.messages.slice(0, -1), { role: "user", content: [...content, { type: "text", text: reminder }] }] }
+  return { ...request, messages: [...request.messages.slice(0, -1), { role: "user", content: [...content, { type: "text", text }] }] }
 }
 
 export type Outcome = { ok: true; answer: Answer; usd: number } | { ok: false; reason: string; usd: number }
@@ -128,7 +128,16 @@ export async function askClaude(q: Question): Promise<Outcome> {
     let reply = await ask(request)
     // Now and then a sound reply comes back without its citations, or too close to a source. One more try usually mends it.
     const fault = reply.stop === "end_turn" ? faultIn(reply.blocks, sent) : null
-    if (fault) reply = await ask(withReminder(request, REMINDERS[fault]))
+    if (fault) {
+      const second = await ask(withReminder(request, reminder(fault))).catch((e: Error) => {
+        if (fault.kind === "sources") throw e
+        usd += oneTry
+        return null
+      })
+      // A reply that only came close to a source is still better than none, or one without sources.
+      const worse = fault.kind === "copied" && (second?.stop !== "end_turn" || faultIn(second.blocks, sent)?.kind === "sources")
+      if (second && !worse) reply = second
+    }
     if (reply.stop !== "end_turn") return { ok: false, reason: `stopped early: ${reply.stop}`, usd }
     const answer = composeAnswer(reply.blocks, sent, site.domain)
     return answer ? { ok: true, answer, usd } : { ok: false, reason: "empty reply", usd }

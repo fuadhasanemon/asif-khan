@@ -264,6 +264,33 @@ test("small phone, keyboard and reduced motion", async ({ browser }) => {
   await context.close()
 })
 
+test("the corner button plays, rests when nobody moves, and keeps still when asked to", async ({ browser }) => {
+  const open = async (reducedMotion: "reduce" | "no-preference") => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion })
+    const page = await context.newPage()
+    await page.goto("/publications")
+    await expect(page.getByRole("link", { name: "Ask AK-47" })).toBeVisible()
+    const scene = () => page.locator(".ask-window").innerHTML()
+    /** Whether anything in the window moves within a third of a second. */
+    const moves = async () => {
+      const before = await scene()
+      await page.waitForTimeout(350)
+      return before !== (await scene())
+    }
+    return { page, moves, close: () => context.close() }
+  }
+  const lively = await open("no-preference")
+  expect(await lively.moves()).toBe(true)
+  await expect(lively.page.locator(".ask-face.is-tipped")).toBeVisible()
+  await expect.poll(lively.moves, { timeout: 15_000 }).toBe(false)
+  await lively.page.mouse.wheel(0, 200)
+  await expect.poll(lively.moves).toBe(true)
+  await lively.close()
+  const calm = await open("reduce")
+  expect(await calm.moves()).toBe(false)
+  await calm.close()
+})
+
 test("the launch questions run in the background, and hiding works at once", async ({ page, request }) => {
   await page.goto("/admin/ask")
   await page.getByLabel("Password").fill("e2e-admin-password")

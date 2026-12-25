@@ -102,7 +102,7 @@ export function LaunchTests({ count, running, report }: { count: number; running
   const [pending, start] = useTransition()
   useEffect(() => {
     if (!running) return
-    const timer = setInterval(() => router.refresh(), 5000)
+    const timer = setInterval(() => router.refresh(), 15_000)
     return () => clearInterval(timer)
   }, [running, router])
   return (

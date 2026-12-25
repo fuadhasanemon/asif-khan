@@ -41,7 +41,7 @@ It never reads the CV.
 
 To change a setting, edit it on GitHub and run the Deploy workflow again. A model that is not in the price list in `src/lib/ask/limits.ts` is counted at a high price, so the limit errs on the safe side until its price is added.
 
-If answers from Haiku 5.5 are too thin or break a rule, choose Sonnet 5.6 under **AI model** at `/admin/ask` and run the questions again. The change works at once. Sonnet costs about twenty times as much, so watch the money spent.
+If answers from Haiku 5.5 are too thin or break a rule, choose Sonnet 5.6 under **AI model** at `/admin/ask` and run the questions again. The change works at once. On the launch questions of 25 December 2026, an answer from Sonnet cost about 2 cents and one from Haiku a fifth of a cent, so watch the money spent.
 
 ## Full texts
 

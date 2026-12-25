@@ -5,7 +5,7 @@
  */
 import site from "@content/site.json"
 
-import { pageRange, type LibraryEntry, type Offer, type Stamp } from "./model"
+import { pageRange, READING_LIST_ID, type LibraryEntry, type Offer, type Stamp } from "./model"
 import { FIXED, GENERAL_MARK, NOT_ON_RECORD_PLAIN, OFFERS, type Fixed } from "./prompt"
 
 /** Part of an answer: plain text, perhaps a link. `refs` marks the end of a claim with the numbers of its sources, from 1. */
@@ -20,7 +20,9 @@ export type ReplyBlock = { text: string; citations?: { type: string; search_resu
 export const MAX_UNCITED_WORDS = 60
 /** An answer from general knowledge cites nothing by nature, so it is kept short and labelled. */
 export const MAX_GENERAL_WORDS = 130
-/** This many words in a row, the same as in a book, is copying and no longer a short quotation. */
+/** This many words in a row, the same as in a source, are asked for again in other words. */
+export const CLOSE_WORDS = 13
+/** This many from a book are copying, and are never shown. */
 export const COPIED_WORDS = 25
 
 const URLS = /\[([^\]\n]*)\]\(([^)\s]+)\)|(?:https?:\/\/|www\.)[^\s<>"'“”‘’)\]]+/gi
@@ -97,7 +99,7 @@ export function fixedReply(text: string): Fixed | null {
 }
 
 const SAYS_NOTHING_ON_RECORD =
-  /\bnot on (the |his |asif's )?record\b|\bnothing on (the |his )?record\b|\brecord (holds|contains|has|lists) no\b|\bno record of\b|\bcan(?:no|'|’)t find\b|\brecord (?:does not|doesn['’]t) (?:say|show|hold|contain|include|list|mention)\b|\bhas not published (?:a|any) (?:position|view)\b/i
+  /\bnot on (the |his |asif's )?record\b|\bnothing on (the |his )?record\b|\brecord (holds|contains|has|lists) no\b|\bno record of\b|\bknow of no\b|\bcan(?:no|'|’)t find\b|\brecord (?:does not|doesn['’]t) (?:say|show|hold|contain|include|list|mention)\b|\bhas not published (?:a|any) (?:position|view)\b/i
 
 const ORDER: Stamp[] = ["published", "dataset", "note", "status", "profile", "reading", "general", "none"]
 
@@ -115,10 +117,19 @@ const cardKey = (e: LibraryEntry) => (e.stamp === "reading" ? e.title : e.stamp 
 
 export const answerText = (a: Answer) => a.paragraphs.map((p) => p.map((s) => s.t).join("")).join("\n\n")
 
-/** The reply without the mark that says it comes from general knowledge, and whether it had one. */
+/** A sentence about where the answer comes from, which the label beside it says already. */
+const ON_ITS_ORIGIN = /\bgeneral knowledge\b|\bnot about Asif\b/i
+
+/** The reply without the mark that says it comes from general knowledge, and whether it had one or said so in words. */
 function unmark(blocks: ReplyBlock[]): { blocks: ReplyBlock[]; general: boolean } {
   const first = blocks.findIndex((b) => b.text.trim())
-  if (first < 0 || !blocks[first]!.text.trimStart().startsWith(GENERAL_MARK)) return { blocks, general: false }
+  if (first < 0) return { blocks, general: false }
+  if (!blocks[first]!.text.trimStart().startsWith(GENERAL_MARK)) {
+    const text = textOf(blocks)
+    if (isCited(blocks) || !/\bgeneral knowledge\b/i.test(text) || fixedReply(text)) return { blocks, general: false }
+    const rest = text.split(/(?<=[.!?])\s+/).filter((s) => !ON_ITS_ORIGIN.test(s))
+    return rest.length ? { blocks: [{ text: rest.join(" ") }], general: true } : { blocks, general: false }
+  }
   return { blocks: blocks.map((b, i) => (i === first ? { ...b, text: b.text.trimStart().slice(GENERAL_MARK.length).trimStart() } : b)), general: true }
 }
 
@@ -136,23 +147,29 @@ const unsupported = (text: string, fixed: Fixed | null) => words(text).length > 
 
 const bare = (s: string) => s.toLowerCase().normalize("NFKC").match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
 
-/** True when the reply repeats a long run of words from a book or article by someone else. */
-export function copies(text: string, library: LibraryEntry[]): boolean {
+const isBook = (e: LibraryEntry) => e.stamp === "reading" && !!e.pages
+const isReading = (e: LibraryEntry) => e.stamp === "reading" && e.id !== READING_LIST_ID
+
+/** The first run of so many words that a reply shares with one of these sources, or null. */
+export function sharedRun(text: string, sources: LibraryEntry[], length: number): string | null {
   const said = bare(text)
-  if (said.length < COPIED_WORDS) return false
-  const books = library.filter((e) => e.stamp === "reading" && e.pages).map((e) => ` ${bare(e.paragraphs.join(" ")).join(" ")} `)
-  return said.slice(0, said.length - COPIED_WORDS + 1).some((_, i) => {
-    const run = ` ${said.slice(i, i + COPIED_WORDS).join(" ")} `
-    return books.some((b) => b.includes(run))
-  })
+  const theirs = sources.map((e) => ` ${bare(e.paragraphs.join(" ")).join(" ")} `)
+  for (let i = 0; i + length <= said.length; i++) {
+    const run = said.slice(i, i + length).join(" ")
+    if (theirs.some((t) => t.includes(` ${run} `))) return run
+  }
+  return null
 }
 
-/** Why a reply would not be shown as it is, so that the question is worth asking once more. Null when it can be shown. */
-export function faultIn(raw: ReplyBlock[], library: LibraryEntry[]): "sources" | "copied" | null {
+export type Fault = { kind: "sources" } | { kind: "copied"; /** The words that are too close to a source. */ run: string }
+
+/** Why a reply is worth asking for once more. Null when it is fine as it is. */
+export function faultIn(raw: ReplyBlock[], library: LibraryEntry[]): Fault | null {
   const { blocks, general } = unmark(raw)
   const text = textOf(blocks)
-  if (!isCited(blocks) && !isGeneral(blocks, general) && unsupported(text, fixedReply(text))) return "sources"
-  return copies(text, library) ? "copied" : null
+  if (!isCited(blocks) && !isGeneral(blocks, general) && unsupported(text, fixedReply(text))) return { kind: "sources" }
+  const run = sharedRun(text, library.filter(isReading), CLOSE_WORDS)
+  return run === null ? null : { kind: "copied", run }
 }
 
 /** Leaves one mark at the end of a run of claims in a paragraph that rest on the same sources. */
@@ -164,7 +181,7 @@ function thinRefs(line: Segment[]): Segment[] {
 /** Returns null when the reply holds no text at all. */
 export function composeAnswer(raw: ReplyBlock[], library: LibraryEntry[], base: string): Answer | null {
   const { blocks, general } = unmark(raw)
-  if (copies(textOf(blocks), library)) return { paragraphs: asParagraph(FIXED.COPYRIGHT), stamps: [], sources: [] }
+  if (sharedRun(textOf(blocks), library.filter(isBook), COPIED_WORDS)) return { paragraphs: asParagraph(FIXED.COPYRIGHT), stamps: [], sources: [] }
   const allowed = libraryLinks(library, base)
   const cited: LibraryEntry[] = []
   const keys: string[] = []
